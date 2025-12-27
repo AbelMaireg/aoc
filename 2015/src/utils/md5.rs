@@ -1,3 +1,4 @@
+//! Source: github.com:maneatingape/advent-of-code-rust
 //! MD5 hash algorithm
 //!
 //! Computes a 128bit [MD5 hash](https://en.wikipedia.org/wiki/MD5) for a slice of `u8`.
