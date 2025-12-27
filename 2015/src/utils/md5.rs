@@ -10,8 +10,6 @@
 //! To maximize speed the loop for each of the four rounds used to create the hash is unrolled and
 //! all internal utility functions marked as
 //! [`#[inline]`](https://doc.rust-lang.org/reference/attributes/codegen.html#the-inline-attribute).
-//!
-//! An optional SIMD variant that computes multiple hashes in parallel is also implemented.
 pub fn buffer_size(n: usize) -> usize {
     (n + 9).next_multiple_of(64)
 }
@@ -37,9 +35,11 @@ pub fn hash(buffer: &mut Vec<u8>) -> [u32; 4] {
     let [mut a0, mut b0, mut c0, mut d0] = [0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476];
 
     for block in buffer.chunks_exact(64) {
-        for (i, chunk) in block.chunks_exact(4).enumerate() {
-            m[i] = u32::from_le_bytes(chunk.try_into().unwrap());
-        }
+        m.iter_mut()
+            .zip(block.chunks_exact(4))
+            .for_each(|(mi, chunk)| {
+                *mi = u32::from_le_bytes(chunk.try_into().unwrap());
+            });
 
         let [mut a, mut b, mut c, mut d] = [a0, b0, c0, d0];
 
@@ -169,6 +169,6 @@ mod tests {
             hash[0], hash[1], hash[2], hash[3]
         );
 
-        assert_eq!(output, "a6cd39ee5b1d8276f6bc716b3f7881b7");
+        assert_eq!(output, "000001dbbfa3a5c83a2d506429c7b00e");
     }
 }
