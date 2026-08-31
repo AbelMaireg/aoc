@@ -18,14 +18,6 @@ impl std::fmt::Display for Switch {
 }
 
 impl Switch {
-    fn new(ax: i32, ay: i32, bx: i32, by: i32, ty: char) -> Self {
-        Self {
-            a: (ax, ay),
-            b: (bx, by),
-            ty,
-        }
-    }
-
     fn parse_from_str(s: &str) -> Vec<Self> {
         s.lines()
             .map(|s| {
