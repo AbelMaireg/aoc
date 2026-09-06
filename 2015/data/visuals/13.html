@@ -213,6 +213,28 @@
     color: var(--ink-soft);
     margin-left: auto;
   }
+  .p2toggle {
+    flex: 1 1 100%;
+    display: flex;
+    align-items: flex-start;
+    gap: .55rem;
+    font-size: .82rem;
+    line-height: 1.45;
+    color: var(--ink-soft);
+    cursor: pointer;
+    margin-top: .5rem;
+    padding-top: .6rem;
+    border-top: 1px solid var(--line);
+  }
+  .p2toggle input {
+    flex: none;
+    margin: .15rem 0 0;
+    width: 15px; height: 15px;
+    accent-color: var(--amber);
+    cursor: pointer;
+  }
+  .p2toggle b { color: var(--ink); font-weight: 600; }
+  .p2toggle .mono { color: var(--ink); }
 
   .stage { padding: 1.15rem 1.15rem 1.4rem; }
 
@@ -268,7 +290,7 @@
   .caption .drop { color: var(--neg); font-weight: 600; }
 
   /* dp table */
-  .dpscroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 9px; }
+  .dpscroll { overflow: auto; max-height: 58vh; border: 1px solid var(--line); border-radius: 9px; }
   table.dp {
     border-collapse: collapse;
     width: 100%;
@@ -375,7 +397,7 @@
       <div class="change">
         <span class="n">03 · PART TWO</span>
         <h3>Add yourself</h3>
-        <p>No new objective &mdash; just an extra guest whose every edge is <code>0</code>. The identical DP runs over <code>n+1</code> people.</p>
+        <p>No new objective &mdash; just an extra guest whose every edge is <code>0</code>. The identical DP runs over <code>n+1</code> people. Toggle it in the walkthrough below.</p>
       </div>
     </div>
   </section>
@@ -411,6 +433,10 @@
         <button id="play">&#9654; Play</button>
         <button id="end">Skip to end</button>
         <span class="counter" id="counter">step 1 / 1</span>
+        <label class="p2toggle">
+          <input type="checkbox" id="addself">
+          <span><b>Seat yourself (Part&nbsp;2)</b> &mdash; add a fifth guest indifferent to everyone; every edge is <span class="mono">0</span>. The same recurrence just runs over five people.</span>
+        </label>
       </div>
       <div class="stage">
         <div class="masking">
@@ -490,9 +516,8 @@
 
 <script>
 (function () {
-  var people = ["Alice", "Bob", "Carol", "David"];
-  var initials = ["A", "B", "C", "D"];
-  var N = 4;
+  var basePeople = ["Alice", "Bob", "Carol", "David"];
+  var baseInitials = ["A", "B", "C", "D"];
 
   // directed happiness from data/examples/13.txt
   var raw = [
@@ -501,17 +526,13 @@
     ["Carol", "Alice", -62], ["Carol", "Bob", 60], ["Carol", "David", 55],
     ["David", "Alice", 46], ["David", "Bob", -7], ["David", "Carol", 41]
   ];
-  var idx = {}; people.forEach(function (p, i) { idx[p] = i; });
   var H = {};
   raw.forEach(function (r) { H[r[0] + "|" + r[1]] = r[2]; });
 
-  var w = [];
-  for (var i = 0; i < N; i++) {
-    w[i] = [];
-    for (var j = 0; j < N; j++) {
-      w[i][j] = i === j ? 0 : H[people[i] + "|" + people[j]] + H[people[j] + "|" + people[i]];
-    }
-  }
+  var NEG = -Infinity;
+
+  // ---- per-build state (rebuilt when the Part 2 checkbox toggles) ----
+  var people, initials, N, full, w, steps;
 
   function sgn(n) { return (n < 0 ? "−" : "+") + Math.abs(n); }
   function num(n) { return n < 0 ? "−" + Math.abs(n) : "" + n; }
@@ -531,79 +552,101 @@
     return out.join("");
   }
 
-  // ---- run Held-Karp, recording a trace ----
-  var NEG = -Infinity;
-  var dp = [];
-  for (var m = 0; m < (1 << N); m++) { dp[m] = [NEG, NEG, NEG, NEG]; }
-  var steps = [];
+  // ---- build the combined weights and the Held-Karp trace ----
+  function buildModel(addSelf) {
+    people = basePeople.slice();
+    initials = baseInitials.slice();
+    if (addSelf) { people.push("You"); initials.push("Y"); }
+    N = people.length;
+    full = (1 << N) - 1;
 
-  function snap() {
-    return dp.map(function (row) { return row.slice(); });
-  }
-
-  dp[1][0] = 0;
-  steps.push({ type: "seed", snap: snap() });
-
-  for (var mask = 1; mask < (1 << N); mask++) {
-    if (!(mask & 1)) { steps.push({ type: "skipmask", mask: mask, snap: snap() }); continue; }
-    steps.push({ type: "entermask", mask: mask, snap: snap() });
-    for (var last = 0; last < N; last++) {
-      if (!(mask & (1 << last))) continue;
-      var cost = dp[mask][last];
-      if (cost === NEG) { steps.push({ type: "skiplast", mask: mask, last: last, snap: snap() }); continue; }
-      for (var nx = 0; nx < N; nx++) {
-        if (mask & (1 << nx)) continue;
-        var nm = mask | (1 << nx);
-        var cand = cost + w[last][nx];
-        var prev = dp[nm][nx];
-        var kept = cand > prev;
-        if (kept) dp[nm][nx] = cand;
-        steps.push({
-          type: "relax", mask: mask, last: last, next: nx, newmask: nm,
-          cost: cost, wln: w[last][nx], cand: cand, prev: prev, kept: kept, snap: snap()
-        });
+    w = [];
+    for (var i = 0; i < N; i++) {
+      w[i] = [];
+      for (var j = 0; j < N; j++) {
+        if (i === j) { w[i][j] = 0; continue; }
+        var a = H[people[i] + "|" + people[j]]; if (a === undefined) a = 0;
+        var b = H[people[j] + "|" + people[i]]; if (b === undefined) b = 0;
+        w[i][j] = a + b;
       }
     }
+
+    var dp = [];
+    for (var m = 0; m < (1 << N); m++) { dp[m] = new Array(N).fill(NEG); }
+    steps = [];
+    function snap() { return dp.map(function (row) { return row.slice(); }); }
+
+    dp[1][0] = 0;
+    steps.push({ type: "seed", snap: snap() });
+
+    for (var mask = 1; mask < (1 << N); mask++) {
+      if (!(mask & 1)) { steps.push({ type: "skipmask", mask: mask, snap: snap() }); continue; }
+      steps.push({ type: "entermask", mask: mask, snap: snap() });
+      for (var last = 0; last < N; last++) {
+        if (!(mask & (1 << last))) continue;
+        var cost = dp[mask][last];
+        if (cost === NEG) { steps.push({ type: "skiplast", mask: mask, last: last, snap: snap() }); continue; }
+        for (var nx = 0; nx < N; nx++) {
+          if (mask & (1 << nx)) continue;
+          var nm = mask | (1 << nx);
+          var cand = cost + w[last][nx];
+          var prev = dp[nm][nx];
+          var kept = cand > prev;
+          if (kept) dp[nm][nx] = cand;
+          steps.push({
+            type: "relax", mask: mask, last: last, next: nx, newmask: nm,
+            cost: cost, wln: w[last][nx], cand: cand, prev: prev, kept: kept, snap: snap()
+          });
+        }
+      }
+    }
+
+    steps.push({ type: "closestart", snap: snap() });
+    var best = NEG, bestLast = -1;
+    for (var L = 0; L < N; L++) {
+      if (dp[full][L] === NEG) continue;
+      var total = dp[full][L] + w[L][0];
+      var better = total > best;
+      if (better) { best = total; bestLast = L; }
+      steps.push({ type: "close", last: L, val: dp[full][L], wl0: w[L][0], total: total, better: better, best: best, snap: snap() });
+    }
+    steps.push({ type: "done", best: best, bestLast: bestLast, snap: snap() });
   }
 
-  var full = (1 << N) - 1;
-  steps.push({ type: "closestart", snap: snap() });
-  var best = NEG, bestLast = -1;
-  var closeRows = [];
-  for (var L = 0; L < N; L++) {
-    if (dp[full][L] === NEG) continue;
-    var total = dp[full][L] + w[L][0];
-    var better = total > best;
-    if (better) { best = total; bestLast = L; }
-    closeRows.push({ last: L, val: dp[full][L], wl0: w[L][0], total: total, better: better });
-    steps.push({ type: "close", last: L, val: dp[full][L], wl0: w[L][0], total: total, better: better, best: best, snap: snap() });
-  }
-  steps.push({ type: "done", best: best, bestLast: bestLast, snap: snap() });
-
-  // ---- static tables ----
+  // ---- static tables, rebuilt for the current people set ----
   var ledger = document.getElementById("ledger");
-  raw.forEach(function (r) {
-    var tr = document.createElement("tr");
-    var sign = r[2] < 0 ? "neg" : "pos";
-    tr.innerHTML = '<td><span class="who">' + r[0] + '</span> → ' + r[1] + '</td><td class="' + sign + '">' + sgn(r[2]) + '</td>';
-    ledger.appendChild(tr);
-  });
-
   var matrix = document.getElementById("matrix");
-  var head = "<tr><th></th>" + initials.map(function (x) { return "<th>" + x + "</th>"; }).join("") + "</tr>";
-  var body = "";
-  for (var r1 = 0; r1 < N; r1++) {
-    body += "<tr><th>" + initials[r1] + "</th>";
-    for (var c1 = 0; c1 < N; c1++) {
-      if (r1 === c1) { body += '<td class="diag">—</td>'; }
-      else {
-        var v = w[r1][c1];
-        body += '<td class="' + (v < 0 ? "neg" : "pos") + '">' + num(v) + "</td>";
-      }
+
+  function renderStatic(addSelf) {
+    var lh = "";
+    raw.forEach(function (r) {
+      var sign = r[2] < 0 ? "neg" : "pos";
+      lh += '<tr><td><span class="who">' + r[0] + '</span> → ' + r[1] + '</td><td class="' + sign + '">' + sgn(r[2]) + '</td></tr>';
+    });
+    if (addSelf) {
+      lh += '<tr><td><span class="who">You</span> ↔ everyone, both ways</td><td>±0</td></tr>';
     }
-    body += "</tr>";
+    ledger.innerHTML = lh;
+
+    var head = "<tr><th></th>" + initials.map(function (x) { return "<th>" + x + "</th>"; }).join("") + "</tr>";
+    var body = "";
+    for (var r1 = 0; r1 < N; r1++) {
+      body += "<tr><th>" + initials[r1] + "</th>";
+      for (var c1 = 0; c1 < N; c1++) {
+        if (r1 === c1) { body += '<td class="diag">—</td>'; }
+        else {
+          var v = w[r1][c1];
+          body += '<td class="' + (v < 0 ? "neg" : v > 0 ? "pos" : "") + '">' + num(v) + "</td>";
+        }
+      }
+      body += "</tr>";
+    }
+    matrix.innerHTML = head + body;
+
+    buildBits(bitsEl);
+    buildBits(bits2El);
+    buildDpSkeleton();
   }
-  matrix.innerHTML = head + body;
 
   // ---- bit widgets ----
   function buildBits(container) {
@@ -618,8 +661,6 @@
   }
   var bitsEl = document.getElementById("bits");
   var bits2El = document.getElementById("bits2");
-  buildBits(bitsEl);
-  buildBits(bits2El);
 
   function paintBits(container, mask, addedBit) {
     Array.prototype.forEach.call(container.children, function (d) {
@@ -633,22 +674,26 @@
 
   // ---- dp table skeleton ----
   var dpEl = document.getElementById("dp");
-  var thead = "<thead><tr><th>subset</th>" + people.map(function (p) { return "<th>last = " + p + "</th>"; }).join("") + "</tr></thead>";
-  var tb = "<tbody>";
-  for (var mm = 0; mm < (1 << N); mm++) {
-    var dimCls = (mm & 1) ? "" : " dim";
-    tb += '<tr id="r-' + mm + '"' + (dimCls ? ' class="' + dimCls.trim() + '"' : "") + ">";
-    tb += '<td class="rowlabel">' + bin(mm) + ' <span class="setmini">' + (setMini(mm) || "∅") + "</span></td>";
-    for (var pp = 0; pp < N; pp++) {
-      tb += '<td class="empty" id="c-' + mm + "-" + pp + '">·</td>';
+
+  function buildDpSkeleton() {
+    var thead = "<thead><tr><th>subset</th>" + people.map(function (p) { return "<th>last = " + p + "</th>"; }).join("") + "</tr></thead>";
+    var tb = "<tbody>";
+    for (var mm = 0; mm < (1 << N); mm++) {
+      var dimCls = (mm & 1) ? "" : " dim";
+      tb += '<tr id="r-' + mm + '"' + (dimCls ? ' class="' + dimCls.trim() + '"' : "") + ">";
+      tb += '<td class="rowlabel">' + bin(mm) + ' <span class="setmini">' + (setMini(mm) || "∅") + "</span></td>";
+      for (var pp = 0; pp < N; pp++) {
+        tb += '<td class="empty" id="c-' + mm + "-" + pp + '">·</td>';
+      }
+      tb += "</tr>";
     }
-    tb += "</tr>";
+    tb += "</tbody>";
+    dpEl.innerHTML = thead + tb;
   }
-  tb += "</tbody>";
-  dpEl.innerHTML = thead + tb;
 
   var closeTable = document.getElementById("closetable");
   var closingEl = document.getElementById("closing");
+  var selfBox = document.getElementById("addself");
 
   // ---- render a step ----
   var cur = 0;
@@ -689,7 +734,8 @@
     fillTable(s);
     if (flashTimer) { clearTimeout(flashTimer); flashTimer = null; }
 
-    document.getElementById("counter").textContent = "step " + (cur + 1) + " / " + steps.length;
+    document.getElementById("counter").textContent =
+      "Part " + (selfBox.checked ? "2" : "1") + " · step " + (cur + 1) + " / " + steps.length;
     document.getElementById("prev").disabled = cur === 0;
     document.getElementById("next").disabled = cur === steps.length - 1;
 
@@ -741,7 +787,7 @@
       }
     } else if (s.type === "closestart") {
       primaryMask = full;
-      cap.innerHTML = "All four seated &mdash; subset <span class='mono'>" + bin(full) + "</span>. Now close the ring: add the edge from the last guest back to <b>Alice</b>.";
+      cap.innerHTML = "All " + N + " seated &mdash; subset <span class='mono'>" + bin(full) + "</span>. Now close the ring: add the edge from the last guest back to <b>Alice</b>.";
       document.getElementById("r-" + full).classList.add("maskrow");
     } else if (s.type === "close") {
       primaryMask = full;
@@ -753,7 +799,10 @@
       renderCloseTable(cur);
     } else if (s.type === "done") {
       primaryMask = full;
-      cap.innerHTML = "Best circular happiness: <b>" + num(s.best) + "</b> &mdash; the ring shown below, ending at <b>" + people[s.bestLast] + "</b> before the walk back to Alice.";
+      cap.innerHTML = "Best circular happiness: <b>" + num(s.best) + "</b> &mdash; ring ending at <b>" + people[s.bestLast] + "</b> before the walk back to Alice." +
+        (selfBox.checked
+          ? " That is <span class='mono'>Part&nbsp;2</span>: your indifferent seat scores nothing itself but changes who sits where."
+          : " Toggle <span class='mono'>Part&nbsp;2</span> above to seat yourself as a fifth guest.");
       renderCloseTable(cur);
     }
 
@@ -806,6 +855,16 @@
     else if (e.key === "ArrowLeft") { go(cur - 1); }
   });
 
-  render();
+  function rebuild() {
+    stop();
+    var addSelf = selfBox.checked;
+    buildModel(addSelf);
+    renderStatic(addSelf);
+    cur = 0;
+    render();
+  }
+  selfBox.addEventListener("change", rebuild);
+
+  rebuild();
 })();
 </script>
