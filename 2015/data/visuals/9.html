@@ -129,11 +129,81 @@
     border-radius: 4px;
   }
 
+  /* ==== input / preview section ===================================== */
+  .tabs { display: flex; align-items: center; gap: .4rem; margin: 1.4rem 0 1rem; flex-wrap: wrap; }
+  .tab { font-size: .9rem; padding: .45rem 1rem; border-radius: 8px; }
+  .tab.active { background: var(--amber); border-color: var(--amber); color: #fff; }
+  :root[data-theme="dark"] .tab.active,
+  :root:not([data-theme="light"]) .tab.active { color: #201a12; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .tab.active { color: #201a12; }
+  }
+  .tab-status { font-family: "IBM Plex Mono", monospace; font-size: .8rem; margin-left: .3rem; }
+  .tab-status.err { color: var(--neg); }
+  .tab-status.ok { color: var(--pos); }
+
+  .pane { animation: fade .18s ease; }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+  textarea#input {
+    width: 100%;
+    min-height: 34vh;
+    resize: vertical;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .86rem;
+    line-height: 1.5;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 1rem 1.1rem;
+    box-shadow: var(--shadow);
+  }
+  textarea#input:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  .pane-actions { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin-top: .9rem; }
+  .hint { font-size: .82rem; color: var(--ink-soft); }
+  .hint .mono { color: var(--ink); }
+  .muted { color: var(--ink-soft); font-weight: 400; }
+  .small { font-size: .9rem; }
+
+  .algo { margin-top: 2.75rem; }
+  .algo > h3, .resultblock > h3 {
+    font-family: "Fraunces", Georgia, serif;
+    font-size: 1.25rem;
+    margin-bottom: .5rem;
+  }
+  .resultblock { margin-top: 2.75rem; }
+
+  .p2toggle {
+    flex: 1 1 100%;
+    display: flex;
+    align-items: flex-start;
+    gap: .55rem;
+    font-size: .82rem;
+    line-height: 1.45;
+    color: var(--ink-soft);
+    cursor: pointer;
+    margin-top: .5rem;
+    padding-top: .6rem;
+    border-top: 1px solid var(--line);
+  }
+  .p2toggle input {
+    flex: none;
+    margin: .15rem 0 0;
+    width: 15px; height: 15px;
+    accent-color: var(--amber);
+    cursor: pointer;
+  }
+  .p2toggle b { color: var(--ink); font-weight: 600; }
+  .p2toggle .mono { color: var(--ink); }
+
   /* ==== shared: panels + two-column layout =========================== */
-  .grid-2 { display: grid; grid-template-columns: 1fr; gap: 1.75rem; max-width: 1000px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr; gap: 1.75rem; max-width: 1150px; }
   @media (min-width: 760px) {
     .grid-2 { grid-template-columns: 0.9fr 1.1fr; align-items: start; }
   }
+  .ledger-scroll { max-height: 340px; overflow: auto; }
+  .matrix-scroll { overflow-x: auto; }
   .panel {
     background: var(--surface);
     border: 1px solid var(--line);
@@ -260,7 +330,7 @@
   .caption .drop { color: var(--neg); font-weight: 600; }
 
   /* dp table */
-  .dpscroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 9px; }
+  .dpscroll { overflow: auto; max-height: 58vh; border: 1px solid var(--line); border-radius: 9px; }
   table.dp {
     border-collapse: collapse;
     width: 100%;
@@ -312,9 +382,8 @@
   .readouts tr.long td { color: var(--neg); font-weight: 600; }
 
   /* result */
-  .result { display: grid; grid-template-columns: 1fr; gap: 1.5rem; align-items: center; }
-  @media (min-width: 680px) { .result { grid-template-columns: 340px 1fr; } }
-  .result svg { width: 100%; height: auto; display: block; }
+  .result { display: grid; grid-template-columns: 1fr; gap: 1.25rem; }
+  .result svg { width: 100%; height: auto; display: block; margin: 0 auto; }
   .node-name { font-family: "IBM Plex Sans", sans-serif; font-size: 13px; font-weight: 600; fill: var(--ink); }
   .edge-w { font-family: "IBM Plex Mono", monospace; font-size: 12px; fill: var(--ink-soft); }
   .total-num { font-family: "Fraunces", serif; font-size: 26px; font-weight: 700; fill: var(--amber); }
@@ -362,33 +431,49 @@
       <div class="change">
         <span class="n">03 · READ OUT</span>
         <h3>No walk back</h3>
-        <p>The answer is just the best cell in the full-set row: <code>min<sub>last</sub> dp[full][last]</code>. Part&nbsp;two relaxes toward <code>max</code> throughout.</p>
+        <p>The answer is just the best cell in the full-set row: <code>min<sub>last</sub> dp[full][last]</code>. Part&nbsp;two relaxes toward <code>max</code> throughout &mdash; toggle it in the walkthrough.</p>
       </div>
     </div>
   </section>
 
-  <section>
-    <p class="eyebrow">The example</p>
-    <h2>Three cities, three roads</h2>
-    <div class="grid-2">
-      <div class="panel">
-        <h3>Given distances</h3>
-        <table class="ledger">
-          <tbody id="ledger"></tbody>
-        </table>
-      </div>
-      <div class="panel">
-        <h3>Distance matrix <span class="mono" style="font-weight:400;color:var(--ink-soft)">w[i][j]</span></h3>
-        <table class="matrix" id="matrix"></table>
-        <p class="derive">Distances are given once per pair and are already symmetric &mdash; <span class="mono">w[i][j] = w[j][i]</span>, so the matrix just mirrors across the diagonal.</p>
+  <section id="io">
+    <p class="eyebrow">Puzzle input</p>
+    <h2>Paste it, preview it</h2>
+    <p>The whole walkthrough below is driven by this text. Edit the example &mdash; or drop in your own Day&nbsp;9 puzzle input &mdash; then switch to <b>Preview</b> to watch the bitmask DP run over it.</p>
+
+    <div class="tabs">
+      <button id="tab-edit" class="tab">&#9998; Edit</button>
+      <button id="tab-preview" class="tab active">&#9654; Preview</button>
+      <span class="tab-status" id="io-status"></span>
+    </div>
+
+    <div class="pane" id="pane-edit" hidden>
+      <textarea id="input" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Day 9 puzzle input"></textarea>
+      <div class="pane-actions">
+        <button id="apply" class="primary">Apply &amp; preview</button>
+        <button id="restore">Restore example</button>
+        <span class="hint">One line per road: <span class="mono">London to Dublin = 464</span></span>
       </div>
     </div>
-  </section>
 
-  <section>
-    <p class="eyebrow">The algorithm, step by step</p>
-    <h2>Filling <span class="mono" style="font-size:.8em">dp[mask][last]</span></h2>
-    <p>Masks are visited in increasing numeric order, so every subset is finished before any superset needs it. Each step extends one visited city to one that isn&rsquo;t &mdash; that single bit flip is the whole move.</p>
+    <div class="pane" id="pane-preview">
+      <div class="grid-2">
+        <div class="panel">
+          <h3>Given distances <span class="mono muted" id="ledgercount"></span></h3>
+          <div class="ledger-scroll">
+            <table class="ledger"><tbody id="ledger"></tbody></table>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Distance matrix <span class="mono muted">w[i][j]</span></h3>
+          <div class="matrix-scroll"><table class="matrix" id="matrix"></table></div>
+          <p class="derive">Distances are given once per pair and are already symmetric &mdash; <span class="mono">w[i][j] = w[j][i]</span>, so the matrix just mirrors across the diagonal.</p>
+        </div>
+      </div>
+
+      <div class="algo">
+        <h3>Filling <span class="mono" style="font-size:.85em">dp[mask][last]</span></h3>
+        <p>Masks are visited in increasing numeric order, so every subset is finished before any superset needs it. Each step extends one visited city to one that isn&rsquo;t &mdash; that single bit flip is the whole move.</p>
 
     <div class="viz">
       <div class="controls">
@@ -398,6 +483,10 @@
         <button id="play">&#9654; Play</button>
         <button id="end">Skip to end</button>
         <span class="counter" id="counter">step 1 / 1</span>
+        <label class="p2toggle">
+          <input type="checkbox" id="longest">
+          <span><b>Longest route (Part&nbsp;2)</b> &mdash; keep the <span class="mono">larger</span> candidate at every relaxation instead of the smaller. Same seeds, same table.</span>
+        </label>
       </div>
       <div class="stage">
         <div class="masking">
@@ -432,31 +521,15 @@
           <table id="readtable"></table>
         </div>
       </div>
-    </div>
-  </section>
+        </div>
+      </div>
 
-  <section>
-    <p class="eyebrow">Result</p>
-    <h2>The shortest single night</h2>
-    <div class="result">
-      <svg viewBox="0 0 340 150" role="img" aria-label="Shortest route: London to Dublin to Belfast">
-        <line x1="45" y1="60" x2="170" y2="60" stroke="var(--amber-line)" stroke-width="2"/>
-        <line x1="170" y1="60" x2="295" y2="60" stroke="var(--amber-line)" stroke-width="2"/>
-        <circle cx="45" cy="60" r="6" fill="var(--amber)"/>
-        <circle cx="170" cy="60" r="6" fill="var(--amber)"/>
-        <circle cx="295" cy="60" r="6" fill="var(--amber)"/>
-        <text class="node-name" x="45" y="42" text-anchor="middle">London</text>
-        <text class="node-name" x="170" y="42" text-anchor="middle">Dublin</text>
-        <text class="node-name" x="295" y="42" text-anchor="middle">Belfast</text>
-        <text class="edge-w" x="107" y="80" text-anchor="middle">464</text>
-        <text class="edge-w" x="232" y="80" text-anchor="middle">141</text>
-        <text class="total-num" x="170" y="120" text-anchor="middle">605</text>
-        <text class="total-lbl" x="170" y="136" text-anchor="middle">SHORTEST DISTANCE</text>
-      </svg>
-      <div>
-        <p><span class="mono">London &ndash; Dublin &ndash; Belfast</span> (or its mirror) is the shortest walk that touches all three.</p>
-        <p class="mono" style="color:var(--ink-soft);font-size:.92rem">464 + 141 = <b class="pos">605</b></p>
-        <p style="font-size:.92rem;color:var(--ink-soft)">Part&nbsp;two asks for the <em>longest</em> such walk. The same recurrence, keeping the <em>larger</em> candidate at each relaxation, returns <b class="mono" style="color:var(--ink)">982</b> &mdash; <span class="mono">Dublin&ndash;London&ndash;Belfast</span>.</p>
+      <div class="resultblock">
+        <h3 id="resulthead">The shortest single night</h3>
+        <div class="result">
+          <div id="resultsvg"></div>
+          <div id="resulttext"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -468,25 +541,18 @@
 
 <script>
 (function () {
-  var cities = ["London", "Dublin", "Belfast"];
-  var initials = ["L", "D", "B"];
-  var N = 3;
+  var EXAMPLE = [
+    "London to Dublin = 464",
+    "London to Belfast = 518",
+    "Dublin to Belfast = 141"
+  ].join("\n");
 
-  // undirected distances from data/examples/09.txt
-  var raw = [
-    ["London", "Dublin", 464],
-    ["London", "Belfast", 518],
-    ["Dublin", "Belfast", 141]
-  ];
-  var idx = {}; cities.forEach(function (c, i) { idx[c] = i; });
+  var MAX_PLACES = 10;
 
-  var w = [];
-  for (var i = 0; i < N; i++) { w[i] = new Array(N).fill(0); }
-  raw.forEach(function (r) {
-    var a = idx[r[0]], b = idx[r[1]];
-    w[a][b] = r[2];
-    w[b][a] = r[2];
-  });
+  // ---- parsed from the textarea ----
+  var places0 = [], edges = [];
+  // ---- per-build state ----
+  var places, initials, N, full, w, steps, path, best, bestLast, WORST;
 
   function num(n) { return "" + n; }
   function bin(m) {
@@ -496,7 +562,7 @@
   }
   function setStr(m) {
     var out = [];
-    for (var b = 0; b < N; b++) if (m & (1 << b)) out.push(cities[b]);
+    for (var b = 0; b < N; b++) if (m & (1 << b)) out.push(places[b]);
     return "{" + out.join(", ") + "}";
   }
   function setMini(m) {
@@ -504,74 +570,167 @@
     for (var b = 0; b < N; b++) if (m & (1 << b)) out.push(initials[b]);
     return out.join("");
   }
+  function longestOn() { return longBox.checked; }
 
-  // ---- run Held-Karp for the shortest path, recording a trace ----
-  var INF = Infinity;
-  var dp = [];
-  for (var m = 0; m < (1 << N); m++) { dp[m] = new Array(N).fill(INF); }
-  var steps = [];
-
-  function snap() { return dp.map(function (row) { return row.slice(); }); }
-
-  for (var s0 = 0; s0 < N; s0++) {
-    dp[1 << s0][s0] = 0;
-    steps.push({ type: "seed", city: s0, mask: 1 << s0, snap: snap() });
+  function deriveInitials(names) {
+    var used = Object.create(null), out = [];
+    names.forEach(function (nm) {
+      var c = nm.charAt(0);
+      for (var k = 2; used[c] && k <= nm.length; k++) c = nm.slice(0, k);
+      if (used[c]) c = nm + out.length;
+      used[c] = 1;
+      out.push(c);
+    });
+    return out;
   }
 
-  for (var mask = 1; mask < (1 << N); mask++) {
-    steps.push({ type: "entermask", mask: mask, snap: snap() });
-    for (var last = 0; last < N; last++) {
-      if (!(mask & (1 << last))) continue;
-      var cost = dp[mask][last];
-      if (cost === INF) { steps.push({ type: "skiplast", mask: mask, last: last, snap: snap() }); continue; }
-      for (var nx = 0; nx < N; nx++) {
-        if (mask & (1 << nx)) continue;
-        var nm = mask | (1 << nx);
-        var cand = cost + w[last][nx];
-        var prev = dp[nm][nx];
-        var kept = cand < prev;
-        if (kept) dp[nm][nx] = cand;
-        steps.push({
-          type: "relax", mask: mask, last: last, next: nx, newmask: nm,
-          cost: cost, wln: w[last][nx], cand: cand, prev: prev, kept: kept, snap: snap()
-        });
+  // ---- parse an AoC Day 9 input ----
+  function parseInput(text) {
+    var RE = /^([A-Za-z]+) to ([A-Za-z]+) = (\d+)$/;
+    var lines = String(text).split(/\r?\n/);
+    var out = [], order = [], seen = Object.create(null);
+    for (var i = 0; i < lines.length; i++) {
+      var ln = lines[i].trim();
+      if (!ln) continue;
+      var m = RE.exec(ln);
+      if (!m) throw new Error("line " + (i + 1) + ": can’t parse “" + (ln.length > 48 ? ln.slice(0, 45) + "…" : ln) + "”");
+      var a = m[1], b = m[2], d = parseInt(m[3], 10);
+      if (a === b) throw new Error("line " + (i + 1) + ": a place can’t be a road to itself");
+      if (!(a in seen)) { seen[a] = 1; order.push(a); }
+      if (!(b in seen)) { seen[b] = 1; order.push(b); }
+      out.push([a, b, d]);
+    }
+    if (order.length < 2) throw new Error("need at least two places");
+    if (order.length > MAX_PLACES) throw new Error(order.length + " places — this visual caps at " + MAX_PLACES);
+    return { places: order, edges: out };
+  }
+
+  // ---- build the distance matrix + Held-Karp trace (delta writes) ----
+  function buildModel(longest) {
+    places = places0.slice();
+    initials = deriveInitials(places);
+    N = places.length;
+    full = (1 << N) - 1;
+    WORST = longest ? -Infinity : Infinity;
+
+    var idx = Object.create(null);
+    places.forEach(function (p, i) { idx[p] = i; });
+    w = [];
+    for (var i = 0; i < N; i++) { w[i] = new Array(N).fill(null); w[i][i] = 0; }
+    edges.forEach(function (e) { w[idx[e[0]]][idx[e[1]]] = e[2]; w[idx[e[1]]][idx[e[0]]] = e[2]; });
+
+    var SZ = 1 << N;
+    var dp = [], par = [];
+    for (var mm = 0; mm < SZ; mm++) { dp[mm] = new Array(N).fill(WORST); par[mm] = new Array(N).fill(-1); }
+    steps = [];
+
+    for (var s0 = 0; s0 < N; s0++) {
+      dp[1 << s0][s0] = 0;
+      steps.push({ type: "seed", city: s0, mask: 1 << s0, wr: [[1 << s0, s0, 0]] });
+    }
+
+    for (var mask = 1; mask < SZ; mask++) {
+      steps.push({ type: "entermask", mask: mask, wr: [] });
+      for (var last = 0; last < N; last++) {
+        if (!(mask & (1 << last))) continue;
+        var cost = dp[mask][last];
+        if (cost === WORST) { steps.push({ type: "skiplast", mask: mask, last: last, wr: [] }); continue; }
+        for (var nx = 0; nx < N; nx++) {
+          if (mask & (1 << nx)) continue;
+          var d = w[last][nx];
+          if (d === null) continue; // no road between these two
+          var nm = mask | (1 << nx);
+          var cand = cost + d;
+          var prev = dp[nm][nx];
+          var kept = prev === WORST || (longest ? cand > prev : cand < prev);
+          if (kept) { dp[nm][nx] = cand; par[nm][nx] = last; }
+          steps.push({
+            type: "relax", mask: mask, last: last, next: nx, newmask: nm,
+            cost: cost, wln: d, cand: cand, prev: prev, kept: kept,
+            wr: kept ? [[nm, nx, cand]] : []
+          });
+        }
       }
     }
-  }
 
-  var full = (1 << N) - 1;
-  steps.push({ type: "readstart", snap: snap() });
-  var shortest = INF, shortLast = -1;
-  for (var L = 0; L < N; L++) {
-    var v = dp[full][L];
-    if (v === INF) continue;
-    if (v < shortest) { shortest = v; shortLast = L; }
-    steps.push({ type: "read", last: L, val: v, shortest: shortest, snap: snap() });
-  }
-  steps.push({ type: "done", shortest: shortest, shortLast: shortLast, snap: snap() });
-
-  // ---- static tables ----
-  var ledger = document.getElementById("ledger");
-  raw.forEach(function (r) {
-    var tr = document.createElement("tr");
-    tr.innerHTML = '<td><span class="who">' + r[0] + '</span> &ndash; ' + r[1] + '</td><td>' + r[2] + '</td>';
-    ledger.appendChild(tr);
-  });
-
-  var matrix = document.getElementById("matrix");
-  var head = "<tr><th></th>" + initials.map(function (x) { return "<th>" + x + "</th>"; }).join("") + "</tr>";
-  var body = "";
-  for (var r1 = 0; r1 < N; r1++) {
-    body += "<tr><th>" + initials[r1] + "</th>";
-    for (var c1 = 0; c1 < N; c1++) {
-      if (r1 === c1) { body += '<td class="diag">&mdash;</td>'; }
-      else { body += "<td>" + w[r1][c1] + "</td>"; }
+    steps.push({ type: "readstart", wr: [] });
+    best = WORST; bestLast = -1;
+    for (var L = 0; L < N; L++) {
+      var v = dp[full][L];
+      if (v === WORST) continue;
+      if (bestLast < 0 || (longest ? v > best : v < best)) { best = v; bestLast = L; }
+      steps.push({ type: "read", last: L, val: v, best: best, wr: [] });
     }
-    body += "</tr>";
-  }
-  matrix.innerHTML = head + body;
+    steps.push({ type: "done", best: best, bestLast: bestLast, wr: [] });
 
-  // ---- bit widgets ----
+    // reconstruct the winning path (no fixed start: walk parents to a seed)
+    path = [];
+    if (bestLast >= 0) {
+      var m2 = full, l2 = bestLast, guard = 0;
+      while (guard++ < N + 2) {
+        path.push(l2);
+        var pl = par[m2][l2];
+        m2 ^= (1 << l2);
+        if (pl < 0) break;
+        l2 = pl;
+      }
+      path.reverse();
+    }
+  }
+
+  function dpAt(idx) {
+    var SZ = 1 << N, dp = new Array(SZ);
+    for (var mm = 0; mm < SZ; mm++) dp[mm] = new Array(N).fill(WORST);
+    for (var k = 0; k <= idx; k++) {
+      var wr = steps[k].wr;
+      for (var t = 0; t < wr.length; t++) dp[wr[t][0]][wr[t][1]] = wr[t][2];
+    }
+    return dp;
+  }
+
+  // ---- DOM refs ----
+  var ledger = document.getElementById("ledger");
+  var ledgerCount = document.getElementById("ledgercount");
+  var matrix = document.getElementById("matrix");
+  var dpEl = document.getElementById("dp");
+  var bitsEl = document.getElementById("bits");
+  var bits2El = document.getElementById("bits2");
+  var arrowEl = document.getElementById("maskarrow");
+  var meta2 = document.getElementById("maskmeta2");
+  var readTable = document.getElementById("readtable");
+  var readoutsEl = document.getElementById("readouts");
+  var longBox = document.getElementById("longest");
+  var resultHead = document.getElementById("resulthead");
+  var resultSvg = document.getElementById("resultsvg");
+  var resultText = document.getElementById("resulttext");
+
+  // ---- static panels ----
+  function renderStatic() {
+    var lh = "";
+    edges.forEach(function (e) {
+      lh += '<tr><td><span class="who">' + e[0] + '</span> – ' + e[1] + '</td><td>' + e[2] + '</td></tr>';
+    });
+    ledger.innerHTML = lh;
+    ledgerCount.textContent = "· " + N + " places";
+
+    var head = "<tr><th></th>" + initials.map(function (x) { return "<th>" + x + "</th>"; }).join("") + "</tr>";
+    var body = "";
+    for (var r1 = 0; r1 < N; r1++) {
+      body += "<tr><th>" + initials[r1] + "</th>";
+      for (var c1 = 0; c1 < N; c1++) {
+        if (r1 === c1) body += '<td class="diag">—</td>';
+        else if (w[r1][c1] === null) body += '<td class="empty">·</td>';
+        else body += "<td>" + w[r1][c1] + "</td>";
+      }
+      body += "</tr>";
+    }
+    matrix.innerHTML = head + body;
+
+    buildBits(bitsEl);
+    buildBits(bits2El);
+    buildDpSkeleton();
+  }
+
   function buildBits(container) {
     container.innerHTML = "";
     for (var b = N - 1; b >= 0; b--) {
@@ -582,10 +741,6 @@
       container.appendChild(d);
     }
   }
-  var bitsEl = document.getElementById("bits");
-  var bits2El = document.getElementById("bits2");
-  buildBits(bitsEl);
-  buildBits(bits2El);
 
   function paintBits(container, mask, addedBit) {
     Array.prototype.forEach.call(container.children, function (d) {
@@ -597,25 +752,59 @@
     });
   }
 
-  // ---- dp table skeleton ----
-  var dpEl = document.getElementById("dp");
-  var thead = "<thead><tr><th>subset</th>" + cities.map(function (c) { return "<th>last = " + c + "</th>"; }).join("") + "</tr></thead>";
-  var tb = "<tbody>";
-  for (var mm = 1; mm < (1 << N); mm++) {
-    tb += '<tr id="r-' + mm + '">';
-    tb += '<td class="rowlabel">' + bin(mm) + ' <span class="setmini">' + setMini(mm) + "</span></td>";
-    for (var pp = 0; pp < N; pp++) {
-      tb += '<td class="empty" id="c-' + mm + "-" + pp + '">&middot;</td>';
+  function buildDpSkeleton() {
+    var thead = "<thead><tr><th>subset</th>" +
+      places.map(function (p) { return "<th>last = " + p + "</th>"; }).join("") + "</tr></thead>";
+    var tb = "<tbody>";
+    for (var mm = 1; mm < (1 << N); mm++) {
+      tb += '<tr id="r-' + mm + '">';
+      tb += '<td class="rowlabel">' + bin(mm) + ' <span class="setmini">' + setMini(mm) + "</span></td>";
+      for (var pp = 0; pp < N; pp++) tb += '<td class="empty" id="c-' + mm + "-" + pp + '">·</td>';
+      tb += "</tr>";
     }
-    tb += "</tr>";
+    dpEl.innerHTML = thead + tb + "</tbody>";
   }
-  tb += "</tbody>";
-  dpEl.innerHTML = thead + tb;
 
-  var readTable = document.getElementById("readtable");
-  var readoutsEl = document.getElementById("readouts");
+  // ---- winning-route diagram (an open path) ----
+  function renderResult() {
+    resultHead.textContent = longestOn() ? "The longest single night" : "The shortest single night";
+    if (bestLast < 0 || !path.length) {
+      resultSvg.innerHTML = "";
+      resultText.innerHTML = '<p class="muted small">No route visits every place — some pair has no road between them.</p>';
+      return;
+    }
+    var n = path.length;
+    var gap = 118, padX = 66, W = padX * 2 + (n - 1) * gap, HT = 156, y = 64;
+    var g = "";
+    for (var i = 0; i < n - 1; i++) {
+      var x1 = padX + i * gap, x2 = padX + (i + 1) * gap;
+      g += '<line x1="' + x1 + '" y1="' + y + '" x2="' + x2 + '" y2="' + y + '" stroke="var(--amber-line)" stroke-width="2"/>';
+      g += '<text class="edge-w" x="' + ((x1 + x2) / 2) + '" y="' + (y + 18) + '" text-anchor="middle">' + w[path[i]][path[i + 1]] + "</text>";
+    }
+    for (var j = 0; j < n; j++) {
+      var x = padX + j * gap;
+      g += '<circle cx="' + x + '" cy="' + y + '" r="6" fill="var(--amber)"/>';
+      g += '<text class="node-name" x="' + x + '" y="' + (y - 16) + '" text-anchor="middle">' + places[path[j]] + "</text>";
+    }
+    g += '<text class="total-num" x="' + (W / 2) + '" y="' + (y + 62) + '" text-anchor="middle">' + best + "</text>";
+    g += '<text class="total-lbl" x="' + (W / 2) + '" y="' + (y + 78) + '" text-anchor="middle">' +
+      (longestOn() ? "LONGEST" : "SHORTEST") + " DISTANCE</text>";
+    var dispW = Math.min(Math.round(W * 1.5), 940);
+    resultSvg.innerHTML = '<svg viewBox="0 0 ' + W + " " + HT + '" style="max-width:' + dispW +
+      'px" role="img" aria-label="' + (longestOn() ? "Longest" : "Shortest") + " route, total " + best + '">' + g + "</svg>";
 
-  // ---- render a step ----
+    var parts = [];
+    for (var k = 0; k < n - 1; k++) parts.push(w[path[k]][path[k + 1]]);
+    resultText.innerHTML =
+      '<p><span class="mono">' + path.map(function (i) { return places[i]; }).join(" – ") +
+        "</span> — every place once, two loose ends.</p>" +
+      '<p class="mono muted small">' + parts.join(" + ") + ' = <b class="' + (longestOn() ? "neg" : "pos") + '">' + best + "</b></p>" +
+      '<p class="muted small">' + (longestOn()
+        ? 'Untick <span class="mono">Part&nbsp;2</span> in the controls for the shortest route.'
+        : 'Tick <span class="mono">Part&nbsp;2</span> in the controls for the longest route instead.') + "</p>";
+  }
+
+  // ---- step rendering ----
   var cur = 0;
   var flashTimer = null;
 
@@ -628,19 +817,17 @@
     });
   }
 
-  function fillTable(s) {
+  function fillTable() {
+    var dp = dpAt(cur);
     for (var mm = 1; mm < (1 << N); mm++) {
       for (var pp = 0; pp < N; pp++) {
         var cell = document.getElementById("c-" + mm + "-" + pp);
-        var v = s.snap[mm][pp];
-        if (v === INF) { cell.innerHTML = "&middot;"; cell.classList.add("empty"); }
+        var v = dp[mm][pp];
+        if (v === WORST) { cell.textContent = "·"; cell.classList.add("empty"); }
         else { cell.textContent = num(v); cell.classList.remove("empty"); }
       }
     }
   }
-
-  var arrowEl = document.getElementById("maskarrow");
-  var meta2 = document.getElementById("maskmeta2");
 
   function showSecondMask(show) {
     arrowEl.hidden = !show;
@@ -650,11 +837,13 @@
 
   function render() {
     var s = steps[cur];
+    var goal = longestOn() ? "longest" : "shortest";
     clearDyn();
-    fillTable(s);
+    fillTable();
     if (flashTimer) { clearTimeout(flashTimer); flashTimer = null; }
 
-    document.getElementById("counter").textContent = "step " + (cur + 1) + " / " + steps.length;
+    document.getElementById("counter").textContent =
+      "Part " + (longestOn() ? "2" : "1") + " · step " + (cur + 1) + " / " + steps.length;
     document.getElementById("prev").disabled = cur === 0;
     document.getElementById("next").disabled = cur === steps.length - 1;
 
@@ -665,14 +854,17 @@
 
     if (s.type === "seed") {
       primaryMask = s.mask;
-      cap.innerHTML = "Seed <b>" + cities[s.city] + "</b> as a starting point: <span class='mono'>dp[{" + cities[s.city] + "}][" + cities[s.city] + "] = 0</span>. Every city gets one &mdash; the route may begin anywhere.";
+      cap.innerHTML = "Seed <b>" + places[s.city] + "</b> as a starting point: <span class='mono'>dp[{" +
+        places[s.city] + "}][" + places[s.city] + "] = 0</span>. Every place gets one — the route may begin anywhere.";
       document.getElementById("c-" + s.mask + "-" + s.city).classList.add("flash");
     } else if (s.type === "entermask") {
       primaryMask = s.mask;
-      cap.innerHTML = "Work on subset <span class='mono'>" + bin(s.mask) + "</span> = " + setStr(s.mask) + ". Extend each city already visited to a city that isn&rsquo;t.";
+      cap.innerHTML = "Work on subset <span class='mono'>" + bin(s.mask) + "</span> = " + setStr(s.mask) +
+        ". Extend each place already visited to a place that isn&rsquo;t.";
     } else if (s.type === "skiplast") {
       primaryMask = s.mask;
-      cap.innerHTML = "Standing at <b>" + cities[s.last] + "</b> having visited " + setStr(s.mask) + " is unreachable (<span class='mono'>&middot;</span>) &mdash; nothing to extend.";
+      cap.innerHTML = "Standing at <b>" + places[s.last] + "</b> having visited " + setStr(s.mask) +
+        " is unreachable (<span class='mono'>·</span>) — nothing to extend.";
       document.getElementById("r-" + s.mask).classList.add("maskrow");
       document.getElementById("c-" + s.mask + "-" + s.last).classList.add("src");
     } else if (s.type === "relax") {
@@ -682,20 +874,19 @@
       paintBits(bits2El, s.newmask, s.next);
       document.getElementById("maskbin2").textContent = bin(s.newmask);
       document.getElementById("maskset2").textContent = setStr(s.newmask);
-      arrowEl.textContent = "─ add " + cities[s.next] + " →";
+      arrowEl.textContent = "─ add " + places[s.next] + " →";
 
       document.getElementById("r-" + s.mask).classList.add("maskrow");
       document.getElementById("r-" + s.newmask).classList.add("newrow");
-      var src = document.getElementById("c-" + s.mask + "-" + s.last);
+      document.getElementById("c-" + s.mask + "-" + s.last).classList.add("src");
       var tgt = document.getElementById("c-" + s.newmask + "-" + s.next);
-      src.classList.add("src");
       tgt.classList.add("tgt");
 
-      var prevTxt = s.prev === INF ? "· (unset)" : num(s.prev);
+      var prevTxt = s.prev === WORST ? "· (unset)" : num(s.prev);
       var verdict = s.kept
-        ? " <span class='kept'>beats " + prevTxt + " &mdash; record it.</span>"
-        : " <span class='drop'>doesn&rsquo;t beat " + prevTxt + " &mdash; keep the old value.</span>";
-      cap.innerHTML = "From " + setStr(s.mask) + " ending at <b>" + cities[s.last] + "</b>, drive to <b>" + cities[s.next] +
+        ? " <span class='kept'>" + (s.prev === WORST ? "first value here — record it." : "beats " + prevTxt + " for the " + goal + " — record it.") + "</span>"
+        : " <span class='drop'>doesn&rsquo;t beat " + prevTxt + " — keep the old value.</span>";
+      cap.innerHTML = "From " + setStr(s.mask) + " ending at <b>" + places[s.last] + "</b>, drive to <b>" + places[s.next] +
         "</b>: <span class='mono'>" + num(s.cost) + " + " + num(s.wln) + " = " + num(s.cand) + "</span>." + verdict;
 
       if (s.kept) {
@@ -704,19 +895,27 @@
       }
     } else if (s.type === "readstart") {
       primaryMask = full;
-      cap.innerHTML = "All three visited &mdash; subset <span class='mono'>" + bin(full) + "</span>. The route ends wherever it ends, so scan the whole row.";
+      cap.innerHTML = "Every place visited — subset <span class='mono'>" + bin(full) +
+        "</span>. The route ends wherever it ends, so scan the whole row for the " + goal + ".";
       document.getElementById("r-" + full).classList.add("maskrow");
     } else if (s.type === "read") {
       primaryMask = full;
-      cap.innerHTML = "Route ending at <b>" + cities[s.last] + "</b> costs <span class='mono'>" + num(s.val) +
-        "</span>. Running shortest: <span class='mono kept'>" + num(s.shortest) + "</span>.";
+      cap.innerHTML = "Route ending at <b>" + places[s.last] + "</b> costs <span class='mono'>" + num(s.val) +
+        "</span>. Running " + goal + ": <span class='mono " + (longestOn() ? "drop" : "kept") + "'>" + num(s.best) + "</span>.";
       document.getElementById("r-" + full).classList.add("maskrow");
       document.getElementById("c-" + full + "-" + s.last).classList.add("src");
       renderReadTable(cur);
     } else if (s.type === "done") {
       primaryMask = full;
-      cap.innerHTML = "Shortest single night: <b class='kept'>" + num(s.shortest) + "</b>, ending at " + cities[s.shortLast] +
-        ". Part&nbsp;two runs the same recurrence relaxing toward the <em>larger</em> distance instead &mdash; that DP returns <b class='drop'>982</b>.";
+      if (s.bestLast < 0) {
+        cap.innerHTML = "No route reaches every place — the graph is missing a road.";
+      } else {
+        cap.innerHTML = (longestOn() ? "Longest" : "Shortest") + " single night: <b class='" +
+          (longestOn() ? "drop" : "kept") + "'>" + num(s.best) + "</b>, ending at " + places[s.bestLast] + ". " +
+          (longestOn()
+            ? "Untick <span class='mono'>Part&nbsp;2</span> to relax toward the smaller distance again."
+            : "Tick <span class='mono'>Part&nbsp;2</span> above to relax toward the <em>larger</em> distance instead.");
+      }
       renderReadTable(cur);
     }
 
@@ -727,23 +926,24 @@
 
   function renderReadTable(uptoIdx) {
     readoutsEl.classList.add("show");
-    var seen = [];
-    var curLast = null;
+    var seen = [], curLast = null;
     for (var k = 0; k <= uptoIdx; k++) {
       if (steps[k].type === "read") { seen.push(steps[k]); curLast = steps[k].last; }
     }
     if (!seen.length) { readTable.innerHTML = ""; return; }
-    var lo = Math.min.apply(null, seen.map(function (r) { return r.val; }));
+    var vals = seen.map(function (r) { return r.val; });
+    var pick = longestOn() ? Math.max.apply(null, vals) : Math.min.apply(null, vals);
+    var label = longestOn() ? "longest" : "shortest";
     var h = "<tr><th>ends at</th><th>dp[full][last]</th><th></th></tr>";
     seen.forEach(function (r) {
-      var isLo = r.val === lo;
-      h += "<tr" + (isLo ? ' class="short"' : "") + "><td>" + cities[r.last] +
-        "</td><td>" + num(r.val) + "</td><td>" + (isLo ? "shortest" : "") + "</td></tr>";
+      var hit = r.val === pick;
+      h += "<tr" + (hit ? ' class="' + (longestOn() ? "long" : "short") + '"' : "") + "><td>" + places[r.last] +
+        "</td><td>" + num(r.val) + "</td><td>" + (hit ? label : "") + "</td></tr>";
     });
     readTable.innerHTML = h;
   }
 
-  // ---- controls ----
+  // ---- walkthrough controls ----
   var playing = false, playTimer = null;
   function stop() { playing = false; if (playTimer) clearInterval(playTimer); document.getElementById("play").innerHTML = "▶ Play"; }
   function go(n) { stop(); cur = Math.max(0, Math.min(steps.length - 1, n)); render(); }
@@ -756,17 +956,74 @@
     if (playing) { stop(); return; }
     if (cur === steps.length - 1) cur = 0;
     playing = true;
-    document.getElementById("play").innerHTML = "❙❙ Pause";
+    document.getElementById("play").innerHTML = "❚❚ Pause";
     playTimer = setInterval(function () {
       if (cur >= steps.length - 1) { stop(); render(); return; }
       cur++; render();
     }, 750);
   };
   document.addEventListener("keydown", function (e) {
-    if (e.key === "ArrowRight") { go(cur + 1); }
-    else if (e.key === "ArrowLeft") { go(cur - 1); }
+    if (e.target && e.target.tagName === "TEXTAREA") return;
+    if (e.key === "ArrowRight") go(cur + 1);
+    else if (e.key === "ArrowLeft") go(cur - 1);
   });
+  longBox.addEventListener("change", rebuild);
 
-  render();
+  function rebuild() {
+    stop();
+    buildModel(longestOn());
+    renderStatic();
+    renderResult();
+    cur = 0;
+    render();
+  }
+
+  // ---- edit / preview tabs ----
+  var input = document.getElementById("input");
+  var paneEdit = document.getElementById("pane-edit");
+  var panePreview = document.getElementById("pane-preview");
+  var tabEdit = document.getElementById("tab-edit");
+  var tabPreview = document.getElementById("tab-preview");
+  var ioStatus = document.getElementById("io-status");
+
+  function setStatus(msg, kind) {
+    ioStatus.textContent = msg || "";
+    ioStatus.className = "tab-status" + (kind ? " " + kind : "");
+  }
+
+  function applyInput() {
+    var parsed;
+    try { parsed = parseInput(input.value); }
+    catch (e) { setStatus(e.message, "err"); return false; }
+    places0 = parsed.places;
+    edges = parsed.edges;
+    rebuild();
+    var big = places0.length >= 9
+      ? "  ·  2^" + places0.length + " = " + (1 << places0.length) + " subsets, stepping may lag"
+      : "";
+    setStatus(places0.length + " places · " + edges.length + " roads" + big, "ok");
+    return true;
+  }
+
+  function showEdit() {
+    paneEdit.hidden = false; panePreview.hidden = true;
+    tabEdit.classList.add("active"); tabPreview.classList.remove("active");
+  }
+  function showPreview() {
+    if (!applyInput()) { showEdit(); return; }
+    paneEdit.hidden = true; panePreview.hidden = false;
+    tabPreview.classList.add("active"); tabEdit.classList.remove("active");
+  }
+
+  tabEdit.onclick = showEdit;
+  tabPreview.onclick = showPreview;
+  document.getElementById("apply").onclick = showPreview;
+  document.getElementById("restore").onclick = function () {
+    input.value = EXAMPLE;
+    setStatus("example restored — press Apply", "ok");
+  };
+
+  input.value = EXAMPLE;
+  applyInput();
 })();
 </script>
