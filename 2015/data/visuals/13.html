@@ -1,0 +1,807 @@
+<title>Seating the Dinner Table</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --bg: #f4efe3;
+    --surface: #fbf8f0;
+    --surface-2: #ece3d0;
+    --ink: #2a2320;
+    --ink-soft: #6d6155;
+    --line: #dccfb7;
+    --amber: #b9772e;
+    --amber-line: #d8a054;
+    --amber-wash: #f2e3c9;
+    --teal: #2f7d6f;
+    --teal-wash: #d7e8e2;
+    --pos: #5c7d35;
+    --neg: #b0533e;
+    --shadow: 0 1px 2px rgba(42,35,32,.06), 0 8px 24px -12px rgba(42,35,32,.18);
+  }
+  :root:not([data-theme="light"]) {
+    @media (prefers-color-scheme: dark) {
+      --bg: #191512;
+      --surface: #221d18;
+      --surface-2: #2d251d;
+      --ink: #ece2d1;
+      --ink-soft: #9f9080;
+      --line: #392f26;
+      --amber: #e3a75c;
+      --amber-line: #7a5a30;
+      --amber-wash: #3d2f1e;
+      --teal: #5fb0a0;
+      --teal-wash: #1f342f;
+      --pos: #9bbd6f;
+      --neg: #d67c65;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 30px -14px rgba(0,0,0,.55);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #191512;
+    --surface: #221d18;
+    --surface-2: #2d251d;
+    --ink: #ece2d1;
+    --ink-soft: #9f9080;
+    --line: #392f26;
+    --amber: #e3a75c;
+    --amber-line: #7a5a30;
+    --amber-wash: #3d2f1e;
+    --teal: #5fb0a0;
+    --teal-wash: #1f342f;
+    --pos: #9bbd6f;
+    --neg: #d67c65;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 30px -14px rgba(0,0,0,.55);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", system-ui, sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 940px;
+    margin: 0 auto;
+    padding: clamp(1.5rem, 4vw, 4rem) clamp(1rem, 4vw, 2.5rem) 5rem;
+  }
+
+  h1, h2, h3 {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 600;
+    text-wrap: balance;
+    line-height: 1.15;
+    margin: 0;
+  }
+  h1 { font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -0.01em; }
+  h2 { font-size: clamp(1.35rem, 3vw, 1.7rem); margin-bottom: .5rem; }
+  h3 { font-size: 1.05rem; font-weight: 600; }
+  p { margin: 0 0 1rem; max-width: 64ch; }
+  a { color: var(--amber); }
+
+  .eyebrow {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .74rem;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin: 0 0 .9rem;
+  }
+  .lede { font-size: 1.12rem; color: var(--ink-soft); }
+
+  header { margin-bottom: 3.5rem; }
+  section { margin-bottom: 3.25rem; }
+
+  .mono { font-family: "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums; }
+  .pos { color: var(--pos); }
+  .neg { color: var(--neg); }
+
+  /* ---- day 9 -> 13 change cards ---- */
+  .changes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .change {
+    background: var(--surface);
+    padding: 1.15rem 1.25rem 1.3rem;
+  }
+  .change .n {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .78rem;
+    color: var(--amber);
+    letter-spacing: .1em;
+  }
+  .change h3 { margin: .35rem 0 .4rem; }
+  .change p { font-size: .92rem; color: var(--ink-soft); margin: 0; }
+  .change code {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .84em;
+    background: var(--surface-2);
+    padding: .05em .35em;
+    border-radius: 4px;
+  }
+
+  /* ---- ledger + matrix ---- */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+  @media (min-width: 760px) {
+    .grid-2 { grid-template-columns: 0.9fr 1.1fr; align-items: start; }
+  }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 1.1rem 1.2rem 1.25rem;
+    box-shadow: var(--shadow);
+  }
+  .panel h3 { margin-bottom: .75rem; }
+
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  .ledger td { padding: .18rem 0; color: var(--ink-soft); }
+  .ledger td:last-child { text-align: right; font-family: "IBM Plex Mono", monospace; }
+  .ledger .who { color: var(--ink); }
+
+  .matrix { font-family: "IBM Plex Mono", monospace; font-size: .92rem; }
+  .matrix th, .matrix td {
+    padding: .5rem .35rem;
+    text-align: center;
+    border: 1px solid var(--line);
+  }
+  .matrix th { color: var(--ink-soft); font-weight: 500; background: var(--surface-2); }
+  .matrix td.diag { background: var(--surface-2); color: var(--ink-soft); }
+  .derive {
+    margin-top: .8rem;
+    font-size: .86rem;
+    color: var(--ink-soft);
+  }
+  .derive .mono { color: var(--ink); }
+
+  /* ---- visualizer ---- */
+  .viz {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    flex-wrap: wrap;
+    padding: .85rem 1rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-2);
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+  button {
+    font: inherit;
+    font-size: .88rem;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: .4rem .8rem;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+  }
+  button:hover { border-color: var(--amber-line); }
+  button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  button.primary { background: var(--amber); border-color: var(--amber); color: #fff; }
+  :root[data-theme="dark"] button.primary,
+  :root:not([data-theme="light"]) button.primary { color: #201a12; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) button.primary { color: #201a12; }
+  }
+  button:disabled { opacity: .4; cursor: default; }
+  .counter {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .82rem;
+    color: var(--ink-soft);
+    margin-left: auto;
+  }
+
+  .stage { padding: 1.15rem 1.15rem 1.4rem; }
+
+  /* bit / mask widget */
+  .masking {
+    display: flex;
+    align-items: center;
+    gap: .55rem 1rem;
+    flex-wrap: wrap;
+    padding: .9rem 1rem;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    margin-bottom: 1rem;
+  }
+  .bits { display: flex; gap: 4px; }
+  .bit {
+    width: 30px; height: 34px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font-family: "IBM Plex Mono", monospace;
+    background: var(--surface);
+    color: var(--ink-soft);
+    transition: background .2s, color .2s, border-color .2s, transform .2s;
+  }
+  .bit .b { font-size: .95rem; font-weight: 500; }
+  .bit .nm { font-size: .55rem; letter-spacing: .02em; }
+  .bit.on { background: var(--teal); color: #fff; border-color: var(--teal); }
+  :root[data-theme="dark"] .bit.on,
+  :root:not([data-theme="light"]) .bit.on { color: #16211e; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .bit.on { color: #16211e; }
+  }
+  .bit.added {
+    border-color: var(--amber);
+    box-shadow: 0 0 0 2px var(--amber-wash);
+    transform: translateY(-3px);
+  }
+  .maskmeta { font-family: "IBM Plex Mono", monospace; font-size: .9rem; }
+  .maskmeta .set { color: var(--ink-soft); font-size: .82rem; }
+  .arrow { color: var(--amber); font-family: "IBM Plex Mono", monospace; font-size: .82rem; white-space: nowrap; }
+
+  .caption {
+    min-height: 3.2em;
+    font-size: .97rem;
+    padding: .1rem .1rem 1rem;
+    color: var(--ink);
+  }
+  .caption b { color: var(--amber); font-weight: 600; }
+  .caption .kept { color: var(--pos); font-weight: 600; }
+  .caption .drop { color: var(--neg); font-weight: 600; }
+
+  /* dp table */
+  .dpscroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 9px; }
+  table.dp {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 460px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .84rem;
+  }
+  table.dp th, table.dp td {
+    padding: .32rem .5rem;
+    text-align: center;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  table.dp thead th {
+    background: var(--surface-2);
+    color: var(--ink-soft);
+    font-weight: 500;
+    position: sticky; top: 0;
+  }
+  table.dp .rowlabel { text-align: right; color: var(--ink-soft); }
+  table.dp .rowlabel .setmini { font-size: .7rem; opacity: .8; }
+  table.dp tr.dim td, table.dp tr.dim .rowlabel { opacity: .32; }
+  table.dp tr.maskrow td { background: var(--amber-wash); }
+  table.dp tr.newrow td { background: var(--teal-wash); }
+  table.dp td.src { outline: 2px solid var(--amber); outline-offset: -2px; color: var(--amber); font-weight: 600; }
+  table.dp td.tgt { outline: 2px dashed var(--teal); outline-offset: -2px; }
+  table.dp td.flash { background: var(--pos) !important; color: #fff; }
+  table.dp td.empty { color: var(--ink-soft); opacity: .5; }
+
+  .legend {
+    display: flex; gap: 1rem 1.4rem; flex-wrap: wrap;
+    font-size: .8rem; color: var(--ink-soft);
+    margin-top: .8rem;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: .4rem; }
+  .sw { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--line); display: inline-block; }
+  .sw.mask { background: var(--amber-wash); }
+  .sw.new { background: var(--teal-wash); }
+  .sw.src { outline: 2px solid var(--amber); outline-offset: -2px; background: var(--surface); }
+  .sw.flash { background: var(--pos); }
+
+  /* closing panel */
+  .closing { margin-top: 1.1rem; display: none; }
+  .closing.show { display: block; }
+  .closing table { font-family: "IBM Plex Mono", monospace; font-size: .86rem; width: 100%; border-collapse: collapse; }
+  .closing td, .closing th { padding: .35rem .5rem; border-bottom: 1px solid var(--line); text-align: right; }
+  .closing th { color: var(--ink-soft); font-weight: 500; text-align: right; }
+  .closing tr.best td { color: var(--pos); font-weight: 600; }
+  .closing tr.cur td { background: var(--amber-wash); }
+
+  /* result */
+  .result {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    align-items: center;
+  }
+  @media (min-width: 680px) { .result { grid-template-columns: 320px 1fr; } }
+  .result svg { width: 100%; height: auto; display: block; }
+  .seat-name { font-family: "IBM Plex Sans", sans-serif; font-size: 13px; font-weight: 600; fill: var(--ink); }
+  .edge-w { font-family: "IBM Plex Mono", monospace; font-size: 12px; fill: var(--ink-soft); }
+  .total-num { font-family: "Fraunces", serif; font-size: 30px; font-weight: 700; fill: var(--amber); }
+  .total-lbl { font-family: "IBM Plex Mono", monospace; font-size: 9px; letter-spacing: .12em; fill: var(--ink-soft); }
+
+  footer {
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+    font-size: .85rem;
+    color: var(--ink-soft);
+  }
+  footer code { font-family: "IBM Plex Mono", monospace; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Advent of Code 2015 · Day 13 · Held–Karp</p>
+    <h1>Seating the Dinner Table</h1>
+    <p class="lede">Day&nbsp;9 found the best route through every city. Day&nbsp;13 asks for the happiest ring of dinner guests. It is the same bitmask dynamic program &mdash; a subset, a last element, and one number per pair &mdash; walked here one relaxation at a time.</p>
+  </header>
+
+  <section>
+    <p class="eyebrow">What changes</p>
+    <h2>From a route to a ring</h2>
+    <p>The Day&nbsp;9 solver already carried a <code>find_longest</code> flag and a <code>dp[mask][last]</code> table. Three edits turn it into Day&nbsp;13.</p>
+    <div class="changes">
+      <div class="change">
+        <span class="n">01 · WEIGHTS</span>
+        <h3>Pairs, counted twice</h3>
+        <p>A neighbour is scored from both sides. Fold the two directed lines into one symmetric number: <code>w[i][j] = happy(i&rarr;j) + happy(j&rarr;i)</code>.</p>
+      </div>
+      <div class="change">
+        <span class="n">02 · SHAPE</span>
+        <h3>Close the circle</h3>
+        <p>Pin guest&nbsp;0 to a fixed chair: seed only <code>dp[{0}][0]=0</code>. At the full set, add the walk back &mdash; <code>dp[full][last] + w[last][0]</code>.</p>
+      </div>
+      <div class="change">
+        <span class="n">03 · PART TWO</span>
+        <h3>Add yourself</h3>
+        <p>No new objective &mdash; just an extra guest whose every edge is <code>0</code>. The identical DP runs over <code>n+1</code> people.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">The example</p>
+    <h2>Four guests, twelve preferences</h2>
+    <div class="grid-2">
+      <div class="panel">
+        <h3>Directed happiness</h3>
+        <table class="ledger">
+          <tbody id="ledger"></tbody>
+        </table>
+      </div>
+      <div class="panel">
+        <h3>Combined weight <span class="mono" style="font-weight:400;color:var(--ink-soft)">w[i][j]</span></h3>
+        <table class="matrix" id="matrix"></table>
+        <p class="derive">e.g. <span class="mono">Alice &harr; Bob = 54 + 83 = <b class="pos">137</b></span> &nbsp;·&nbsp; <span class="mono">Alice &harr; Carol = &minus;79 + &minus;62 = <b class="neg">&minus;141</b></span></p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">The algorithm, step by step</p>
+    <h2>Filling <span class="mono" style="font-size:.8em">dp[mask][last]</span></h2>
+    <p>Masks are built in increasing numeric order, so every subset is finished before any superset needs it. Each step extends one seated guest to one who isn&rsquo;t &mdash; that single bit flip is the whole move.</p>
+
+    <div class="viz">
+      <div class="controls">
+        <button id="reset">&#8634; Reset</button>
+        <button id="prev">&#8592; Prev</button>
+        <button id="next" class="primary">Next &#8594;</button>
+        <button id="play">&#9654; Play</button>
+        <button id="end">Skip to end</button>
+        <span class="counter" id="counter">step 1 / 1</span>
+      </div>
+      <div class="stage">
+        <div class="masking">
+          <div class="bits" id="bits"></div>
+          <div class="maskmeta">
+            <span id="maskbin">0b0001</span><br>
+            <span class="set" id="maskset">{Alice}</span>
+          </div>
+          <span class="arrow" id="maskarrow" hidden></span>
+          <div class="bits" id="bits2" hidden></div>
+          <div class="maskmeta" id="maskmeta2" hidden>
+            <span id="maskbin2"></span><br>
+            <span class="set" id="maskset2"></span>
+          </div>
+        </div>
+
+        <div class="caption" id="caption"></div>
+
+        <div class="dpscroll">
+          <table class="dp" id="dp"></table>
+        </div>
+        <div class="legend">
+          <span><span class="sw mask"></span> current mask</span>
+          <span><span class="sw new"></span> extended mask</span>
+          <span><span class="sw src"></span> source cell</span>
+          <span><span class="sw flash"></span> value recorded</span>
+          <span><span class="mono">&middot;</span> unreachable</span>
+        </div>
+
+        <div class="closing" id="closing">
+          <h3 style="font-family:'Fraunces',serif;margin-bottom:.5rem">Closing the circle</h3>
+          <table id="closetable"></table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Result</p>
+    <h2>The happiest ring</h2>
+    <div class="result">
+      <svg viewBox="0 0 320 300" role="img" aria-label="Circular seating: Alice, Bob, Carol, David">
+        <circle cx="160" cy="150" r="46" fill="none" stroke="var(--line)" stroke-width="1"/>
+        <line x1="160" y1="55" x2="255" y2="150" stroke="var(--amber-line)" stroke-width="2"/>
+        <line x1="255" y1="150" x2="160" y2="245" stroke="var(--amber-line)" stroke-width="2"/>
+        <line x1="160" y1="245" x2="65" y2="150" stroke="var(--amber-line)" stroke-width="2"/>
+        <line x1="65" y1="150" x2="160" y2="55" stroke="var(--amber-line)" stroke-width="2" stroke-dasharray="4 3"/>
+        <text class="total-num" x="160" y="150" text-anchor="middle" dominant-baseline="middle">330</text>
+        <text class="total-lbl" x="160" y="170" text-anchor="middle">HAPPINESS</text>
+        <g>
+          <circle cx="160" cy="55" r="6" fill="var(--amber)"/>
+          <circle cx="255" cy="150" r="6" fill="var(--amber)"/>
+          <circle cx="160" cy="245" r="6" fill="var(--amber)"/>
+          <circle cx="65" cy="150" r="6" fill="var(--amber)"/>
+          <text class="seat-name" x="160" y="40" text-anchor="middle">Alice</text>
+          <text class="seat-name" x="267" y="154" text-anchor="start">Bob</text>
+          <text class="seat-name" x="160" y="266" text-anchor="middle">Carol</text>
+          <text class="seat-name" x="53" y="154" text-anchor="end">David</text>
+          <text class="edge-w" x="222" y="92" text-anchor="middle">+137</text>
+          <text class="edge-w" x="222" y="212" text-anchor="middle">+96</text>
+          <text class="edge-w" x="98" y="212" text-anchor="middle">+53</text>
+          <text class="edge-w" x="98" y="92" text-anchor="middle">+44</text>
+        </g>
+      </svg>
+      <div>
+        <p><span class="mono">Alice &ndash; Bob &ndash; Carol &ndash; David</span>, then the dashed edge back to Alice.</p>
+        <p class="mono" style="color:var(--ink-soft);font-size:.92rem">137 + 53 + 96 + 44 = <b class="pos">330</b></p>
+        <p style="font-size:.92rem;color:var(--ink-soft)">Part&nbsp;two seats a fifth guest &mdash; you &mdash; indifferent to everyone. The same solver returns <b class="mono" style="color:var(--ink)">286</b>.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Worked from the Day&nbsp;13 example in <code>data/examples/13.txt</code>. The Rust solver in <code>src/bin/13.rs</code> runs this exact recurrence over the puzzle input.
+  </footer>
+</div>
+
+<script>
+(function () {
+  var people = ["Alice", "Bob", "Carol", "David"];
+  var initials = ["A", "B", "C", "D"];
+  var N = 4;
+
+  // directed happiness from data/examples/13.txt
+  var raw = [
+    ["Alice", "Bob", 54], ["Alice", "Carol", -79], ["Alice", "David", -2],
+    ["Bob", "Alice", 83], ["Bob", "Carol", -7], ["Bob", "David", -63],
+    ["Carol", "Alice", -62], ["Carol", "Bob", 60], ["Carol", "David", 55],
+    ["David", "Alice", 46], ["David", "Bob", -7], ["David", "Carol", 41]
+  ];
+  var idx = {}; people.forEach(function (p, i) { idx[p] = i; });
+  var H = {};
+  raw.forEach(function (r) { H[r[0] + "|" + r[1]] = r[2]; });
+
+  var w = [];
+  for (var i = 0; i < N; i++) {
+    w[i] = [];
+    for (var j = 0; j < N; j++) {
+      w[i][j] = i === j ? 0 : H[people[i] + "|" + people[j]] + H[people[j] + "|" + people[i]];
+    }
+  }
+
+  function sgn(n) { return (n < 0 ? "−" : "+") + Math.abs(n); }
+  function num(n) { return n < 0 ? "−" + Math.abs(n) : "" + n; }
+  function bin(m) {
+    var s = "";
+    for (var b = N - 1; b >= 0; b--) s += (m >> b) & 1;
+    return "0b" + s;
+  }
+  function setStr(m) {
+    var out = [];
+    for (var b = 0; b < N; b++) if (m & (1 << b)) out.push(people[b]);
+    return "{" + out.join(", ") + "}";
+  }
+  function setMini(m) {
+    var out = [];
+    for (var b = 0; b < N; b++) if (m & (1 << b)) out.push(initials[b]);
+    return out.join("");
+  }
+
+  // ---- run Held-Karp, recording a trace ----
+  var NEG = -Infinity;
+  var dp = [];
+  for (var m = 0; m < (1 << N); m++) { dp[m] = [NEG, NEG, NEG, NEG]; }
+  var steps = [];
+
+  function snap() {
+    return dp.map(function (row) { return row.slice(); });
+  }
+
+  dp[1][0] = 0;
+  steps.push({ type: "seed", snap: snap() });
+
+  for (var mask = 1; mask < (1 << N); mask++) {
+    if (!(mask & 1)) { steps.push({ type: "skipmask", mask: mask, snap: snap() }); continue; }
+    steps.push({ type: "entermask", mask: mask, snap: snap() });
+    for (var last = 0; last < N; last++) {
+      if (!(mask & (1 << last))) continue;
+      var cost = dp[mask][last];
+      if (cost === NEG) { steps.push({ type: "skiplast", mask: mask, last: last, snap: snap() }); continue; }
+      for (var nx = 0; nx < N; nx++) {
+        if (mask & (1 << nx)) continue;
+        var nm = mask | (1 << nx);
+        var cand = cost + w[last][nx];
+        var prev = dp[nm][nx];
+        var kept = cand > prev;
+        if (kept) dp[nm][nx] = cand;
+        steps.push({
+          type: "relax", mask: mask, last: last, next: nx, newmask: nm,
+          cost: cost, wln: w[last][nx], cand: cand, prev: prev, kept: kept, snap: snap()
+        });
+      }
+    }
+  }
+
+  var full = (1 << N) - 1;
+  steps.push({ type: "closestart", snap: snap() });
+  var best = NEG, bestLast = -1;
+  var closeRows = [];
+  for (var L = 0; L < N; L++) {
+    if (dp[full][L] === NEG) continue;
+    var total = dp[full][L] + w[L][0];
+    var better = total > best;
+    if (better) { best = total; bestLast = L; }
+    closeRows.push({ last: L, val: dp[full][L], wl0: w[L][0], total: total, better: better });
+    steps.push({ type: "close", last: L, val: dp[full][L], wl0: w[L][0], total: total, better: better, best: best, snap: snap() });
+  }
+  steps.push({ type: "done", best: best, bestLast: bestLast, snap: snap() });
+
+  // ---- static tables ----
+  var ledger = document.getElementById("ledger");
+  raw.forEach(function (r) {
+    var tr = document.createElement("tr");
+    var sign = r[2] < 0 ? "neg" : "pos";
+    tr.innerHTML = '<td><span class="who">' + r[0] + '</span> → ' + r[1] + '</td><td class="' + sign + '">' + sgn(r[2]) + '</td>';
+    ledger.appendChild(tr);
+  });
+
+  var matrix = document.getElementById("matrix");
+  var head = "<tr><th></th>" + initials.map(function (x) { return "<th>" + x + "</th>"; }).join("") + "</tr>";
+  var body = "";
+  for (var r1 = 0; r1 < N; r1++) {
+    body += "<tr><th>" + initials[r1] + "</th>";
+    for (var c1 = 0; c1 < N; c1++) {
+      if (r1 === c1) { body += '<td class="diag">—</td>'; }
+      else {
+        var v = w[r1][c1];
+        body += '<td class="' + (v < 0 ? "neg" : "pos") + '">' + num(v) + "</td>";
+      }
+    }
+    body += "</tr>";
+  }
+  matrix.innerHTML = head + body;
+
+  // ---- bit widgets ----
+  function buildBits(container) {
+    container.innerHTML = "";
+    for (var b = N - 1; b >= 0; b--) {
+      var d = document.createElement("div");
+      d.className = "bit";
+      d.dataset.bit = b;
+      d.innerHTML = '<span class="b">0</span><span class="nm">' + initials[b] + "</span>";
+      container.appendChild(d);
+    }
+  }
+  var bitsEl = document.getElementById("bits");
+  var bits2El = document.getElementById("bits2");
+  buildBits(bitsEl);
+  buildBits(bits2El);
+
+  function paintBits(container, mask, addedBit) {
+    Array.prototype.forEach.call(container.children, function (d) {
+      var b = +d.dataset.bit;
+      var on = !!(mask & (1 << b));
+      d.classList.toggle("on", on);
+      d.classList.toggle("added", addedBit === b);
+      d.querySelector(".b").textContent = on ? "1" : "0";
+    });
+  }
+
+  // ---- dp table skeleton ----
+  var dpEl = document.getElementById("dp");
+  var thead = "<thead><tr><th>subset</th>" + people.map(function (p) { return "<th>last = " + p + "</th>"; }).join("") + "</tr></thead>";
+  var tb = "<tbody>";
+  for (var mm = 0; mm < (1 << N); mm++) {
+    var dimCls = (mm & 1) ? "" : " dim";
+    tb += '<tr id="r-' + mm + '"' + (dimCls ? ' class="' + dimCls.trim() + '"' : "") + ">";
+    tb += '<td class="rowlabel">' + bin(mm) + ' <span class="setmini">' + (setMini(mm) || "∅") + "</span></td>";
+    for (var pp = 0; pp < N; pp++) {
+      tb += '<td class="empty" id="c-' + mm + "-" + pp + '">·</td>';
+    }
+    tb += "</tr>";
+  }
+  tb += "</tbody>";
+  dpEl.innerHTML = thead + tb;
+
+  var closeTable = document.getElementById("closetable");
+  var closingEl = document.getElementById("closing");
+
+  // ---- render a step ----
+  var cur = 0;
+  var flashTimer = null;
+
+  function clearDyn() {
+    Array.prototype.forEach.call(dpEl.querySelectorAll("tr"), function (tr) {
+      tr.classList.remove("maskrow", "newrow");
+    });
+    Array.prototype.forEach.call(dpEl.querySelectorAll("td"), function (td) {
+      td.classList.remove("src", "tgt", "flash");
+    });
+  }
+
+  function fillTable(s) {
+    for (var mm = 0; mm < (1 << N); mm++) {
+      for (var pp = 0; pp < N; pp++) {
+        var cell = document.getElementById("c-" + mm + "-" + pp);
+        var v = s.snap[mm][pp];
+        if (v === NEG) { cell.textContent = "·"; cell.classList.add("empty"); }
+        else { cell.textContent = num(v); cell.classList.remove("empty"); }
+      }
+    }
+  }
+
+  var arrowEl = document.getElementById("maskarrow");
+  var meta2 = document.getElementById("maskmeta2");
+
+  function showSecondMask(show) {
+    arrowEl.hidden = !show;
+    bits2El.hidden = !show;
+    meta2.hidden = !show;
+  }
+
+  function render() {
+    var s = steps[cur];
+    clearDyn();
+    fillTable(s);
+    if (flashTimer) { clearTimeout(flashTimer); flashTimer = null; }
+
+    document.getElementById("counter").textContent = "step " + (cur + 1) + " / " + steps.length;
+    document.getElementById("prev").disabled = cur === 0;
+    document.getElementById("next").disabled = cur === steps.length - 1;
+
+    var cap = document.getElementById("caption");
+    var primaryMask = 1, addedBit = -1;
+    showSecondMask(false);
+    closingEl.classList.remove("show");
+
+    if (s.type === "seed") {
+      primaryMask = 1;
+      cap.innerHTML = "Pin <b>Alice</b> to a fixed chair. <span class='mono'>dp[{Alice}][Alice] = 0</span>. Fixing one guest counts every distinct ring exactly once.";
+    } else if (s.type === "skipmask") {
+      primaryMask = s.mask;
+      cap.innerHTML = "Subset <span class='mono'>" + bin(s.mask) + "</span> = " + setStr(s.mask) + " has no Alice &mdash; <span class='drop'>skip</span>. A partial arrangement must always contain the pinned guest.";
+    } else if (s.type === "entermask") {
+      primaryMask = s.mask;
+      cap.innerHTML = "Work on subset <span class='mono'>" + bin(s.mask) + "</span> = " + setStr(s.mask) + ". Extend each guest already in it to a guest who isn&rsquo;t.";
+    } else if (s.type === "skiplast") {
+      primaryMask = s.mask;
+      cap.innerHTML = "Ending at <b>" + people[s.last] + "</b> in " + setStr(s.mask) + " is unreachable (<span class='mono'>·</span>) &mdash; nothing to extend from.";
+      document.getElementById("r-" + s.mask).classList.add("maskrow");
+      document.getElementById("c-" + s.mask + "-" + s.last).classList.add("src");
+    } else if (s.type === "relax") {
+      primaryMask = s.mask;
+      addedBit = s.next;
+      showSecondMask(true);
+      paintBits(bits2El, s.newmask, s.next);
+      document.getElementById("maskbin2").textContent = bin(s.newmask);
+      document.getElementById("maskset2").textContent = setStr(s.newmask);
+      arrowEl.textContent = "─ add " + people[s.next] + " →";
+
+      document.getElementById("r-" + s.mask).classList.add("maskrow");
+      document.getElementById("r-" + s.newmask).classList.add("newrow");
+      var src = document.getElementById("c-" + s.mask + "-" + s.last);
+      var tgt = document.getElementById("c-" + s.newmask + "-" + s.next);
+      src.classList.add("src");
+      tgt.classList.add("tgt");
+
+      var prevTxt = s.prev === NEG ? "· (unset)" : num(s.prev);
+      var verdict = s.kept
+        ? " <span class='kept'>beats " + prevTxt + " &mdash; record it.</span>"
+        : " <span class='drop'>doesn&rsquo;t beat " + prevTxt + " &mdash; keep the old value.</span>";
+      cap.innerHTML = "From " + setStr(s.mask) + " ending at <b>" + people[s.last] + "</b>, seat <b>" + people[s.next] +
+        "</b>: <span class='mono'>" + num(s.cost) + " + " + num(s.wln) + " = " + num(s.cand) + "</span>." + verdict;
+
+      if (s.kept) {
+        tgt.classList.add("flash");
+        flashTimer = setTimeout(function () { tgt.classList.remove("flash"); }, 650);
+      }
+    } else if (s.type === "closestart") {
+      primaryMask = full;
+      cap.innerHTML = "All four seated &mdash; subset <span class='mono'>" + bin(full) + "</span>. Now close the ring: add the edge from the last guest back to <b>Alice</b>.";
+      document.getElementById("r-" + full).classList.add("maskrow");
+    } else if (s.type === "close") {
+      primaryMask = full;
+      cap.innerHTML = "Ring ending at <b>" + people[s.last] + "</b>: <span class='mono'>" + num(s.val) + " + " + num(s.wl0) +
+        "</span> (" + people[s.last] + "–Alice) <span class='mono'>= " + num(s.total) + "</span>." +
+        (s.better ? " <span class='kept'>new best.</span>" : " <span class='drop'>not better.</span>");
+      document.getElementById("r-" + full).classList.add("maskrow");
+      document.getElementById("c-" + full + "-" + s.last).classList.add("src");
+      renderCloseTable(cur);
+    } else if (s.type === "done") {
+      primaryMask = full;
+      cap.innerHTML = "Best circular happiness: <b>" + num(s.best) + "</b> &mdash; the ring shown below, ending at <b>" + people[s.bestLast] + "</b> before the walk back to Alice.";
+      renderCloseTable(cur);
+    }
+
+    paintBits(bitsEl, primaryMask, addedBit >= 0 && !steps[cur].newmask ? addedBit : -1);
+    document.getElementById("maskbin").textContent = bin(primaryMask);
+    document.getElementById("maskset").textContent = setStr(primaryMask);
+  }
+
+  function renderCloseTable(uptoIdx) {
+    closingEl.classList.add("show");
+    var seen = [];
+    var curLast = null;
+    for (var k = 0; k <= uptoIdx; k++) {
+      if (steps[k].type === "close") { seen.push(steps[k]); curLast = steps[k].last; }
+    }
+    if (!seen.length) { closeTable.innerHTML = ""; return; }
+    var runningBest = Math.max.apply(null, seen.map(function (r) { return r.total; }));
+    var h = "<tr><th>last</th><th>dp[full]</th><th>+ w(last, Alice)</th><th>= ring</th></tr>";
+    seen.forEach(function (r) {
+      var cls = [];
+      if (r.total === runningBest) cls.push("best");
+      if (r.last === curLast && steps[uptoIdx].type === "close") cls.push("cur");
+      h += "<tr" + (cls.length ? ' class="' + cls.join(" ") + '"' : "") + "><td>" + people[r.last] +
+        "</td><td>" + num(r.val) + "</td><td>" + num(r.wl0) + "</td><td>" + num(r.total) + "</td></tr>";
+    });
+    closeTable.innerHTML = h;
+  }
+
+  // ---- controls ----
+  var playing = false, playTimer = null;
+  function stop() { playing = false; if (playTimer) clearInterval(playTimer); document.getElementById("play").innerHTML = "▶ Play"; }
+  function go(n) { stop(); cur = Math.max(0, Math.min(steps.length - 1, n)); render(); }
+
+  document.getElementById("next").onclick = function () { go(cur + 1); };
+  document.getElementById("prev").onclick = function () { go(cur - 1); };
+  document.getElementById("reset").onclick = function () { go(0); };
+  document.getElementById("end").onclick = function () { go(steps.length - 1); };
+  document.getElementById("play").onclick = function () {
+    if (playing) { stop(); return; }
+    if (cur === steps.length - 1) cur = 0;
+    playing = true;
+    document.getElementById("play").innerHTML = "❙❙ Pause";
+    playTimer = setInterval(function () {
+      if (cur >= steps.length - 1) { stop(); render(); return; }
+      cur++; render();
+    }, 750);
+  };
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight") { go(cur + 1); }
+    else if (e.key === "ArrowLeft") { go(cur - 1); }
+  });
+
+  render();
+})();
+</script>
