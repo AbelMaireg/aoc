@@ -86,11 +86,15 @@
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
   }
+  /* Fluid width: the page uses the screen, wide tables/diagrams get room.
+     Running prose is kept readable per-element (rule below), not by a
+     narrow page. */
   .wrap {
-    max-width: 940px;
+    max-width: 1600px;
     margin: 0 auto;
-    padding: clamp(1.5rem, 4vw, 4rem) clamp(1rem, 4vw, 2.5rem) 5rem;
+    padding: clamp(1.5rem, 3vw, 3rem) clamp(1rem, 5vw, 4rem) 5rem;
   }
+  header p, section > p, .algo > p { max-width: 68ch; }
 
   h1, h2, h3 {
     font-family: "Fraunces", Georgia, serif;
@@ -124,10 +128,13 @@
   .neg { color: var(--neg); }
 
   /* ==== shared: panels + two-column layout ============================== */
+  /* The page is fluid; content blocks that don't need the full width cap
+     themselves (efficient use of the screen, not a fixed page). */
   .grid-2 {
     display: grid;
     grid-template-columns: 1fr;
     gap: 1.75rem;
+    max-width: 1200px;
   }
   @media (min-width: 760px) {
     .grid-2 { grid-template-columns: 0.9fr 1.1fr; align-items: start; }

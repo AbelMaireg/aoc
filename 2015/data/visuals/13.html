@@ -63,10 +63,12 @@
     -webkit-font-smoothing: antialiased;
   }
   .wrap {
-    max-width: 940px;
+    max-width: 1600px;
     margin: 0 auto;
-    padding: clamp(1.5rem, 4vw, 4rem) clamp(1rem, 4vw, 2.5rem) 5rem;
+    padding: clamp(1.5rem, 3vw, 3rem) clamp(1rem, 5vw, 4rem) 5rem;
   }
+  /* keep running prose readable even on a wide page */
+  header p, section > p, .algo > p { max-width: 68ch; }
 
   h1, h2, h3 {
     font-family: "Fraunces", Georgia, serif;
@@ -129,15 +131,83 @@
     border-radius: 4px;
   }
 
+  /* ---- input / preview section ---- */
+  .tabs {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    margin: 1.4rem 0 1rem;
+    flex-wrap: wrap;
+  }
+  .tab {
+    font-size: .9rem;
+    padding: .45rem 1rem;
+    border-radius: 8px;
+  }
+  .tab.active {
+    background: var(--amber);
+    border-color: var(--amber);
+    color: #fff;
+  }
+  :root[data-theme="dark"] .tab.active,
+  :root:not([data-theme="light"]) .tab.active { color: #201a12; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .tab.active { color: #201a12; }
+  }
+  .tab-status { font-family: "IBM Plex Mono", monospace; font-size: .8rem; margin-left: .3rem; }
+  .tab-status.err { color: var(--neg); }
+  .tab-status.ok { color: var(--pos); }
+
+  .pane { animation: fade .18s ease; }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+  textarea#input {
+    width: 100%;
+    min-height: 42vh;
+    resize: vertical;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .86rem;
+    line-height: 1.5;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 1rem 1.1rem;
+    box-shadow: var(--shadow);
+  }
+  textarea#input:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  .pane-actions {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    flex-wrap: wrap;
+    margin-top: .9rem;
+  }
+  .hint { font-size: .82rem; color: var(--ink-soft); }
+  .hint .mono { color: var(--ink); }
+  .muted { color: var(--ink-soft); font-weight: 400; }
+  .small { font-size: .9rem; }
+
+  .algo { margin-top: 2.75rem; }
+  .algo > h3, .resultblock > h3 {
+    font-family: "Fraunces", Georgia, serif;
+    font-size: 1.25rem;
+    margin-bottom: .5rem;
+  }
+  .resultblock { margin-top: 2.75rem; }
+
   /* ---- ledger + matrix ---- */
   .grid-2 {
     display: grid;
     grid-template-columns: 1fr;
     gap: 1.75rem;
+    max-width: 1200px;
   }
-  @media (min-width: 760px) {
-    .grid-2 { grid-template-columns: 0.9fr 1.1fr; align-items: start; }
+  @media (min-width: 720px) {
+    .grid-2 { grid-template-columns: minmax(260px, 0.8fr) 1.2fr; align-items: start; }
   }
+  .ledger-scroll { max-height: 340px; overflow: auto; }
+  .matrix-scroll { overflow-x: auto; }
   .panel {
     background: var(--surface);
     border: 1px solid var(--line);
@@ -345,10 +415,10 @@
   .result {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 1.5rem;
+    gap: 1.5rem 2rem;
     align-items: center;
   }
-  @media (min-width: 680px) { .result { grid-template-columns: 320px 1fr; } }
+  @media (min-width: 680px) { .result { grid-template-columns: minmax(280px, 380px) 1fr; } }
   .result svg { width: 100%; height: auto; display: block; }
   .seat-name { font-family: "IBM Plex Sans", sans-serif; font-size: 13px; font-weight: 600; fill: var(--ink); }
   .edge-w { font-family: "IBM Plex Mono", monospace; font-size: 12px; fill: var(--ink-soft); }
@@ -402,28 +472,44 @@
     </div>
   </section>
 
-  <section>
-    <p class="eyebrow">The example</p>
-    <h2>Four guests, twelve preferences</h2>
-    <div class="grid-2">
-      <div class="panel">
-        <h3>Directed happiness</h3>
-        <table class="ledger">
-          <tbody id="ledger"></tbody>
-        </table>
-      </div>
-      <div class="panel">
-        <h3>Combined weight <span class="mono" style="font-weight:400;color:var(--ink-soft)">w[i][j]</span></h3>
-        <table class="matrix" id="matrix"></table>
-        <p class="derive">e.g. <span class="mono">Alice &harr; Bob = 54 + 83 = <b class="pos">137</b></span> &nbsp;·&nbsp; <span class="mono">Alice &harr; Carol = &minus;79 + &minus;62 = <b class="neg">&minus;141</b></span></p>
+  <section id="io">
+    <p class="eyebrow">Puzzle input</p>
+    <h2>Paste it, preview it</h2>
+    <p>The whole walkthrough below is driven by this text. Edit the example &mdash; or drop in your own Day&nbsp;13 puzzle input &mdash; then switch to <b>Preview</b> to watch the same Held&ndash;Karp DP run over it.</p>
+
+    <div class="tabs">
+      <button id="tab-edit" class="tab">&#9998; Edit</button>
+      <button id="tab-preview" class="tab active">&#9654; Preview</button>
+      <span class="tab-status" id="io-status"></span>
+    </div>
+
+    <div class="pane" id="pane-edit" hidden>
+      <textarea id="input" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Day 13 puzzle input"></textarea>
+      <div class="pane-actions">
+        <button id="apply" class="primary">Apply &amp; preview</button>
+        <button id="restore">Restore example</button>
+        <span class="hint">One line per preference: <span class="mono">Name would gain 42 happiness units by sitting next to Other.</span></span>
       </div>
     </div>
-  </section>
 
-  <section>
-    <p class="eyebrow">The algorithm, step by step</p>
-    <h2>Filling <span class="mono" style="font-size:.8em">dp[mask][last]</span></h2>
-    <p>Masks are built in increasing numeric order, so every subset is finished before any superset needs it. Each step extends one seated guest to one who isn&rsquo;t &mdash; that single bit flip is the whole move.</p>
+    <div class="pane" id="pane-preview">
+      <div class="grid-2">
+        <div class="panel">
+          <h3>Directed happiness <span class="mono muted" id="ledgercount"></span></h3>
+          <div class="ledger-scroll">
+            <table class="ledger"><tbody id="ledger"></tbody></table>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Combined weight <span class="mono muted">w[i][j]</span></h3>
+          <div class="matrix-scroll"><table class="matrix" id="matrix"></table></div>
+          <p class="derive" id="derive"></p>
+        </div>
+      </div>
+
+      <div class="algo">
+        <h3>Filling <span class="mono" style="font-size:.85em">dp[mask][last]</span></h3>
+        <p>Masks are visited in increasing numeric order, so every subset is finished before any superset needs it. Each step extends one seated guest to one who isn&rsquo;t &mdash; that single bit flip is the whole move.</p>
 
     <div class="viz">
       <div class="controls">
@@ -471,40 +557,15 @@
           <table id="closetable"></table>
         </div>
       </div>
-    </div>
-  </section>
+        </div>
+      </div>
 
-  <section>
-    <p class="eyebrow">Result</p>
-    <h2>The happiest ring</h2>
-    <div class="result">
-      <svg viewBox="0 0 320 300" role="img" aria-label="Circular seating: Alice, Bob, Carol, David">
-        <circle cx="160" cy="150" r="46" fill="none" stroke="var(--line)" stroke-width="1"/>
-        <line x1="160" y1="55" x2="255" y2="150" stroke="var(--amber-line)" stroke-width="2"/>
-        <line x1="255" y1="150" x2="160" y2="245" stroke="var(--amber-line)" stroke-width="2"/>
-        <line x1="160" y1="245" x2="65" y2="150" stroke="var(--amber-line)" stroke-width="2"/>
-        <line x1="65" y1="150" x2="160" y2="55" stroke="var(--amber-line)" stroke-width="2" stroke-dasharray="4 3"/>
-        <text class="total-num" x="160" y="150" text-anchor="middle" dominant-baseline="middle">330</text>
-        <text class="total-lbl" x="160" y="170" text-anchor="middle">HAPPINESS</text>
-        <g>
-          <circle cx="160" cy="55" r="6" fill="var(--amber)"/>
-          <circle cx="255" cy="150" r="6" fill="var(--amber)"/>
-          <circle cx="160" cy="245" r="6" fill="var(--amber)"/>
-          <circle cx="65" cy="150" r="6" fill="var(--amber)"/>
-          <text class="seat-name" x="160" y="40" text-anchor="middle">Alice</text>
-          <text class="seat-name" x="267" y="154" text-anchor="start">Bob</text>
-          <text class="seat-name" x="160" y="266" text-anchor="middle">Carol</text>
-          <text class="seat-name" x="53" y="154" text-anchor="end">David</text>
-          <text class="edge-w" x="222" y="92" text-anchor="middle">+137</text>
-          <text class="edge-w" x="222" y="212" text-anchor="middle">+96</text>
-          <text class="edge-w" x="98" y="212" text-anchor="middle">+53</text>
-          <text class="edge-w" x="98" y="92" text-anchor="middle">+44</text>
-        </g>
-      </svg>
-      <div>
-        <p><span class="mono">Alice &ndash; Bob &ndash; Carol &ndash; David</span>, then the dashed edge back to Alice.</p>
-        <p class="mono" style="color:var(--ink-soft);font-size:.92rem">137 + 53 + 96 + 44 = <b class="pos">330</b></p>
-        <p style="font-size:.92rem;color:var(--ink-soft)">Part&nbsp;two seats a fifth guest &mdash; you &mdash; indifferent to everyone. The same solver returns <b class="mono" style="color:var(--ink)">286</b>.</p>
+      <div class="resultblock">
+        <h3>The happiest ring</h3>
+        <div class="result">
+          <div id="resultsvg"></div>
+          <div id="resulttext"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -516,26 +577,33 @@
 
 <script>
 (function () {
-  var basePeople = ["Alice", "Bob", "Carol", "David"];
-  var baseInitials = ["A", "B", "C", "D"];
+  var EXAMPLE = [
+    "Alice would gain 54 happiness units by sitting next to Bob.",
+    "Alice would lose 79 happiness units by sitting next to Carol.",
+    "Alice would lose 2 happiness units by sitting next to David.",
+    "Bob would gain 83 happiness units by sitting next to Alice.",
+    "Bob would lose 7 happiness units by sitting next to Carol.",
+    "Bob would lose 63 happiness units by sitting next to David.",
+    "Carol would lose 62 happiness units by sitting next to Alice.",
+    "Carol would gain 60 happiness units by sitting next to Bob.",
+    "Carol would gain 55 happiness units by sitting next to David.",
+    "David would gain 46 happiness units by sitting next to Alice.",
+    "David would lose 7 happiness units by sitting next to Bob.",
+    "David would gain 41 happiness units by sitting next to Carol."
+  ].join("\n");
 
-  // directed happiness from data/examples/13.txt
-  var raw = [
-    ["Alice", "Bob", 54], ["Alice", "Carol", -79], ["Alice", "David", -2],
-    ["Bob", "Alice", 83], ["Bob", "Carol", -7], ["Bob", "David", -63],
-    ["Carol", "Alice", -62], ["Carol", "Bob", 60], ["Carol", "David", 55],
-    ["David", "Alice", 46], ["David", "Bob", -7], ["David", "Carol", 41]
-  ];
-  var H = {};
-  raw.forEach(function (r) { H[r[0] + "|" + r[1]] = r[2]; });
-
+  var MAX_GUESTS = 10;
   var NEG = -Infinity;
 
-  // ---- per-build state (rebuilt when the Part 2 checkbox toggles) ----
-  var people, initials, N, full, w, steps;
+  // ---- parsed from the textarea ----
+  var people0 = [], raw = [], H = Object.create(null);
+  // ---- per-build state (people0 + optional "You", then solved) ----
+  var people, initials, N, full, w, steps, ring, best, bestLast;
 
   function sgn(n) { return (n < 0 ? "−" : "+") + Math.abs(n); }
   function num(n) { return n < 0 ? "−" + Math.abs(n) : "" + n; }
+  function f1(x) { return x.toFixed(1); }
+  function hap(a, b) { var v = H[a + "|" + b]; return v === undefined ? 0 : v; }
   function bin(m) {
     var s = "";
     for (var b = N - 1; b >= 0; b--) s += (m >> b) & 1;
@@ -552,81 +620,153 @@
     return out.join("");
   }
 
-  // ---- build the combined weights and the Held-Karp trace ----
+  // Short, unique labels for the matrix / bit widget.
+  function deriveInitials(names) {
+    var used = Object.create(null), out = [];
+    names.forEach(function (nm) {
+      var c = nm.charAt(0);
+      for (var k = 2; used[c] && k <= nm.length; k++) c = nm.slice(0, k);
+      if (used[c]) c = nm + out.length;
+      used[c] = 1;
+      out.push(c);
+    });
+    return out;
+  }
+
+  // ---- parse an AoC Day 13 input ----
+  function parseInput(text) {
+    var RE = /^([A-Za-z]+) would (gain|lose) (\d+) happiness units by sitting next to ([A-Za-z]+)\.?$/;
+    var lines = String(text).split(/\r?\n/);
+    var out = [], order = [], seen = Object.create(null);
+    for (var i = 0; i < lines.length; i++) {
+      var ln = lines[i].trim();
+      if (!ln) continue;
+      var m = RE.exec(ln);
+      if (!m) throw new Error("line " + (i + 1) + ": can’t parse “" + (ln.length > 48 ? ln.slice(0, 45) + "…" : ln) + "”");
+      var a = m[1], b = m[4], d = (m[2] === "gain" ? 1 : -1) * parseInt(m[3], 10);
+      if (!(a in seen)) { seen[a] = 1; order.push(a); }
+      if (!(b in seen)) { seen[b] = 1; order.push(b); }
+      out.push([a, b, d]);
+    }
+    if (order.length < 2) throw new Error("need at least two guests");
+    if (order.length > MAX_GUESTS) throw new Error(order.length + " guests — this visual caps at " + MAX_GUESTS);
+    return { people: order, raw: out };
+  }
+
+  // ---- build combined weights + the Held-Karp trace (delta writes) ----
   function buildModel(addSelf) {
-    people = basePeople.slice();
-    initials = baseInitials.slice();
-    if (addSelf) { people.push("You"); initials.push("Y"); }
+    people = people0.slice();
+    if (addSelf) people.push("You");
+    initials = deriveInitials(people);
     N = people.length;
     full = (1 << N) - 1;
+
+    H = Object.create(null);
+    raw.forEach(function (r) { H[r[0] + "|" + r[1]] = r[2]; });
 
     w = [];
     for (var i = 0; i < N; i++) {
       w[i] = [];
       for (var j = 0; j < N; j++) {
-        if (i === j) { w[i][j] = 0; continue; }
-        var a = H[people[i] + "|" + people[j]]; if (a === undefined) a = 0;
-        var b = H[people[j] + "|" + people[i]]; if (b === undefined) b = 0;
-        w[i][j] = a + b;
+        w[i][j] = i === j ? 0 : hap(people[i], people[j]) + hap(people[j], people[i]);
       }
     }
 
-    var dp = [];
-    for (var m = 0; m < (1 << N); m++) { dp[m] = new Array(N).fill(NEG); }
+    var SZ = 1 << N;
+    var dp = [], par = [];
+    for (var mm = 0; mm < SZ; mm++) { dp[mm] = new Array(N).fill(NEG); par[mm] = new Array(N).fill(-1); }
     steps = [];
-    function snap() { return dp.map(function (row) { return row.slice(); }); }
 
     dp[1][0] = 0;
-    steps.push({ type: "seed", snap: snap() });
+    steps.push({ type: "seed", wr: [[1, 0, 0]] });
 
-    for (var mask = 1; mask < (1 << N); mask++) {
-      if (!(mask & 1)) { steps.push({ type: "skipmask", mask: mask, snap: snap() }); continue; }
-      steps.push({ type: "entermask", mask: mask, snap: snap() });
+    for (var mask = 1; mask < SZ; mask++) {
+      if (!(mask & 1)) { steps.push({ type: "skipmask", mask: mask, wr: [] }); continue; }
+      steps.push({ type: "entermask", mask: mask, wr: [] });
       for (var last = 0; last < N; last++) {
         if (!(mask & (1 << last))) continue;
         var cost = dp[mask][last];
-        if (cost === NEG) { steps.push({ type: "skiplast", mask: mask, last: last, snap: snap() }); continue; }
+        if (cost === NEG) { steps.push({ type: "skiplast", mask: mask, last: last, wr: [] }); continue; }
         for (var nx = 0; nx < N; nx++) {
           if (mask & (1 << nx)) continue;
           var nm = mask | (1 << nx);
           var cand = cost + w[last][nx];
           var prev = dp[nm][nx];
           var kept = cand > prev;
-          if (kept) dp[nm][nx] = cand;
+          if (kept) { dp[nm][nx] = cand; par[nm][nx] = last; }
           steps.push({
             type: "relax", mask: mask, last: last, next: nx, newmask: nm,
-            cost: cost, wln: w[last][nx], cand: cand, prev: prev, kept: kept, snap: snap()
+            cost: cost, wln: w[last][nx], cand: cand, prev: prev, kept: kept,
+            wr: kept ? [[nm, nx, cand]] : []
           });
         }
       }
     }
 
-    steps.push({ type: "closestart", snap: snap() });
-    var best = NEG, bestLast = -1;
+    steps.push({ type: "closestart", wr: [] });
+    best = NEG; bestLast = -1;
     for (var L = 0; L < N; L++) {
       if (dp[full][L] === NEG) continue;
       var total = dp[full][L] + w[L][0];
       var better = total > best;
       if (better) { best = total; bestLast = L; }
-      steps.push({ type: "close", last: L, val: dp[full][L], wl0: w[L][0], total: total, better: better, best: best, snap: snap() });
+      steps.push({ type: "close", last: L, val: dp[full][L], wl0: w[L][0], total: total, better: better, best: best, wr: [] });
     }
-    steps.push({ type: "done", best: best, bestLast: bestLast, snap: snap() });
+    steps.push({ type: "done", best: best, bestLast: bestLast, wr: [] });
+
+    // reconstruct the winning ring from the parent pointers
+    ring = [];
+    if (bestLast >= 0) {
+      var m2 = full, l2 = bestLast, guard = 0;
+      while (guard++ < N + 2) {
+        ring.push(l2);
+        if (m2 === (1 << l2)) break;
+        var pl = par[m2][l2];
+        if (pl < 0) break;
+        m2 ^= (1 << l2);
+        l2 = pl;
+      }
+      ring.reverse();
+    }
   }
 
-  // ---- static tables, rebuilt for the current people set ----
-  var ledger = document.getElementById("ledger");
-  var matrix = document.getElementById("matrix");
+  // dp state at a given step index, by replaying the delta writes
+  function dpAt(idx) {
+    var SZ = 1 << N, dp = new Array(SZ);
+    for (var mm = 0; mm < SZ; mm++) dp[mm] = new Array(N).fill(NEG);
+    for (var k = 0; k <= idx; k++) {
+      var wr = steps[k].wr;
+      for (var t = 0; t < wr.length; t++) dp[wr[t][0]][wr[t][1]] = wr[t][2];
+    }
+    return dp;
+  }
 
-  function renderStatic(addSelf) {
+  // ---- DOM refs ----
+  var ledger = document.getElementById("ledger");
+  var ledgerCount = document.getElementById("ledgercount");
+  var matrix = document.getElementById("matrix");
+  var deriveEl = document.getElementById("derive");
+  var dpEl = document.getElementById("dp");
+  var bitsEl = document.getElementById("bits");
+  var bits2El = document.getElementById("bits2");
+  var arrowEl = document.getElementById("maskarrow");
+  var meta2 = document.getElementById("maskmeta2");
+  var closeTable = document.getElementById("closetable");
+  var closingEl = document.getElementById("closing");
+  var selfBox = document.getElementById("addself");
+  var resultSvg = document.getElementById("resultsvg");
+  var resultText = document.getElementById("resulttext");
+
+  // ---- static panels for the current people set ----
+  function renderStatic() {
     var lh = "";
     raw.forEach(function (r) {
-      var sign = r[2] < 0 ? "neg" : "pos";
-      lh += '<tr><td><span class="who">' + r[0] + '</span> → ' + r[1] + '</td><td class="' + sign + '">' + sgn(r[2]) + '</td></tr>';
+      lh += '<tr><td><span class="who">' + r[0] + '</span> → ' + r[1] +
+        '</td><td class="' + (r[2] < 0 ? "neg" : "pos") + '">' + sgn(r[2]) + '</td></tr>';
     });
-    if (addSelf) {
-      lh += '<tr><td><span class="who">You</span> ↔ everyone, both ways</td><td>±0</td></tr>';
-    }
+    if (selfBox.checked) lh += '<tr><td><span class="who">You</span> ↔ everyone, both ways</td><td>±0</td></tr>';
     ledger.innerHTML = lh;
+    ledgerCount.textContent = "· " + N + " guests";
 
     var head = "<tr><th></th>" + initials.map(function (x) { return "<th>" + x + "</th>"; }).join("") + "</tr>";
     var body = "";
@@ -643,12 +783,18 @@
     }
     matrix.innerHTML = head + body;
 
+    if (N >= 2) {
+      var ab = hap(people[0], people[1]), ba = hap(people[1], people[0]), s = ab + ba;
+      deriveEl.innerHTML = 'e.g. <span class="mono">' + people[0] + ' ↔ ' + people[1] + ' = ' +
+        num(ab) + ' + ' + num(ba) + ' = <b class="' + (s < 0 ? "neg" : "pos") + '">' + num(s) +
+        '</b></span> — one symmetric number per pair.';
+    } else { deriveEl.innerHTML = ""; }
+
     buildBits(bitsEl);
     buildBits(bits2El);
     buildDpSkeleton();
   }
 
-  // ---- bit widgets ----
   function buildBits(container) {
     container.innerHTML = "";
     for (var b = N - 1; b >= 0; b--) {
@@ -659,8 +805,6 @@
       container.appendChild(d);
     }
   }
-  var bitsEl = document.getElementById("bits");
-  var bits2El = document.getElementById("bits2");
 
   function paintBits(container, mask, addedBit) {
     Array.prototype.forEach.call(container.children, function (d) {
@@ -672,30 +816,67 @@
     });
   }
 
-  // ---- dp table skeleton ----
-  var dpEl = document.getElementById("dp");
-
   function buildDpSkeleton() {
-    var thead = "<thead><tr><th>subset</th>" + people.map(function (p) { return "<th>last = " + p + "</th>"; }).join("") + "</tr></thead>";
+    var thead = "<thead><tr><th>subset</th>" +
+      people.map(function (p) { return "<th>last = " + p + "</th>"; }).join("") + "</tr></thead>";
     var tb = "<tbody>";
     for (var mm = 0; mm < (1 << N); mm++) {
-      var dimCls = (mm & 1) ? "" : " dim";
-      tb += '<tr id="r-' + mm + '"' + (dimCls ? ' class="' + dimCls.trim() + '"' : "") + ">";
+      var dim = (mm & 1) ? "" : ' class="dim"';
+      tb += '<tr id="r-' + mm + '"' + dim + ">";
       tb += '<td class="rowlabel">' + bin(mm) + ' <span class="setmini">' + (setMini(mm) || "∅") + "</span></td>";
-      for (var pp = 0; pp < N; pp++) {
-        tb += '<td class="empty" id="c-' + mm + "-" + pp + '">·</td>';
-      }
+      for (var pp = 0; pp < N; pp++) tb += '<td class="empty" id="c-' + mm + "-" + pp + '">·</td>';
       tb += "</tr>";
     }
-    tb += "</tbody>";
-    dpEl.innerHTML = thead + tb;
+    dpEl.innerHTML = thead + tb + "</tbody>";
   }
 
-  var closeTable = document.getElementById("closetable");
-  var closingEl = document.getElementById("closing");
-  var selfBox = document.getElementById("addself");
+  // ---- winning-ring diagram ----
+  function renderResult() {
+    if (best === NEG || !ring.length) { resultSvg.innerHTML = ""; resultText.innerHTML = ""; return; }
+    var n = ring.length;
+    var W = 360, HT = 320, cx = W / 2, cy = 150;
+    var R = n <= 4 ? 74 : Math.max(46, 112 - n * 6);
+    var pts = ring.map(function (idx, i) {
+      var ang = -Math.PI / 2 + i * 2 * Math.PI / n;
+      return { idx: idx, ang: ang, x: cx + R * Math.cos(ang), y: cy + R * Math.sin(ang) };
+    });
+    var g = '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="none" stroke="var(--line)"/>';
+    for (var i = 0; i < n; i++) {
+      var a = pts[i], b = pts[(i + 1) % n], closing = i === n - 1;
+      g += '<line x1="' + f1(a.x) + '" y1="' + f1(a.y) + '" x2="' + f1(b.x) + '" y2="' + f1(b.y) +
+        '" stroke="var(--amber-line)" stroke-width="2"' + (closing ? ' stroke-dasharray="4 3"' : "") + "/>";
+      var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      g += '<text class="edge-w" x="' + f1(mx + (mx - cx) * 0.22) + '" y="' + f1(my + (my - cy) * 0.22) +
+        '" text-anchor="middle" dominant-baseline="middle">' + sgn(w[a.idx][b.idx]) + "</text>";
+    }
+    g += '<text class="total-num" x="' + cx + '" y="' + (cy - 2) + '" text-anchor="middle">' + num(best) + "</text>";
+    g += '<text class="total-lbl" x="' + cx + '" y="' + (cy + 16) + '" text-anchor="middle">' +
+      (selfBox.checked ? "PART 2" : "HAPPINESS") + "</text>";
+    pts.forEach(function (p) {
+      var lx = cx + (R + 20) * Math.cos(p.ang), ly = cy + (R + 20) * Math.sin(p.ang);
+      var c = Math.cos(p.ang), anchor = Math.abs(c) < 0.35 ? "middle" : (c > 0 ? "start" : "end");
+      g += '<circle cx="' + f1(p.x) + '" cy="' + f1(p.y) + '" r="5" fill="var(--amber)"/>';
+      g += '<text class="seat-name" x="' + f1(lx) + '" y="' + f1(ly) +
+        '" text-anchor="' + anchor + '" dominant-baseline="middle">' + people[p.idx] + "</text>";
+    });
+    resultSvg.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + HT + '" role="img" aria-label="Best seating ring, total ' +
+      num(best) + '">' + g + "</svg>";
 
-  // ---- render a step ----
+    var sumStr = "";
+    for (var k = 0; k < n; k++) {
+      var v = w[ring[k]][ring[(k + 1) % n]];
+      sumStr += (k ? (v < 0 ? " − " : " + ") : (v < 0 ? "−" : "")) + Math.abs(v);
+    }
+    resultText.innerHTML =
+      '<p><span class="mono">' + ring.map(function (i) { return people[i]; }).join(" – ") +
+        '</span>, then the dashed edge back to <b>' + people[ring[0]] + "</b>.</p>" +
+      '<p class="mono muted small">' + sumStr + ' = <b class="' + (best < 0 ? "neg" : "pos") + '">' + num(best) + "</b></p>" +
+      '<p class="muted small">' + (selfBox.checked
+        ? "Your indifferent seat scores nothing itself but reshapes the order."
+        : 'Tick <span class="mono">Part&nbsp;2</span> in the controls to seat yourself and re-solve.') + "</p>";
+  }
+
+  // ---- step rendering ----
   var cur = 0;
   var flashTimer = null;
 
@@ -708,19 +889,17 @@
     });
   }
 
-  function fillTable(s) {
+  function fillTable() {
+    var dp = dpAt(cur);
     for (var mm = 0; mm < (1 << N); mm++) {
       for (var pp = 0; pp < N; pp++) {
         var cell = document.getElementById("c-" + mm + "-" + pp);
-        var v = s.snap[mm][pp];
+        var v = dp[mm][pp];
         if (v === NEG) { cell.textContent = "·"; cell.classList.add("empty"); }
         else { cell.textContent = num(v); cell.classList.remove("empty"); }
       }
     }
   }
-
-  var arrowEl = document.getElementById("maskarrow");
-  var meta2 = document.getElementById("maskmeta2");
 
   function showSecondMask(show) {
     arrowEl.hidden = !show;
@@ -730,8 +909,9 @@
 
   function render() {
     var s = steps[cur];
+    var host = people[0];
     clearDyn();
-    fillTable(s);
+    fillTable();
     if (flashTimer) { clearTimeout(flashTimer); flashTimer = null; }
 
     document.getElementById("counter").textContent =
@@ -746,16 +926,20 @@
 
     if (s.type === "seed") {
       primaryMask = 1;
-      cap.innerHTML = "Pin <b>Alice</b> to a fixed chair. <span class='mono'>dp[{Alice}][Alice] = 0</span>. Fixing one guest counts every distinct ring exactly once.";
+      cap.innerHTML = "Pin <b>" + host + "</b> to a fixed chair. <span class='mono'>dp[{" + host + "}][" + host +
+        "] = 0</span>. Fixing one guest counts every distinct ring exactly once.";
     } else if (s.type === "skipmask") {
       primaryMask = s.mask;
-      cap.innerHTML = "Subset <span class='mono'>" + bin(s.mask) + "</span> = " + setStr(s.mask) + " has no Alice &mdash; <span class='drop'>skip</span>. A partial arrangement must always contain the pinned guest.";
+      cap.innerHTML = "Subset <span class='mono'>" + bin(s.mask) + "</span> = " + setStr(s.mask) +
+        " has no " + host + " &mdash; <span class='drop'>skip</span>. A partial arrangement must always contain the pinned guest.";
     } else if (s.type === "entermask") {
       primaryMask = s.mask;
-      cap.innerHTML = "Work on subset <span class='mono'>" + bin(s.mask) + "</span> = " + setStr(s.mask) + ". Extend each guest already in it to a guest who isn&rsquo;t.";
+      cap.innerHTML = "Work on subset <span class='mono'>" + bin(s.mask) + "</span> = " + setStr(s.mask) +
+        ". Extend each guest already in it to a guest who isn&rsquo;t.";
     } else if (s.type === "skiplast") {
       primaryMask = s.mask;
-      cap.innerHTML = "Ending at <b>" + people[s.last] + "</b> in " + setStr(s.mask) + " is unreachable (<span class='mono'>·</span>) &mdash; nothing to extend from.";
+      cap.innerHTML = "Ending at <b>" + people[s.last] + "</b> in " + setStr(s.mask) +
+        " is unreachable (<span class='mono'>·</span>) &mdash; nothing to extend from.";
       document.getElementById("r-" + s.mask).classList.add("maskrow");
       document.getElementById("c-" + s.mask + "-" + s.last).classList.add("src");
     } else if (s.type === "relax") {
@@ -769,9 +953,8 @@
 
       document.getElementById("r-" + s.mask).classList.add("maskrow");
       document.getElementById("r-" + s.newmask).classList.add("newrow");
-      var src = document.getElementById("c-" + s.mask + "-" + s.last);
+      document.getElementById("c-" + s.mask + "-" + s.last).classList.add("src");
       var tgt = document.getElementById("c-" + s.newmask + "-" + s.next);
-      src.classList.add("src");
       tgt.classList.add("tgt");
 
       var prevTxt = s.prev === NEG ? "· (unset)" : num(s.prev);
@@ -787,40 +970,41 @@
       }
     } else if (s.type === "closestart") {
       primaryMask = full;
-      cap.innerHTML = "All " + N + " seated &mdash; subset <span class='mono'>" + bin(full) + "</span>. Now close the ring: add the edge from the last guest back to <b>Alice</b>.";
+      cap.innerHTML = "All " + N + " seated &mdash; subset <span class='mono'>" + bin(full) +
+        "</span>. Now close the ring: add the edge from the last guest back to <b>" + host + "</b>.";
       document.getElementById("r-" + full).classList.add("maskrow");
     } else if (s.type === "close") {
       primaryMask = full;
       cap.innerHTML = "Ring ending at <b>" + people[s.last] + "</b>: <span class='mono'>" + num(s.val) + " + " + num(s.wl0) +
-        "</span> (" + people[s.last] + "–Alice) <span class='mono'>= " + num(s.total) + "</span>." +
+        "</span> (" + people[s.last] + "–" + host + ") <span class='mono'>= " + num(s.total) + "</span>." +
         (s.better ? " <span class='kept'>new best.</span>" : " <span class='drop'>not better.</span>");
       document.getElementById("r-" + full).classList.add("maskrow");
       document.getElementById("c-" + full + "-" + s.last).classList.add("src");
       renderCloseTable(cur);
     } else if (s.type === "done") {
       primaryMask = full;
-      cap.innerHTML = "Best circular happiness: <b>" + num(s.best) + "</b> &mdash; ring ending at <b>" + people[s.bestLast] + "</b> before the walk back to Alice." +
+      cap.innerHTML = "Best circular happiness: <b>" + num(s.best) + "</b> &mdash; ring ending at <b>" +
+        people[s.bestLast] + "</b> before the walk back to " + host + "." +
         (selfBox.checked
           ? " That is <span class='mono'>Part&nbsp;2</span>: your indifferent seat scores nothing itself but changes who sits where."
-          : " Toggle <span class='mono'>Part&nbsp;2</span> above to seat yourself as a fifth guest.");
+          : " Tick <span class='mono'>Part&nbsp;2</span> above to seat yourself as an extra guest.");
       renderCloseTable(cur);
     }
 
-    paintBits(bitsEl, primaryMask, addedBit >= 0 && !steps[cur].newmask ? addedBit : -1);
+    paintBits(bitsEl, primaryMask, -1);
     document.getElementById("maskbin").textContent = bin(primaryMask);
     document.getElementById("maskset").textContent = setStr(primaryMask);
   }
 
   function renderCloseTable(uptoIdx) {
     closingEl.classList.add("show");
-    var seen = [];
-    var curLast = null;
+    var seen = [], curLast = null;
     for (var k = 0; k <= uptoIdx; k++) {
       if (steps[k].type === "close") { seen.push(steps[k]); curLast = steps[k].last; }
     }
     if (!seen.length) { closeTable.innerHTML = ""; return; }
     var runningBest = Math.max.apply(null, seen.map(function (r) { return r.total; }));
-    var h = "<tr><th>last</th><th>dp[full]</th><th>+ w(last, Alice)</th><th>= ring</th></tr>";
+    var h = "<tr><th>last</th><th>dp[full]</th><th>+ w(last, " + people[0] + ")</th><th>= ring</th></tr>";
     seen.forEach(function (r) {
       var cls = [];
       if (r.total === runningBest) cls.push("best");
@@ -831,7 +1015,7 @@
     closeTable.innerHTML = h;
   }
 
-  // ---- controls ----
+  // ---- walkthrough controls ----
   var playing = false, playTimer = null;
   function stop() { playing = false; if (playTimer) clearInterval(playTimer); document.getElementById("play").innerHTML = "▶ Play"; }
   function go(n) { stop(); cur = Math.max(0, Math.min(steps.length - 1, n)); render(); }
@@ -851,20 +1035,67 @@
     }, 750);
   };
   document.addEventListener("keydown", function (e) {
-    if (e.key === "ArrowRight") { go(cur + 1); }
-    else if (e.key === "ArrowLeft") { go(cur - 1); }
+    if (e.target && e.target.tagName === "TEXTAREA") return;
+    if (e.key === "ArrowRight") go(cur + 1);
+    else if (e.key === "ArrowLeft") go(cur - 1);
   });
+  selfBox.addEventListener("change", rebuild);
 
   function rebuild() {
     stop();
-    var addSelf = selfBox.checked;
-    buildModel(addSelf);
-    renderStatic(addSelf);
+    buildModel(selfBox.checked);
+    renderStatic();
+    renderResult();
     cur = 0;
     render();
   }
-  selfBox.addEventListener("change", rebuild);
 
-  rebuild();
+  // ---- edit / preview tabs ----
+  var input = document.getElementById("input");
+  var paneEdit = document.getElementById("pane-edit");
+  var panePreview = document.getElementById("pane-preview");
+  var tabEdit = document.getElementById("tab-edit");
+  var tabPreview = document.getElementById("tab-preview");
+  var ioStatus = document.getElementById("io-status");
+
+  function setStatus(msg, kind) {
+    ioStatus.textContent = msg || "";
+    ioStatus.className = "tab-status" + (kind ? " " + kind : "");
+  }
+
+  function applyInput() {
+    var parsed;
+    try { parsed = parseInput(input.value); }
+    catch (e) { setStatus(e.message, "err"); return false; }
+    people0 = parsed.people;
+    raw = parsed.raw;
+    rebuild();
+    var big = people0.length >= 9
+      ? "  ·  2^" + people0.length + " = " + (1 << people0.length) + " subsets, stepping may lag"
+      : "";
+    setStatus(people0.length + " guests · " + raw.length + " preferences" + big, "ok");
+    return true;
+  }
+
+  function showEdit() {
+    paneEdit.hidden = false; panePreview.hidden = true;
+    tabEdit.classList.add("active"); tabPreview.classList.remove("active");
+  }
+  function showPreview() {
+    if (!applyInput()) { showEdit(); return; }
+    paneEdit.hidden = true; panePreview.hidden = false;
+    tabPreview.classList.add("active"); tabEdit.classList.remove("active");
+  }
+
+  tabEdit.onclick = showEdit;
+  tabPreview.onclick = showPreview;
+  document.getElementById("apply").onclick = showPreview;
+  document.getElementById("restore").onclick = function () {
+    input.value = EXAMPLE;
+    setStatus("example restored — press Apply", "ok");
+  };
+
+  input.value = EXAMPLE;
+  applyInput();
 })();
 </script>

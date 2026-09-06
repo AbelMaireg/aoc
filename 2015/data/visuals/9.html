@@ -65,10 +65,11 @@
     -webkit-font-smoothing: antialiased;
   }
   .wrap {
-    max-width: 940px;
+    max-width: 1600px;
     margin: 0 auto;
-    padding: clamp(1.5rem, 4vw, 4rem) clamp(1rem, 4vw, 2.5rem) 5rem;
+    padding: clamp(1.5rem, 3vw, 3rem) clamp(1rem, 5vw, 4rem) 5rem;
   }
+  header p, section > p { max-width: 68ch; }
 
   h1, h2, h3 {
     font-family: "Fraunces", Georgia, serif;
@@ -129,7 +130,7 @@
   }
 
   /* ==== shared: panels + two-column layout =========================== */
-  .grid-2 { display: grid; grid-template-columns: 1fr; gap: 1.75rem; }
+  .grid-2 { display: grid; grid-template-columns: 1fr; gap: 1.75rem; max-width: 1000px; }
   @media (min-width: 760px) {
     .grid-2 { grid-template-columns: 0.9fr 1.1fr; align-items: start; }
   }
