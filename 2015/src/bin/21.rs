@@ -5,8 +5,7 @@ Dagger        8 4 0
 Shortsword   10 5 0
 Warhammer    25 6 0
 Longsword    40 7 0
-Greataxe     74 8 0
-Null          0 0 0-Armor:      Cost  Damage  Armor
+Greataxe     74 8 0-Armor:      Cost  Damage  Armor
 Leather      13 0 1
 Chainmail    31 0 2
 Splintmail   53 0 3
@@ -50,10 +49,8 @@ struct Player {
 
 impl Player {
     fn attack(&self, opponent: &mut Self) {
-        opponent.hitpoints += opponent.armor.defense
-            + opponent.rings.iter().map(|r| r.defense).sum::<i64>()
-            - self.weapon.damage
-            - self.rings.iter().map(|r| r.damage).sum::<i64>();
+        let damage = (self.attack_point() - opponent.defense_point()).max(1);
+        opponent.hitpoints -= damage;
     }
 
     fn attack_point(&self) -> i64 {
@@ -118,17 +115,28 @@ fn parse_shop(input: &str) -> (Vec<Weapon>, Vec<Armor>, Vec<Ring>) {
     (weapons, armors, rings)
 }
 
-pub fn part_one(_input: &str) -> Option<i64> {
-    let shop = parse_shop(SHOP);
-    let boss = Player {
-        hitpoints: 104,
-        weapon: Weapon { cost: 0, damage: 8 },
+fn parse_boss(input: &str) -> Player {
+    let mut stats = input
+        .lines()
+        .map(|line| line.split(": ").nth(1).unwrap().parse::<i64>().unwrap());
+
+    Player {
+        hitpoints: stats.next().unwrap(),
+        weapon: Weapon {
+            cost: 0,
+            damage: stats.next().unwrap(),
+        },
         armor: Armor {
             cost: 0,
-            defense: 1,
+            defense: stats.next().unwrap(),
         },
         rings: vec![],
-    };
+    }
+}
+
+pub fn part_one(input: &str) -> Option<i64> {
+    let shop = parse_shop(SHOP);
+    let boss = parse_boss(input);
 
     let mut min_cost = i64::MAX;
 
@@ -136,6 +144,10 @@ pub fn part_one(_input: &str) -> Option<i64> {
         for armor in shop.1.iter() {
             for ring1 in shop.2.iter() {
                 for ring2 in shop.2.iter() {
+                    if ring1 == ring2 && ring1.cost != 0 {
+                        continue;
+                    }
+
                     let mut henry = Player {
                         hitpoints: 100,
                         weapon: weapon.clone(),
@@ -145,18 +157,12 @@ pub fn part_one(_input: &str) -> Option<i64> {
 
                     let mut boss = boss.clone();
 
-                    if henry.attack_point() <= boss.defense_point()
-                        && henry.defense_point() >= boss.attack_point()
-                    {
-                        continue;
-                    }
-
-                    let cost = weapon.cost + armor.cost + ring1.cost + ring2.cost;
-
                     while henry.hitpoints > 0 && boss.hitpoints > 0 {
                         henry.attack(&mut boss);
                         boss.attack(&mut henry);
                     }
+
+                    let cost = weapon.cost + armor.cost + ring1.cost + ring2.cost;
 
                     if boss.hitpoints <= 0 && cost < min_cost {
                         min_cost = cost;
@@ -169,8 +175,45 @@ pub fn part_one(_input: &str) -> Option<i64> {
     min_cost.into()
 }
 
-pub fn part_two(_input: &str) -> Option<u64> {
-    None
+pub fn part_two(input: &str) -> Option<i64> {
+    let shop = parse_shop(SHOP);
+    let boss = parse_boss(input);
+
+    let mut max_cost = i64::MIN;
+
+    for weapon in shop.0.iter() {
+        for armor in shop.1.iter() {
+            for ring1 in shop.2.iter() {
+                for ring2 in shop.2.iter() {
+                    if ring1 == ring2 && ring1.cost != 0 {
+                        continue;
+                    }
+
+                    let mut henry = Player {
+                        hitpoints: 100,
+                        weapon: weapon.clone(),
+                        armor: armor.clone(),
+                        rings: vec![ring1.clone(), ring2.clone()],
+                    };
+
+                    let mut boss = boss.clone();
+
+                    while henry.hitpoints > 0 && boss.hitpoints > 0 {
+                        henry.attack(&mut boss);
+                        boss.attack(&mut henry);
+                    }
+
+                    let cost = weapon.cost + armor.cost + ring1.cost + ring2.cost;
+
+                    if henry.hitpoints <= 0 && boss.hitpoints > 0 && cost > max_cost {
+                        max_cost = cost;
+                    }
+                }
+            }
+        }
+    }
+
+    max_cost.into()
 }
 
 #[cfg(test)]
@@ -186,7 +229,7 @@ mod tests {
     #[test]
     fn test_part_two() {
         let result = part_two(&advent_of_code::template::read_file("examples", DAY));
-        assert_eq!(result, None);
+        assert_eq!(result, Some(148));
     }
 
     #[test]
