@@ -39,7 +39,7 @@ struct Ring {
     defense: i64,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Debug)]
 struct Player {
     hitpoints: i64,
     weapon: Weapon,
@@ -48,6 +48,7 @@ struct Player {
 }
 
 impl Player {
+    #[cfg_attr(not(test), allow(dead_code))]
     fn attack(&self, opponent: &mut Self) {
         let damage = (self.attack_point() - opponent.defense_point()).max(1);
         opponent.hitpoints -= damage;
@@ -60,6 +61,20 @@ impl Player {
     fn defense_point(&self) -> i64 {
         self.armor.defense + self.rings.iter().map(|r| r.defense).sum::<i64>()
     }
+}
+
+// A fight is fully determined by hitpoints/attack/defense, and each side always
+// deals at least 1 damage, so the winner can be found by comparing kill-times
+// instead of simulating the fight round by round.
+fn rounds_to_kill(defender_hp: i64, damage_per_round: i64) -> i64 {
+    (defender_hp + damage_per_round - 1) / damage_per_round
+}
+
+fn henry_wins(henry_hp: i64, henry_atk: i64, henry_def: i64, boss: &Player) -> bool {
+    let damage_to_boss = (henry_atk - boss.defense_point()).max(1);
+    let damage_to_henry = (boss.attack_point() - henry_def).max(1);
+
+    rounds_to_kill(boss.hitpoints, damage_to_boss) <= rounds_to_kill(henry_hp, damage_to_henry)
 }
 
 fn parse_shop(input: &str) -> (Vec<Weapon>, Vec<Armor>, Vec<Ring>) {
@@ -148,23 +163,11 @@ pub fn part_one(input: &str) -> Option<i64> {
                         continue;
                     }
 
-                    let mut henry = Player {
-                        hitpoints: 100,
-                        weapon: weapon.clone(),
-                        armor: armor.clone(),
-                        rings: vec![ring1.clone(), ring2.clone()],
-                    };
-
-                    let mut boss = boss.clone();
-
-                    while henry.hitpoints > 0 && boss.hitpoints > 0 {
-                        henry.attack(&mut boss);
-                        boss.attack(&mut henry);
-                    }
-
+                    let henry_atk = weapon.damage + ring1.damage + ring2.damage;
+                    let henry_def = armor.defense + ring1.defense + ring2.defense;
                     let cost = weapon.cost + armor.cost + ring1.cost + ring2.cost;
 
-                    if boss.hitpoints <= 0 && cost < min_cost {
+                    if henry_wins(100, henry_atk, henry_def, &boss) && cost < min_cost {
                         min_cost = cost;
                     }
                 }
@@ -189,23 +192,11 @@ pub fn part_two(input: &str) -> Option<i64> {
                         continue;
                     }
 
-                    let mut henry = Player {
-                        hitpoints: 100,
-                        weapon: weapon.clone(),
-                        armor: armor.clone(),
-                        rings: vec![ring1.clone(), ring2.clone()],
-                    };
-
-                    let mut boss = boss.clone();
-
-                    while henry.hitpoints > 0 && boss.hitpoints > 0 {
-                        henry.attack(&mut boss);
-                        boss.attack(&mut henry);
-                    }
-
+                    let henry_atk = weapon.damage + ring1.damage + ring2.damage;
+                    let henry_def = armor.defense + ring1.defense + ring2.defense;
                     let cost = weapon.cost + armor.cost + ring1.cost + ring2.cost;
 
-                    if henry.hitpoints <= 0 && boss.hitpoints > 0 && cost > max_cost {
+                    if !henry_wins(100, henry_atk, henry_def, &boss) && cost > max_cost {
                         max_cost = cost;
                     }
                 }
