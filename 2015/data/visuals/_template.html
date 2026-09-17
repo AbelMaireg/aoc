@@ -12,8 +12,12 @@
        - SLOT: day-specific CSS      (masks, result diagram, …)
        - SLOT: page body             (sections between <header> and <footer>)
        - SLOT: day-specific script   (build `steps`, implement `renderStep`)
-  3. Keep the shared blocks (theme tokens, typography, .viz player, .dp table,
-     StepPlayer) untouched so every day stays visually consistent.
+  3. Fill the SLOT: nav list — add an <li> for this day (see its comment,
+     just above <nav class="sidenav">) — and add the same <li> to every
+     other visual's <nav> and to index.html's card grid.
+  4. Keep the shared blocks (theme tokens, typography, sidebar nav, .viz
+     player, .dp table, StepPlayer) untouched so every day stays visually
+     consistent.
 
   The shared script exposes `StepPlayer(steps, renderStep)` which wires up the
   Reset / Prev / Next / Play / Skip buttons, the step counter, arrow-key
@@ -85,7 +89,91 @@
     font-family: "IBM Plex Sans", system-ui, sans-serif;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
+    display: flex;
+    min-height: 100vh;
   }
+
+  /* ==== shared: sidebar navigation =====================================
+     Keep this block, {{NAV_LIST}} in the body, and the {{NAV_LIST}} in
+     index.html in sync whenever a new day is added. */
+  .sidenav {
+    flex: none;
+    width: 232px;
+    box-sizing: border-box;
+    border-right: 1px solid var(--line);
+    background: var(--surface);
+    padding: 1.5rem 1.15rem 2rem;
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .sidenav .brand {
+    display: block;
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 600;
+    font-size: 1.02rem;
+    color: var(--ink);
+    text-decoration: none;
+    margin-bottom: .2rem;
+  }
+  .sidenav .sub {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .7rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 1.1rem;
+  }
+  .sidenav ul { list-style: none; margin: 0 0 1.1rem; padding: 0; }
+  .sidenav li + li { margin-top: .15rem; }
+  .sidenav a.navlink {
+    display: block;
+    padding: .5rem .6rem;
+    border-radius: 7px;
+    text-decoration: none;
+    color: var(--ink-soft);
+    font-size: .87rem;
+    line-height: 1.35;
+    transition: background .15s, color .15s;
+  }
+  .sidenav a.navlink .d {
+    display: block;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .7rem;
+    letter-spacing: .06em;
+    color: var(--amber);
+  }
+  .sidenav a.navlink:hover { background: var(--surface-2); color: var(--ink); }
+  .sidenav a.navlink.current { background: var(--amber-wash); color: var(--ink); font-weight: 600; }
+  .sidenav a.navlink.current .d { color: var(--amber); }
+  .sidenav .allvis {
+    display: inline-block;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .78rem;
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+  .sidenav .allvis:hover { color: var(--amber); }
+  .mainpane { flex: 1 1 auto; min-width: 0; }
+
+  @media (max-width: 880px) {
+    body { display: block; }
+    .sidenav {
+      position: static;
+      width: auto;
+      height: auto;
+      border-right: none;
+      border-bottom: 1px solid var(--line);
+    }
+    .sidenav .sub, .sidenav .allvis { display: none; }
+    .sidenav ul { display: flex; gap: .4rem; overflow-x: auto; margin: 0; padding-bottom: .2rem; }
+    .sidenav li + li { margin-top: 0; }
+    .sidenav a.navlink { white-space: nowrap; padding: .45rem .7rem; }
+    .sidenav a.navlink .d { display: inline; margin-right: .35rem; }
+  }
+
   /* Fluid width: the page uses the screen, wide tables/diagrams get room.
      Running prose is kept readable per-element (rule below), not by a
      narrow page. */
@@ -285,6 +373,21 @@
   /* {{DAY_CSS}} */
 </style>
 
+<!-- ==== SLOT: nav list — copy the <li> entries from an existing day's
+     file, add one for this day, and mark this day's link "current" ==== -->
+<nav class="sidenav" aria-label="Visualisation list">
+  <a class="brand" href="index.html">Advent of Code 2015</a>
+  <div class="sub">Visualisations</div>
+  <ul>
+    <li><a class="navlink" href="9.html"><span class="d">Day 09</span>All in a Single Night</a></li>
+    <li><a class="navlink" href="13.html"><span class="d">Day 13</span>Seating the Dinner Table</a></li>
+    <li><a class="navlink" href="22.html"><span class="d">Day 22</span>Wizard Simulator 20XX</a></li>
+    <li><a class="navlink" href="23.html"><span class="d">Day 23</span>Opening the Turing Lock</a></li>
+    <li><a class="navlink current" href="{{DAY_PADDED}}.html"><span class="d">Day {{DAY_PADDED}}</span>{{H1_TITLE}}</a></li>
+  </ul>
+  <a class="allvis" href="index.html">&larr; All visuals</a>
+</nav>
+<div class="mainpane">
 <div class="wrap">
   <header>
     <p class="eyebrow">
@@ -333,6 +436,7 @@
     the Rust solver in <code>src/bin/{{DAY_PADDED}}.rs</code> runs the same recurrence over the
     puzzle input. &middot; <a href="https://adventofcode.com/{{YEAR}}/day/{{DAY}}">Puzzle text</a>.
   </footer>
+</div>
 </div>
 
 <script>

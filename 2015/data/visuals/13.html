@@ -61,7 +61,89 @@
     font-family: "IBM Plex Sans", system-ui, sans-serif;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
+    display: flex;
+    min-height: 100vh;
   }
+
+  /* ==== shared: sidebar navigation ===================================== */
+  .sidenav {
+    flex: none;
+    width: 232px;
+    box-sizing: border-box;
+    border-right: 1px solid var(--line);
+    background: var(--surface);
+    padding: 1.5rem 1.15rem 2rem;
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .sidenav .brand {
+    display: block;
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 600;
+    font-size: 1.02rem;
+    color: var(--ink);
+    text-decoration: none;
+    margin-bottom: .2rem;
+  }
+  .sidenav .sub {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .7rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 1.1rem;
+  }
+  .sidenav ul { list-style: none; margin: 0 0 1.1rem; padding: 0; }
+  .sidenav li + li { margin-top: .15rem; }
+  .sidenav a.navlink {
+    display: block;
+    padding: .5rem .6rem;
+    border-radius: 7px;
+    text-decoration: none;
+    color: var(--ink-soft);
+    font-size: .87rem;
+    line-height: 1.35;
+    transition: background .15s, color .15s;
+  }
+  .sidenav a.navlink .d {
+    display: block;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .7rem;
+    letter-spacing: .06em;
+    color: var(--amber);
+  }
+  .sidenav a.navlink:hover { background: var(--surface-2); color: var(--ink); }
+  .sidenav a.navlink.current { background: var(--amber-wash); color: var(--ink); font-weight: 600; }
+  .sidenav a.navlink.current .d { color: var(--amber); }
+  .sidenav .allvis {
+    display: inline-block;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .78rem;
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+  .sidenav .allvis:hover { color: var(--amber); }
+  .mainpane { flex: 1 1 auto; min-width: 0; }
+
+  @media (max-width: 880px) {
+    body { display: block; }
+    .sidenav {
+      position: static;
+      width: auto;
+      height: auto;
+      border-right: none;
+      border-bottom: 1px solid var(--line);
+    }
+    .sidenav .sub, .sidenav .allvis { display: none; }
+    .sidenav ul { display: flex; gap: .4rem; overflow-x: auto; margin: 0; padding-bottom: .2rem; }
+    .sidenav li + li { margin-top: 0; }
+    .sidenav a.navlink { white-space: nowrap; padding: .45rem .7rem; }
+    .sidenav a.navlink .d { display: inline; margin-right: .35rem; }
+  }
+
   .wrap {
     max-width: 1600px;
     margin: 0 auto;
@@ -439,6 +521,18 @@
   }
 </style>
 
+<nav class="sidenav" aria-label="Visualisation list">
+  <a class="brand" href="index.html">Advent of Code 2015</a>
+  <div class="sub">Visualisations</div>
+  <ul>
+    <li><a class="navlink" href="9.html"><span class="d">Day 09</span>All in a Single Night</a></li>
+    <li><a class="navlink current" href="13.html"><span class="d">Day 13</span>Seating the Dinner Table</a></li>
+    <li><a class="navlink" href="22.html"><span class="d">Day 22</span>Wizard Simulator 20XX</a></li>
+    <li><a class="navlink" href="23.html"><span class="d">Day 23</span>Opening the Turing Lock</a></li>
+  </ul>
+  <a class="allvis" href="index.html">&larr; All visuals</a>
+</nav>
+<div class="mainpane">
 <div class="wrap">
   <header>
     <p class="eyebrow">
@@ -573,6 +667,7 @@
   <footer>
     Worked from the Day&nbsp;13 example in <code>data/examples/13.txt</code>. The Rust solver in <code>src/bin/13.rs</code> runs this exact recurrence over the puzzle input. &middot; <a href="https://adventofcode.com/2015/day/13">Puzzle text</a>.
   </footer>
+</div>
 </div>
 
 <script>
