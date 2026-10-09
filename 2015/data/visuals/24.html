@@ -1,0 +1,1289 @@
+<title>It Hangs in the Balance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  /* ==== shared: theme tokens (see _template.html) ====================== */
+  :root {
+    --bg: #f4efe3;
+    --surface: #fbf8f0;
+    --surface-2: #ece3d0;
+    --ink: #2a2320;
+    --ink-soft: #6d6155;
+    --line: #dccfb7;
+    --amber: #b9772e;
+    --amber-line: #d8a054;
+    --amber-wash: #f2e3c9;
+    --teal: #2f7d6f;
+    --teal-wash: #d7e8e2;
+    --pos: #5c7d35;
+    --neg: #b0533e;
+    --shadow: 0 1px 2px rgba(42,35,32,.06), 0 8px 24px -12px rgba(42,35,32,.18);
+  }
+  :root:not([data-theme="light"]) {
+    @media (prefers-color-scheme: dark) {
+      --bg: #191512;
+      --surface: #221d18;
+      --surface-2: #2d251d;
+      --ink: #ece2d1;
+      --ink-soft: #9f9080;
+      --line: #392f26;
+      --amber: #e3a75c;
+      --amber-line: #7a5a30;
+      --amber-wash: #3d2f1e;
+      --teal: #5fb0a0;
+      --teal-wash: #1f342f;
+      --pos: #9bbd6f;
+      --neg: #d67c65;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 30px -14px rgba(0,0,0,.55);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #191512;
+    --surface: #221d18;
+    --surface-2: #2d251d;
+    --ink: #ece2d1;
+    --ink-soft: #9f9080;
+    --line: #392f26;
+    --amber: #e3a75c;
+    --amber-line: #7a5a30;
+    --amber-wash: #3d2f1e;
+    --teal: #5fb0a0;
+    --teal-wash: #1f342f;
+    --pos: #9bbd6f;
+    --neg: #d67c65;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 30px -14px rgba(0,0,0,.55);
+  }
+
+  /* ==== shared: base typography ======================================= */
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", system-ui, sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* ==== shared: sidebar navigation ===================================== */
+  .sidenav {
+    flex: none;
+    width: 232px;
+    box-sizing: border-box;
+    border-right: 1px solid var(--line);
+    background: var(--surface);
+    padding: 1.5rem 1.15rem 2rem;
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .sidenav .brand {
+    display: block;
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 600;
+    font-size: 1.02rem;
+    color: var(--ink);
+    text-decoration: none;
+    margin-bottom: .2rem;
+  }
+  .sidenav .sub {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .7rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 1.1rem;
+  }
+  .sidenav ul { list-style: none; margin: 0 0 1.1rem; padding: 0; }
+  .sidenav li + li { margin-top: .15rem; }
+  .sidenav a.navlink {
+    display: block;
+    padding: .5rem .6rem;
+    border-radius: 7px;
+    text-decoration: none;
+    color: var(--ink-soft);
+    font-size: .87rem;
+    line-height: 1.35;
+    transition: background .15s, color .15s;
+  }
+  .sidenav a.navlink .d {
+    display: block;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .7rem;
+    letter-spacing: .06em;
+    color: var(--amber);
+  }
+  .sidenav a.navlink:hover { background: var(--surface-2); color: var(--ink); }
+  .sidenav a.navlink.current { background: var(--amber-wash); color: var(--ink); font-weight: 600; }
+  .sidenav a.navlink.current .d { color: var(--amber); }
+  .sidenav .allvis {
+    display: inline-block;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .78rem;
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+  .sidenav .allvis:hover { color: var(--amber); }
+  .mainpane { flex: 1 1 auto; min-width: 0; }
+
+  @media (max-width: 880px) {
+    body { display: block; }
+    .sidenav {
+      position: static;
+      width: auto;
+      height: auto;
+      border-right: none;
+      border-bottom: 1px solid var(--line);
+    }
+    .sidenav .sub, .sidenav .allvis { display: none; }
+    .sidenav ul { display: flex; gap: .4rem; overflow-x: auto; margin: 0; padding-bottom: .2rem; }
+    .sidenav li + li { margin-top: 0; }
+    .sidenav a.navlink { white-space: nowrap; padding: .45rem .7rem; }
+    .sidenav a.navlink .d { display: inline; margin-right: .35rem; }
+  }
+
+  .wrap {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: clamp(1.5rem, 3vw, 3rem) clamp(1rem, 5vw, 4rem) 5rem;
+  }
+  header p, section > p { max-width: 68ch; }
+
+  h1, h2, h3 {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 600;
+    text-wrap: balance;
+    line-height: 1.15;
+    margin: 0;
+  }
+  h1 { font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -0.01em; }
+  h2 { font-size: clamp(1.35rem, 3vw, 1.7rem); margin-bottom: .5rem; }
+  h3 { font-size: 1.05rem; font-weight: 600; }
+  p { margin: 0 0 1rem; max-width: 64ch; }
+  a { color: var(--amber); }
+
+  .eyebrow {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .74rem;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin: 0 0 .9rem;
+  }
+  .eyebrow a { color: inherit; text-underline-offset: 3px; }
+  .lede { font-size: 1.12rem; color: var(--ink-soft); }
+
+  header { margin-bottom: 3.5rem; }
+  section { margin-bottom: 3.25rem; }
+
+  .mono { font-family: "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums; }
+  .pos { color: var(--pos); }
+  .neg { color: var(--neg); }
+
+  /* ==== shared: change cards =========================================== */
+  .changes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .change { background: var(--surface); padding: 1.1rem 1.2rem 1.2rem; }
+  .change .n {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .78rem;
+    color: var(--amber);
+    letter-spacing: .1em;
+  }
+  .change h3 { margin: .35rem 0 .4rem; }
+  .change p { font-size: .9rem; color: var(--ink-soft); margin: 0; }
+  .change code {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .84em;
+    background: var(--surface-2);
+    padding: .05em .35em;
+    border-radius: 4px;
+  }
+
+  /* ==== input / preview section ======================================= */
+  .tabs { display: flex; align-items: center; gap: .4rem; margin: 1.4rem 0 1rem; flex-wrap: wrap; }
+  .tab { font-size: .9rem; padding: .45rem 1rem; border-radius: 8px; }
+  .tab.active { background: var(--amber); border-color: var(--amber); color: #fff; }
+  :root[data-theme="dark"] .tab.active,
+  :root:not([data-theme="light"]) .tab.active { color: #201a12; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .tab.active { color: #201a12; }
+  }
+  .tab-status { font-family: "IBM Plex Mono", monospace; font-size: .8rem; margin-left: .3rem; }
+  .tab-status.err { color: var(--neg); }
+  .tab-status.ok { color: var(--pos); }
+
+  .pane { animation: fade .18s ease; }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+  textarea#input {
+    width: 100%;
+    min-height: 22vh;
+    resize: vertical;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .86rem;
+    line-height: 1.5;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 1rem 1.1rem;
+    box-shadow: var(--shadow);
+  }
+  textarea#input:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  .pane-actions { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin-top: .9rem; }
+  .hint { font-size: .82rem; color: var(--ink-soft); }
+  .hint .mono { color: var(--ink); }
+  .muted { color: var(--ink-soft); font-weight: 400; }
+  .small { font-size: .9rem; }
+
+  .algo { margin-top: 2.5rem; }
+  .algo > h3, .resultblock > h3 {
+    font-family: "Fraunces", Georgia, serif;
+    font-size: 1.25rem;
+    margin-bottom: .5rem;
+  }
+  .resultblock { margin-top: 2.75rem; }
+
+  .p2toggle {
+    flex: 1 1 100%;
+    display: flex;
+    align-items: flex-start;
+    gap: .55rem;
+    font-size: .82rem;
+    line-height: 1.45;
+    color: var(--ink-soft);
+    cursor: pointer;
+    margin-top: .5rem;
+    padding-top: .6rem;
+    border-top: 1px solid var(--line);
+  }
+  .p2toggle input {
+    flex: none;
+    margin: .15rem 0 0;
+    width: 15px; height: 15px;
+    accent-color: var(--amber);
+    cursor: pointer;
+  }
+  .p2toggle b { color: var(--ink); font-weight: 600; }
+  .p2toggle .mono { color: var(--ink); }
+
+  /* ==== shared: step visualiser shell ================================= */
+  .viz {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    flex-wrap: wrap;
+    padding: .85rem 1rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-2);
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+  button {
+    font: inherit;
+    font-size: .88rem;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: .4rem .8rem;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+  }
+  button.small { padding: .32rem .6rem; font-size: .8rem; }
+  button:hover { border-color: var(--amber-line); }
+  button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  button.primary { background: var(--amber); border-color: var(--amber); color: #fff; }
+  :root[data-theme="dark"] button.primary,
+  :root:not([data-theme="light"]) button.primary { color: #201a12; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) button.primary { color: #201a12; }
+  }
+  button:disabled { opacity: .4; cursor: default; }
+  .counter {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .82rem;
+    color: var(--ink-soft);
+    margin-left: auto;
+  }
+  .gotostep {
+    display: flex; align-items: center; gap: .35rem;
+    font-size: .8rem; color: var(--ink-soft);
+  }
+  .gotostep input {
+    width: 6.5em;
+    font: inherit;
+    font-family: "IBM Plex Mono", monospace;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: .3rem .5rem;
+  }
+
+  .stage { padding: 1.15rem 1.15rem 1.4rem; }
+
+  /* ==== registers panel =============================================== */
+  .regs {
+    display: flex;
+    gap: .9rem 1.4rem;
+    flex-wrap: wrap;
+    align-items: stretch;
+    padding: .9rem 1rem;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    margin-bottom: 1rem;
+  }
+  .reg {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: .15rem;
+    min-width: 88px;
+    padding: .55rem .9rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    transition: background .35s, border-color .35s;
+  }
+  .reg .rn {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .72rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .reg .rv {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 1.5rem;
+    font-weight: 500;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .reg.flash { background: var(--teal-wash); border-color: var(--teal); }
+  .reg.flash .rv { color: var(--teal); }
+  .reg.best { background: var(--amber-wash); border-color: var(--amber-line); }
+  .reg.best .rv { color: var(--amber); }
+
+  .caption {
+    min-height: 3.4em;
+    font-size: .97rem;
+    padding: .1rem .1rem 1rem;
+    color: var(--ink);
+  }
+  .caption b { color: var(--amber); font-weight: 600; }
+  .caption .kept { color: var(--pos); font-weight: 600; }
+  .caption .drop { color: var(--neg); font-weight: 600; }
+
+  /* ==== package chips ================================================== */
+  .pkgrow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+    margin-bottom: 1rem;
+    min-height: 2.6rem;
+  }
+  .pkg {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .92rem;
+    font-variant-numeric: tabular-nums;
+    min-width: 2.4rem;
+    text-align: center;
+    padding: .4rem .55rem;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink-soft);
+    transition: background .2s, border-color .2s, color .2s, opacity .2s;
+  }
+  .pkg.front {
+    background: var(--amber-wash);
+    border-color: var(--amber-line);
+    color: var(--amber);
+    font-weight: 600;
+  }
+  .pkg.rest {
+    background: var(--teal-wash);
+    border-color: var(--teal);
+    color: var(--teal);
+  }
+  .pkg.idle { opacity: .45; }
+
+  /* ==== candidate table =============================================== */
+  .candscroll { overflow: auto; max-height: 42vh; border: 1px solid var(--line); border-radius: 9px; }
+  table.cands {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 520px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .82rem;
+  }
+  table.cands th, table.cands td {
+    padding: .3rem .55rem;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+    text-align: right;
+  }
+  table.cands th { text-align: right; }
+  table.cands td.group, table.cands th.group { text-align: left; }
+  table.cands thead th {
+    background: var(--surface-2);
+    color: var(--ink-soft);
+    font-weight: 500;
+    position: sticky; top: 0;
+  }
+  table.cands td.mk { width: 1.6em; text-align: center; }
+  table.cands tr.pending td { opacity: .3; }
+  table.cands tr.current td { background: var(--amber-wash); }
+  table.cands tr.valid td.split { color: var(--pos); font-weight: 600; }
+  table.cands tr.invalid td.split { color: var(--neg); }
+  table.cands tr.best td { background: var(--teal-wash); }
+  table.cands tr.best td.mk { color: var(--teal); font-weight: 700; }
+
+  .legend {
+    display: flex; gap: 1rem 1.4rem; flex-wrap: wrap;
+    font-size: .8rem; color: var(--ink-soft);
+    margin-top: .8rem;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: .4rem; }
+  .sw { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--line); display: inline-block; }
+  .sw.cur { background: var(--amber-wash); }
+  .sw.best { background: var(--teal-wash); }
+  .sw.front { background: var(--amber-wash); border-color: var(--amber-line); }
+  .sw.rest { background: var(--teal-wash); border-color: var(--teal); }
+
+  .warn {
+    margin-top: .8rem;
+    font-size: .85rem;
+    color: var(--neg);
+  }
+
+  /* ==== result ========================================================= */
+  .result { display: grid; grid-template-columns: 1fr; gap: 1.25rem; }
+  .resultregs { display: flex; gap: 1.4rem; flex-wrap: wrap; }
+  .bigreg {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    padding: 1rem 1.6rem 1.15rem;
+    min-width: 140px;
+  }
+  .bigreg .rn { font-family: "IBM Plex Mono", monospace; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); }
+  .bigreg .rv { font-family: "Fraunces", serif; font-size: 2.2rem; font-weight: 700; color: var(--amber); }
+
+  footer {
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+    font-size: .85rem;
+    color: var(--ink-soft);
+  }
+  footer code { font-family: "IBM Plex Mono", monospace; }
+  footer a { color: var(--amber); }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+
+<nav class="sidenav" aria-label="Visualisation list">
+  <a class="brand" href="index.html">Advent of Code 2015</a>
+  <div class="sub">Visualisations</div>
+  <ul>
+    <li><a class="navlink" href="9.html"><span class="d">Day 09</span>All in a Single Night</a></li>
+    <li><a class="navlink" href="13.html"><span class="d">Day 13</span>Seating the Dinner Table</a></li>
+    <li><a class="navlink" href="21.html"><span class="d">Day 21</span>RPG Simulator 20XX</a></li>
+    <li><a class="navlink" href="22.html"><span class="d">Day 22</span>Wizard Simulator 20XX</a></li>
+    <li><a class="navlink" href="23.html"><span class="d">Day 23</span>Opening the Turing Lock</a></li>
+    <li><a class="navlink current" href="24.html"><span class="d">Day 24</span>It Hangs in the Balance</a></li>
+  </ul>
+  <a class="allvis" href="index.html">&larr; All visuals</a>
+</nav>
+<div class="mainpane">
+<div class="wrap">
+  <header>
+    <p class="eyebrow">
+      Advent of Code 2015 · Day 24 ·
+      <a href="https://adventofcode.com/2015/day/24">read the puzzle&nbsp;&rarr;</a>
+    </p>
+    <h1>It Hangs in the Balance</h1>
+    <p class="lede">Santa's sleigh only flies when every package pile weighs the same. The passenger compartment wants the <em>fewest</em> packages (legroom), and among those the smallest <em>quantum entanglement</em> &mdash; the product of their weights. Below: the same search the Rust solver runs, one candidate front group at a time.</p>
+  </header>
+
+  <section>
+    <p class="eyebrow">The rules</p>
+    <h2>Equal weight, then fewest, then product</h2>
+    <p>Part&nbsp;1 splits the load into three groups; Part&nbsp;2 into four. Only the front group is scored &mdash; but the leftovers still have to partition cleanly into the remaining equal-weight groups, or the configuration is illegal.</p>
+    <div class="changes">
+      <div class="change">
+        <span class="n">TARGET</span>
+        <h3>Equal piles</h3>
+        <p>Total weight must divide evenly. Each group must weigh <code>total ÷ groups</code>.</p>
+      </div>
+      <div class="change">
+        <span class="n">SIZE</span>
+        <h3>fewest first</h3>
+        <p>Try front groups of size&nbsp;1, then&nbsp;2, &hellip; Stop at the first size that has any valid configuration.</p>
+      </div>
+      <div class="change">
+        <span class="n">QE</span>
+        <h3>quantum entanglement</h3>
+        <p>Product of the front group's weights. Among valid groups of the winning size, keep the smallest product.</p>
+      </div>
+      <div class="change">
+        <span class="n">REST</span>
+        <h3>must still split</h3>
+        <p>Hitting the target isn't enough &mdash; the leftover packages must form the other <code>groups&nbsp;&minus;&nbsp;1</code> piles.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="io">
+    <p class="eyebrow">Puzzle input</p>
+    <h2>Paste the package weights</h2>
+    <p>The walkthrough below enumerates candidate front groups the way <code class="mono">src/bin/24.rs</code> does. Edit the built-in example &mdash; or drop in a real Day&nbsp;24 puzzle input &mdash; then switch to <b>Preview</b>.</p>
+
+    <div class="tabs">
+      <button id="tab-edit" class="tab">&#9998; Edit</button>
+      <button id="tab-preview" class="tab active">&#9654; Preview</button>
+      <span class="tab-status" id="io-status"></span>
+    </div>
+
+    <div class="pane" id="pane-edit" hidden>
+      <textarea id="input" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Day 24 package weights"></textarea>
+      <div class="pane-actions">
+        <button id="apply" class="primary">Apply &amp; search</button>
+        <button id="restore">Restore example</button>
+        <span class="hint">One weight per line, e.g. <span class="mono">11</span></span>
+      </div>
+    </div>
+
+    <div class="pane" id="pane-preview">
+      <div class="algo">
+        <h3>Searching for the ideal front group</h3>
+        <p>Packages are sorted heaviest-first (helps the subset check prune). For each increasing size, every combination that sums to the target is checked: can the rest still split? The first size with any valid group wins; among those, the smallest quantum entanglement is the answer.</p>
+
+        <div class="viz">
+          <div class="controls">
+            <button id="reset">&#8634; Reset</button>
+            <button id="prev" class="small">&#8592; -1</button>
+            <button id="next" class="primary">Next &#8594;</button>
+            <button id="play">&#9654; Play</button>
+            <button id="end">Skip to end</button>
+            <span class="gotostep">step <input id="goto" type="number" min="0" value="0"> / <span id="stepmax">0</span></span>
+            <span class="counter" id="counter">step 1 / 1</span>
+            <label class="p2toggle">
+              <input type="checkbox" id="parttwo">
+              <span><b>Part&nbsp;2</b> &mdash; split into <span class="mono">4</span> equal groups instead of <span class="mono">3</span>. Same search, smaller target.</span>
+            </label>
+          </div>
+          <div class="stage">
+            <div class="regs">
+              <div class="reg"><span class="rn">groups</span><span class="rv" id="groups-v">3</span></div>
+              <div class="reg"><span class="rn">total</span><span class="rv" id="total-v">0</span></div>
+              <div class="reg"><span class="rn">target</span><span class="rv" id="target-v">0</span></div>
+              <div class="reg"><span class="rn">size</span><span class="rv" id="size-v">—</span></div>
+              <div class="reg" id="reg-qe"><span class="rn">this QE</span><span class="rv" id="qe-v">—</span></div>
+              <div class="reg" id="reg-best"><span class="rn">best QE</span><span class="rv" id="best-v">—</span></div>
+            </div>
+
+            <div class="caption" id="caption"></div>
+
+            <div class="pkgrow" id="pkgrow" aria-label="Package weights"></div>
+
+            <div class="candscroll">
+              <table class="cands">
+                <thead>
+                  <tr>
+                    <th class="mk"></th>
+                    <th class="group">Front group</th>
+                    <th>Sum</th>
+                    <th>QE</th>
+                    <th class="split">Rest splits?</th>
+                  </tr>
+                </thead>
+                <tbody id="cand-body"></tbody>
+              </table>
+            </div>
+            <div class="legend">
+              <span><span class="sw cur"></span> current candidate</span>
+              <span><span class="sw best"></span> best QE at this size</span>
+              <span><span class="sw front"></span> front group</span>
+              <span><span class="sw rest"></span> leftover packages</span>
+              <span><span class="mono">&middot;</span> dimmed = not evaluated yet</span>
+            </div>
+            <div class="warn" id="warn" hidden></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="resultblock">
+        <h3 id="resulthead">Ideal configuration</h3>
+        <div class="result">
+          <div class="resultregs" id="resultregs"></div>
+          <div id="resulttext"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Worked from the Day&nbsp;24 example in <code>data/examples/24.txt</code>
+    (<code>1..5</code> and <code>7..11</code>). The Rust solver in <code>src/bin/24.rs</code>
+    runs the same size-then-QE search over the real puzzle input, with a recursive
+    <code>can_split</code> check on the leftovers. &middot;
+    <a href="https://adventofcode.com/2015/day/24">Puzzle text</a>.
+  </footer>
+</div>
+</div>
+
+<script>
+(function () {
+  var EXAMPLE = [
+    "1", "2", "3", "4", "5", "7", "8", "9", "10", "11"
+  ].join("\n");
+
+  var COMBO_LIMIT = 250000;
+  var DETAIL_HIT_CAP = 120;
+
+  var weights = [];
+  var steps = [];
+  var answerQe = null;
+  var answerFront = null;
+  var answerSize = null;
+  var capped = false;
+  var groupsUsed = 3;
+
+  function num(n) { return "" + n; }
+
+  function parseWeights(text) {
+    var lines = String(text).split(/\r?\n/);
+    var out = [];
+    for (var i = 0; i < lines.length; i++) {
+      var t = lines[i].trim();
+      if (!t) continue;
+      if (!/^\d+$/.test(t)) {
+        throw new Error("line " + (i + 1) + ": expected a non-negative integer, got “" +
+          (t.length > 40 ? t.slice(0, 37) + "…" : t) + "”");
+      }
+      out.push(parseInt(t, 10));
+    }
+    if (!out.length) throw new Error("need at least one package weight");
+    return out;
+  }
+
+  // Combinations of indices: same order as utils::countings::Combinations
+  function eachCombination(n, k, visit) {
+    if (k > n) return true;
+    if (k === 0) return visit([]);
+    var idx = [];
+    for (var i = 0; i < k; i++) idx.push(i);
+    while (true) {
+      if (!visit(idx.slice())) return false;
+      var i = k;
+      for (;;) {
+        if (i === 0) return true;
+        i--;
+        if (idx[i] < n - k + i) {
+          idx[i]++;
+          for (var j = i + 1; j < k; j++) idx[j] = idx[j - 1] + 1;
+          break;
+        }
+      }
+    }
+  }
+
+  function product(vals) {
+    var p = 1;
+    for (var i = 0; i < vals.length; i++) p *= vals[i];
+    return p;
+  }
+
+  function without(weights, indices) {
+    var drop = {};
+    for (var i = 0; i < indices.length; i++) drop[indices[i]] = true;
+    var rest = [];
+    for (var j = 0; j < weights.length; j++) {
+      if (!drop[j]) rest.push(weights[j]);
+    }
+    return rest;
+  }
+
+  function subsetsSummingTo(weights, remaining, chosen, visit) {
+    if (remaining === 0) return visit(chosen);
+    var start = chosen.length ? chosen[chosen.length - 1] + 1 : 0;
+    for (var i = start; i < weights.length; i++) {
+      if (weights[i] > remaining) continue;
+      chosen.push(i);
+      if (subsetsSummingTo(weights, remaining - weights[i], chosen, visit)) return true;
+      chosen.pop();
+    }
+    return false;
+  }
+
+  function canSplit(weights, groups, target) {
+    if (groups <= 1) {
+      var s = 0;
+      for (var i = 0; i < weights.length; i++) s += weights[i];
+      return s === target * groups;
+    }
+    if (!weights.length) return false;
+    var first = weights[0];
+    var tail = weights.slice(1);
+    if (first > target) return false;
+    var chosen = [];
+    return subsetsSummingTo(tail, target - first, chosen, function (picked) {
+      var rest = [];
+      for (var i = 0; i < tail.length; i++) {
+        if (picked.indexOf(i) < 0) rest.push(tail[i]);
+      }
+      return canSplit(rest, groups - 1, target);
+    });
+  }
+
+  function fmtGroup(vals) {
+    return vals.join(" · ");
+  }
+
+  function buildModel(groups) {
+    groupsUsed = groups;
+    capped = false;
+    answerQe = null;
+    answerFront = null;
+    answerSize = null;
+    steps = [];
+
+    var sorted = weights.slice().sort(function (a, b) { return b - a; });
+    var total = 0;
+    for (var i = 0; i < sorted.length; i++) total += sorted[i];
+
+    if (total % groups !== 0) {
+      steps.push({
+        kind: "fail",
+        groups: groups,
+        total: total,
+        target: null,
+        size: null,
+        front: null,
+        frontIdx: null,
+        qe: null,
+        valid: false,
+        bestQe: null,
+        bestFront: null,
+        bestIdx: null,
+        hits: [],
+        hitIndex: -1,
+        caption: "Total weight <span class='mono'>" + num(total) +
+          "</span> doesn’t divide evenly into <span class='mono'>" + num(groups) +
+          "</span> groups — no balanced loading exists."
+      });
+      return;
+    }
+
+    var target = total / groups;
+
+    steps.push({
+      kind: "setup",
+      groups: groups,
+      total: total,
+      target: target,
+      size: null,
+      front: null,
+      frontIdx: null,
+      qe: null,
+      valid: false,
+      bestQe: null,
+      bestFront: null,
+      bestIdx: null,
+      hits: [],
+      hitIndex: -1,
+      caption: "Sorted heaviest-first. Total <span class='mono'>" + num(total) +
+        "</span> ÷ <span class='mono'>" + num(groups) +
+        "</span> groups → each pile must weigh <b>" + num(target) + "</b>."
+    });
+
+    for (var size = 1; size <= sorted.length; size++) {
+      var hits = [];
+      var bestQe = null;
+      var bestFront = null;
+      var bestIdx = null;
+      var tried = 0;
+      var sizeCapped = false;
+
+      eachCombination(sorted.length, size, function (idx) {
+        tried++;
+        if (tried > COMBO_LIMIT) {
+          sizeCapped = true;
+          capped = true;
+          return false;
+        }
+        var front = [];
+        var sum = 0;
+        for (var j = 0; j < idx.length; j++) {
+          front.push(sorted[idx[j]]);
+          sum += sorted[idx[j]];
+        }
+        if (sum !== target) return true;
+
+        var rest = without(sorted, idx);
+        var valid = canSplit(rest, groups - 1, target);
+        var qe = product(front);
+        var row = {
+          front: front,
+          frontIdx: idx.slice(),
+          qe: qe,
+          valid: valid
+        };
+        hits.push(row);
+        if (valid && (bestQe === null || qe < bestQe)) {
+          bestQe = qe;
+          bestFront = front.slice();
+          bestIdx = idx.slice();
+        }
+        return true;
+      });
+
+      steps.push({
+        kind: "size",
+        groups: groups,
+        total: total,
+        target: target,
+        size: size,
+        front: null,
+        frontIdx: null,
+        qe: null,
+        valid: false,
+        bestQe: bestQe,
+        bestFront: bestFront,
+        bestIdx: bestIdx,
+        hits: hits,
+        hitIndex: -1,
+        caption: "Trying front groups of size <b>" + num(size) + "</b>" +
+          (hits.length
+            ? " — <span class='mono'>" + num(hits.length) + "</span> combination" +
+              (hits.length === 1 ? "" : "s") + " sum to the target."
+            : " — none sum to <span class='mono'>" + num(target) + "</span>.") +
+          (sizeCapped ? " <span class='drop'>Search capped after " +
+            COMBO_LIMIT.toLocaleString() + " combinations.</span>" : "")
+      });
+
+      var detail = hits.length <= DETAIL_HIT_CAP;
+      if (detail) {
+        for (var h = 0; h < hits.length; h++) {
+          var row = hits[h];
+          var runningBest = null;
+          var runningFront = null;
+          var runningIdx = null;
+          for (var p = 0; p <= h; p++) {
+            if (hits[p].valid && (runningBest === null || hits[p].qe < runningBest)) {
+              runningBest = hits[p].qe;
+              runningFront = hits[p].front;
+              runningIdx = hits[p].frontIdx;
+            }
+          }
+          steps.push({
+            kind: "candidate",
+            groups: groups,
+            total: total,
+            target: target,
+            size: size,
+            front: row.front,
+            frontIdx: row.frontIdx,
+            qe: row.qe,
+            valid: row.valid,
+            bestQe: runningBest,
+            bestFront: runningFront,
+            bestIdx: runningIdx,
+            hits: hits,
+            hitIndex: h,
+            caption: "Front <span class='mono'>[" + fmtGroup(row.front) +
+              "]</span> sums to target; QE = <b>" + num(row.qe) + "</b>. " +
+              (row.valid
+                ? "<span class='kept'>Leftovers still split into " + num(groups - 1) + " groups.</span>"
+                : "<span class='drop'>Leftovers cannot form " + num(groups - 1) + " equal groups — reject.</span>") +
+              (row.valid && runningBest === row.qe
+                ? " Best QE at this size is now <span class='mono'>" + num(runningBest) + "</span>."
+                : "")
+          });
+        }
+      } else if (hits.length) {
+        // Large hit list: only step when the best valid QE improves, then a summary.
+        var seenBest = null;
+        for (var h2 = 0; h2 < hits.length; h2++) {
+          var r2 = hits[h2];
+          if (!r2.valid) continue;
+          if (seenBest !== null && r2.qe >= seenBest) continue;
+          seenBest = r2.qe;
+          steps.push({
+            kind: "candidate",
+            groups: groups,
+            total: total,
+            target: target,
+            size: size,
+            front: r2.front,
+            frontIdx: r2.frontIdx,
+            qe: r2.qe,
+            valid: true,
+            bestQe: seenBest,
+            bestFront: r2.front,
+            bestIdx: r2.frontIdx,
+            hits: hits,
+            hitIndex: h2,
+            caption: "New best valid QE at size <span class='mono'>" + num(size) +
+              "</span>: front <span class='mono'>[" + fmtGroup(r2.front) +
+              "]</span> → <b>" + num(r2.qe) + "</b>."
+          });
+        }
+        steps.push({
+          kind: "summary",
+          groups: groups,
+          total: total,
+          target: target,
+          size: size,
+          front: bestFront,
+          frontIdx: bestIdx,
+          qe: bestQe,
+          valid: bestQe !== null,
+          bestQe: bestQe,
+          bestFront: bestFront,
+          bestIdx: bestIdx,
+          hits: hits,
+          hitIndex: bestIdx ? hits.findIndex(function (x) {
+            return x.valid && x.qe === bestQe && x.front.join() === bestFront.join();
+          }) : -1,
+          caption: "<span class='mono'>" + num(hits.length) +
+            "</span> target-summing combinations at size <span class='mono'>" + num(size) +
+            "</span>" + (bestQe !== null
+              ? "; best valid QE is <b>" + num(bestQe) + "</b>."
+              : "; none left a splittable remainder.")
+        });
+      }
+
+      if (bestQe !== null) {
+        answerQe = bestQe;
+        answerFront = bestFront;
+        answerSize = size;
+        steps.push({
+          kind: "done",
+          groups: groups,
+          total: total,
+          target: target,
+          size: size,
+          front: bestFront,
+          frontIdx: bestIdx,
+          qe: bestQe,
+          valid: true,
+          bestQe: bestQe,
+          bestFront: bestFront,
+          bestIdx: bestIdx,
+          hits: hits,
+          hitIndex: hits.findIndex(function (x) {
+            return x.valid && x.qe === bestQe && x.front.join() === bestFront.join();
+          }),
+          caption: "Smallest workable front group has <b>" + num(size) +
+            "</b> package" + (size === 1 ? "" : "s") +
+            ". Ideal quantum entanglement is <b>" + num(bestQe) +
+            "</b> from <span class='mono'>[" + fmtGroup(bestFront) + "]</span>."
+        });
+        return;
+      }
+
+      if (sizeCapped) {
+        steps.push({
+          kind: "fail",
+          groups: groups,
+          total: total,
+          target: target,
+          size: size,
+          front: null,
+          frontIdx: null,
+          qe: null,
+          valid: false,
+          bestQe: null,
+          bestFront: null,
+          bestIdx: null,
+          hits: hits,
+          hitIndex: -1,
+          caption: "Stopped at size <span class='mono'>" + num(size) +
+            "</span> after exceeding the combination cap — try the example, or a smaller input, in this walkthrough."
+        });
+        return;
+      }
+    }
+
+    steps.push({
+      kind: "fail",
+      groups: groups,
+      total: total,
+      target: target,
+      size: null,
+      front: null,
+      frontIdx: null,
+      qe: null,
+      valid: false,
+      bestQe: null,
+      bestFront: null,
+      bestIdx: null,
+      hits: [],
+      hitIndex: -1,
+      caption: "No valid front group found for <span class='mono'>" + num(groups) + "</span> groups."
+    });
+  }
+
+  // ---- DOM ----
+  var pkgRow = document.getElementById("pkgrow");
+  var candBody = document.getElementById("cand-body");
+  var captionEl = document.getElementById("caption");
+  var warnEl = document.getElementById("warn");
+  var gotoEl = document.getElementById("goto");
+  var stepMaxEl = document.getElementById("stepmax");
+  var p2Box = document.getElementById("parttwo");
+  var resultHead = document.getElementById("resulthead");
+  var resultRegs = document.getElementById("resultregs");
+  var resultText = document.getElementById("resulttext");
+  var sortedWeights = [];
+
+  function buildPkgSkeleton() {
+    sortedWeights = weights.slice().sort(function (a, b) { return b - a; });
+    var html = "";
+    for (var i = 0; i < sortedWeights.length; i++) {
+      html += '<span class="pkg idle" id="pkg-' + i + '">' + sortedWeights[i] + "</span>";
+    }
+    pkgRow.innerHTML = html;
+  }
+
+  function paintPackages(frontIdx) {
+    var frontSet = {};
+    if (frontIdx) {
+      for (var i = 0; i < frontIdx.length; i++) frontSet[frontIdx[i]] = true;
+    }
+    for (var j = 0; j < sortedWeights.length; j++) {
+      var el = document.getElementById("pkg-" + j);
+      el.className = "pkg";
+      if (!frontIdx) {
+        el.classList.add("idle");
+      } else if (frontSet[j]) {
+        el.classList.add("front");
+      } else {
+        el.classList.add("rest");
+      }
+    }
+  }
+
+  function paintCandidates(step) {
+    var hits = step.hits || [];
+    if (!hits.length) {
+      candBody.innerHTML = '<tr><td colspan="5" style="text-align:left;color:var(--ink-soft)">No target-summing combinations at this size yet.</td></tr>';
+      return;
+    }
+    var rows = "";
+    var showAll = hits.length <= DETAIL_HIT_CAP;
+    var indices = [];
+    if (showAll) {
+      for (var i = 0; i < hits.length; i++) indices.push(i);
+    } else {
+      // show best-so-far updates + current hit
+      var best = null;
+      for (var j = 0; j < hits.length; j++) {
+        if (!hits[j].valid) continue;
+        if (best === null || hits[j].qe < best) {
+          best = hits[j].qe;
+          indices.push(j);
+        }
+      }
+      if (step.hitIndex >= 0 && indices.indexOf(step.hitIndex) < 0) indices.push(step.hitIndex);
+      indices.sort(function (a, b) { return a - b; });
+    }
+
+    for (var k = 0; k < indices.length; k++) {
+      var hi = indices[k];
+      var h = hits[hi];
+      var cls = [];
+      if (hi > step.hitIndex && step.hitIndex >= 0) cls.push("pending");
+      if (hi === step.hitIndex) cls.push("current");
+      if (step.bestQe !== null && h.valid && h.qe === step.bestQe &&
+          step.bestFront && h.front.join() === step.bestFront.join()) cls.push("best");
+      if (h.valid) cls.push("valid"); else cls.push("invalid");
+      rows += '<tr class="' + cls.join(" ") + '">' +
+        '<td class="mk">' + (hi === step.hitIndex ? "▶" : (cls.indexOf("best") >= 0 ? "★" : "")) + "</td>" +
+        '<td class="group">[' + fmtGroup(h.front) + "]</td>" +
+        "<td>" + num(step.target) + "</td>" +
+        "<td>" + num(h.qe) + "</td>" +
+        '<td class="split">' + (hi > step.hitIndex && step.hitIndex >= 0 ? "…" : (h.valid ? "yes" : "no")) + "</td>" +
+        "</tr>";
+    }
+    if (!showAll) {
+      rows += '<tr><td colspan="5" style="text-align:left;color:var(--ink-soft)">Showing best-QE updates only (' +
+        num(hits.length) + " target hits total).</td></tr>";
+    }
+    candBody.innerHTML = rows;
+
+    var cur = candBody.querySelector("tr.current");
+    if (cur) cur.scrollIntoView({ block: "nearest" });
+  }
+
+  var cur = 0;
+
+  function render() {
+    var s = steps[cur];
+    document.getElementById("counter").textContent =
+      "Part " + (p2Box.checked ? "2" : "1") + " · step " + cur + " / " + (steps.length - 1);
+    document.getElementById("prev").disabled = cur === 0;
+    document.getElementById("next").disabled = cur === steps.length - 1;
+    gotoEl.value = cur;
+    stepMaxEl.textContent = steps.length - 1;
+
+    document.getElementById("groups-v").textContent = num(s.groups);
+    document.getElementById("total-v").textContent = num(s.total);
+    document.getElementById("target-v").textContent = s.target === null ? "—" : num(s.target);
+    document.getElementById("size-v").textContent = s.size === null ? "—" : num(s.size);
+    document.getElementById("qe-v").textContent = s.qe === null ? "—" : num(s.qe);
+    document.getElementById("best-v").textContent = s.bestQe === null ? "—" : num(s.bestQe);
+
+    var qeReg = document.getElementById("reg-qe");
+    var bestReg = document.getElementById("reg-best");
+    qeReg.classList.toggle("flash", s.kind === "candidate" && s.valid);
+    bestReg.classList.toggle("best", s.bestQe !== null);
+
+    captionEl.innerHTML = s.caption;
+    paintPackages(s.frontIdx || s.bestIdx);
+    paintCandidates(s);
+
+    warnEl.hidden = !capped;
+    if (!warnEl.hidden) {
+      warnEl.textContent = "Combination search hit the walkthrough cap (" +
+        COMBO_LIMIT.toLocaleString() +
+        "). The Rust solver has no such limit — use it for the full puzzle input.";
+    }
+  }
+
+  function renderResult() {
+    if (answerQe !== null) {
+      resultHead.textContent = "Ideal configuration";
+      resultRegs.innerHTML =
+        '<div class="bigreg"><span class="rn">QE</span><br><span class="rv">' + num(answerQe) + "</span></div>" +
+        '<div class="bigreg"><span class="rn">size</span><br><span class="rv">' + num(answerSize) + "</span></div>";
+      resultText.innerHTML =
+        "<p>Front group <span class=\"mono\">[" + fmtGroup(answerFront) +
+        "]</span> — fewest packages that still leave a balanced remainder, " +
+        "with the smallest quantum entanglement among those.</p>" +
+        "<p class=\"muted small\">Part&nbsp;1 uses three groups; Part&nbsp;2 uses four — toggle it above.</p>";
+    } else {
+      resultHead.textContent = "No solution";
+      resultRegs.innerHTML = "";
+      resultText.innerHTML = "<p class=\"muted small\">No ideal front group was found for this input and group count.</p>";
+    }
+  }
+
+  // ---- controls ----
+  var playing = false, playTimer = null;
+  function stop() {
+    playing = false;
+    if (playTimer) clearInterval(playTimer);
+    document.getElementById("play").innerHTML = "▶ Play";
+  }
+  function go(n) {
+    stop();
+    cur = Math.max(0, Math.min(steps.length - 1, n));
+    render();
+  }
+
+  document.getElementById("next").onclick = function () { go(cur + 1); };
+  document.getElementById("prev").onclick = function () { go(cur - 1); };
+  document.getElementById("reset").onclick = function () { go(0); };
+  document.getElementById("end").onclick = function () { go(steps.length - 1); };
+  document.getElementById("play").onclick = function () {
+    if (playing) { stop(); return; }
+    if (cur === steps.length - 1) cur = 0;
+    playing = true;
+    document.getElementById("play").innerHTML = "❚❚ Pause";
+    playTimer = setInterval(function () {
+      if (cur >= steps.length - 1) { stop(); render(); return; }
+      cur++; render();
+    }, 700);
+  };
+  gotoEl.addEventListener("change", function () {
+    var n = parseInt(gotoEl.value, 10);
+    if (!isNaN(n)) go(n);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.target && (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT")) return;
+    if (e.key === "ArrowRight") go(cur + 1);
+    else if (e.key === "ArrowLeft") go(cur - 1);
+  });
+  p2Box.addEventListener("change", rebuild);
+
+  function rebuild() {
+    stop();
+    buildModel(p2Box.checked ? 4 : 3);
+    buildPkgSkeleton();
+    renderResult();
+    cur = 0;
+    render();
+  }
+
+  // ---- edit / preview tabs ----
+  var input = document.getElementById("input");
+  var paneEdit = document.getElementById("pane-edit");
+  var panePreview = document.getElementById("pane-preview");
+  var tabEdit = document.getElementById("tab-edit");
+  var tabPreview = document.getElementById("tab-preview");
+  var ioStatus = document.getElementById("io-status");
+
+  function setStatus(msg, kind) {
+    ioStatus.textContent = msg || "";
+    ioStatus.className = "tab-status" + (kind ? " " + kind : "");
+  }
+
+  function applyInput() {
+    var parsed;
+    try { parsed = parseWeights(input.value); }
+    catch (e) { setStatus(e.message, "err"); return false; }
+    weights = parsed;
+    rebuild();
+    setStatus(weights.length + " package" + (weights.length === 1 ? "" : "s"), "ok");
+    return true;
+  }
+
+  function showEdit() {
+    paneEdit.hidden = false; panePreview.hidden = true;
+    tabEdit.classList.add("active"); tabPreview.classList.remove("active");
+  }
+  function showPreview() {
+    if (!applyInput()) { showEdit(); return; }
+    paneEdit.hidden = true; panePreview.hidden = false;
+    tabPreview.classList.add("active"); tabEdit.classList.remove("active");
+  }
+
+  tabEdit.onclick = showEdit;
+  tabPreview.onclick = showPreview;
+  document.getElementById("apply").onclick = showPreview;
+  document.getElementById("restore").onclick = function () {
+    input.value = EXAMPLE;
+    setStatus("example restored — press Apply", "ok");
+  };
+
+  input.value = EXAMPLE;
+  applyInput();
+})();
+</script>
