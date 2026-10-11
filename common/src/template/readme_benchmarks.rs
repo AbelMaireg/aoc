@@ -2,7 +2,7 @@
 /// The approach taken is similar to how `aoc-readme-stars` handles this.
 use std::{fs, io};
 
-use crate::template::Day;
+use crate::template::{Day, bin_name};
 use crate::template::timings::Timings;
 
 static MARKER: &str = "<!--- benchmarking table --->";
@@ -27,7 +27,7 @@ pub struct TablePosition {
 
 #[must_use]
 pub fn get_path_for_bin(day: Day) -> String {
-    format!("./src/bin/{day}.rs")
+    format!("./src/bin/{}.rs", bin_name(day))
 }
 
 fn locate_table(readme: &str) -> Result<TablePosition, Error> {
@@ -99,7 +99,7 @@ pub fn update(timings: Timings) -> Result<(), Error> {
 
 #[cfg(feature = "test_lib")]
 mod tests {
-    use super::{MARKER, update_content};
+    use super::{MARKER, get_path_for_bin, update_content};
     use crate::{day, template::timings::Timing, template::timings::Timings};
 
     fn get_mock_timings() -> Timings {
@@ -169,9 +169,9 @@ mod tests {
             "",
             "| Day | Part 1 | Part 2 |",
             "| :---: | :---: | :---:  |",
-            "| [Day 1](./src/bin/01.rs) | `10ms` | `20ms` |",
-            "| [Day 2](./src/bin/02.rs) | `30ms` | `40ms` |",
-            "| [Day 4](./src/bin/04.rs) | `40ms` | `50ms` |",
+            format!("| [Day 1]({}) | `10ms` | `20ms` |", get_path_for_bin(day!(1))).as_str(),
+            format!("| [Day 2]({}) | `30ms` | `40ms` |", get_path_for_bin(day!(2))).as_str(),
+            format!("| [Day 4]({}) | `40ms` | `50ms` |", get_path_for_bin(day!(4))).as_str(),
             "",
             "**Total: 190.00ms**",
             "<!--- benchmarking table --->",

@@ -15,6 +15,16 @@ pub const ANSI_ITALIC: &str = "\x1b[3m";
 pub const ANSI_BOLD: &str = "\x1b[1m";
 pub const ANSI_RESET: &str = "\x1b[0m";
 
+/// Name of the binary holding the solution for `day`, e.g. `2024-07`.
+///
+/// All years share one cargo workspace, so bin names carry the year to stay unique.
+#[must_use]
+pub fn bin_name(day: Day) -> String {
+    let year = aoc_cli::get_year()
+        .expect("`AOC_YEAR` is not set, run this from inside a year directory");
+    format!("{year}-{day}")
+}
+
 /// Helper function that reads a text file to a string.
 #[must_use]
 pub fn read_file(folder: &str, day: Day) -> String {

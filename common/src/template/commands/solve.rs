@@ -1,9 +1,9 @@
 use std::process::{Command, Stdio};
 
-use crate::template::Day;
+use crate::template::{Day, bin_name};
 
 pub fn handle(day: Day, release: bool, dhat: bool, submit_part: Option<u8>) {
-    let mut cmd_args = vec!["run".to_string(), "--bin".to_string(), day.to_string()];
+    let mut cmd_args = vec!["run".to_string(), "--bin".to_string(), bin_name(day)];
 
     if dhat {
         cmd_args.extend([
