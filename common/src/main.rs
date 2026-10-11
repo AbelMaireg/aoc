@@ -1,5 +1,6 @@
 use advent_of_code::template::commands::{all, download, read, scaffold, solve, time};
 use args::{AppArguments, parse};
+use std::{env, path::Path};
 
 #[cfg(feature = "today")]
 use advent_of_code::template::Day;
@@ -40,10 +41,15 @@ mod args {
         Today,
     }
 
-    pub fn parse() -> Result<AppArguments, Box<dyn std::error::Error>> {
+    /// Returns the command and the `--year` flag, if given.
+    pub fn parse() -> Result<(AppArguments, Option<u16>), Box<dyn std::error::Error>> {
         let mut args = pico_args::Arguments::from_env();
 
-        let app_args = match args.subcommand()?.as_deref() {
+        let subcommand = args.subcommand()?;
+        // parsed before the free-standing day argument so the flag can go anywhere.
+        let year = args.opt_value_from_str(["-y", "--year"])?;
+
+        let app_args = match subcommand.as_deref() {
             Some("all") => AppArguments::All {
                 release: args.contains("--release"),
             },
@@ -91,12 +97,79 @@ mod args {
             eprintln!("Warning: unknown argument(s): {remaining:?}.");
         }
 
-        Ok(app_args)
+        Ok((app_args, year))
     }
 }
 
+mod year {
+    use std::{env, fs, path::Path};
+
+    /// Picks the year to work on: the `--year` flag, then the `AOC_YEAR` environment variable,
+    /// then `AOC_YEAR` in the `.env` file at the workspace root.
+    pub fn resolve(flag: Option<u16>, root: &Path) -> Result<u16, String> {
+        if let Some(year) = flag {
+            return Ok(year);
+        }
+
+        let (value, source) = match env::var("AOC_YEAR") {
+            Ok(value) => (value, "AOC_YEAR environment variable"),
+            Err(_) => match from_dotenv(root) {
+                Some(value) => (value, ".env"),
+                None => {
+                    return Err(format!(
+                        "no year selected. Pass `--year <year>`, set `AOC_YEAR`, or add `AOC_YEAR=<year>` to {}.",
+                        root.join(".env").display()
+                    ));
+                }
+            },
+        };
+
+        value
+            .parse()
+            .map_err(|_| format!("invalid year `{value}` in {source}."))
+    }
+
+    fn from_dotenv(root: &Path) -> Option<String> {
+        let contents = fs::read_to_string(root.join(".env")).ok()?;
+        contents.lines().find_map(|line| {
+            let line = line.trim();
+            let (key, value) = line
+                .strip_prefix("export ")
+                .unwrap_or(line)
+                .split_once('=')?;
+            (key.trim() == "AOC_YEAR").then(|| value.trim().trim_matches(['"', '\'']).to_string())
+        })
+    }
+}
+
+/// Moves into the selected year's directory, which every command resolves its paths against,
+/// and exports `AOC_YEAR` for the solution binaries it spawns.
+fn enter_year(flag: Option<u16>) -> Result<(), String> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .expect("the advent_of_code crate lives inside the workspace");
+    let year = year::resolve(flag, root)?;
+
+    let year_dir = root.join(year.to_string());
+    if !year_dir.is_dir() {
+        return Err(format!(
+            "there is no directory for {year} at {}.",
+            year_dir.display()
+        ));
+    }
+
+    // SAFETY: runs at the start of `main`, before any other threads exist.
+    unsafe { env::set_var("AOC_YEAR", year.to_string()) };
+    env::set_current_dir(&year_dir)
+        .map_err(|e| format!("could not enter {}: {e}", year_dir.display()))
+}
+
 fn main() {
-    match parse() {
+    let parsed = parse()
+        .map_err(|err| err.to_string())
+        .and_then(|(args, year)| enter_year(year).map(|()| args));
+
+    match parsed {
         Err(err) => {
             eprintln!("Error: {err}");
             std::process::exit(1);

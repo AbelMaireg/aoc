@@ -20,8 +20,13 @@ pub const ANSI_RESET: &str = "\x1b[0m";
 /// All years share one cargo workspace, so bin names carry the year to stay unique.
 #[must_use]
 pub fn bin_name(day: Day) -> String {
-    let year = aoc_cli::get_year()
-        .expect("`AOC_YEAR` is not set, run this from inside a year directory");
+    let year = aoc_cli::get_year().expect("`AOC_YEAR` is not set");
+    bin_name_for(year, day)
+}
+
+/// Name of the binary holding the solution for `day` of `year`, e.g. `2024-07`.
+#[must_use]
+pub fn bin_name_for(year: u16, day: Day) -> String {
     format!("{year}-{day}")
 }
 
@@ -71,6 +76,8 @@ macro_rules! solution {
 
         fn main() {
             use $crate::template::runner::*;
+            // inputs are resolved relative to the year's directory, wherever the bin is run from.
+            std::env::set_current_dir(env!("CARGO_MANIFEST_DIR")).unwrap();
             let input = $crate::template::read_file("inputs", DAY);
             $( run_part($func, &input, DAY, $part); )*
         }
