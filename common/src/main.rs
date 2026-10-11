@@ -105,7 +105,7 @@ mod year {
     use std::{env, fs, path::Path};
 
     /// Picks the year to work on: the `--year` flag, then the `AOC_YEAR` environment variable,
-    /// then `AOC_YEAR` in the `.env` file at the workspace root.
+    /// then `AOC_YEAR` in the `.env` file at the workspace root, then the latest year in the workspace.
     pub fn resolve(flag: Option<u16>, root: &Path) -> Result<u16, String> {
         if let Some(year) = flag {
             return Ok(year);
@@ -116,10 +116,9 @@ mod year {
             Err(_) => match from_dotenv(root) {
                 Some(value) => (value, ".env"),
                 None => {
-                    return Err(format!(
-                        "no year selected. Pass `--year <year>`, set `AOC_YEAR`, or add `AOC_YEAR=<year>` to {}.",
-                        root.join(".env").display()
-                    ));
+                    return latest(root).ok_or_else(|| {
+                        format!("no year directories found in {}.", root.display())
+                    });
                 }
             },
         };
@@ -127,6 +126,16 @@ mod year {
         value
             .parse()
             .map_err(|_| format!("invalid year `{value}` in {source}."))
+    }
+
+    /// The highest `<year>/` directory at the workspace root that holds a cargo package.
+    fn latest(root: &Path) -> Option<u16> {
+        fs::read_dir(root)
+            .ok()?
+            .filter_map(Result::ok)
+            .filter(|entry| entry.path().join("Cargo.toml").is_file())
+            .filter_map(|entry| entry.file_name().to_str()?.parse().ok())
+            .max()
     }
 
     fn from_dotenv(root: &Path) -> Option<String> {

@@ -21,6 +21,7 @@ Run commands from anywhere in the repo. The year comes from, in order:
 1. `--year <year>` (or `-y <year>`) on the command line,
 2. the `AOC_YEAR` environment variable,
 3. `AOC_YEAR=<year>` in `.env` at the repo root. Git ignores this file, so it holds your local default.
+4. Otherwise, the latest year in the repo.
 
 ```sh
 echo AOC_YEAR=2025 > .env

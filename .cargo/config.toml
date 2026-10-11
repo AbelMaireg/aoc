@@ -1,6 +1,7 @@
 # The CLI lives in the `advent_of_code` crate. Run these from anywhere in the repo
 # and pick the year with `--year <year>` (or `-y`), the `AOC_YEAR` environment
-# variable, or `AOC_YEAR=<year>` in the root `.env` file, in that order.
+# variable, or `AOC_YEAR=<year>` in the root `.env` file, in that order, and
+# fall back to the latest year in the repo.
 [alias]
 today = "run --quiet --release -p advent_of_code --features today -- today"
 scaffold = "run --quiet --release -p advent_of_code -- scaffold"
