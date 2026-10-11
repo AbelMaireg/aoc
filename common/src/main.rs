@@ -1,4 +1,4 @@
-use advent_of_code::template::commands::{all, download, read, scaffold, solve, time};
+use advent_of_code::template::commands::{all, download, new_year, read, scaffold, solve, time};
 use args::{AppArguments, parse};
 use std::{env, path::Path};
 
@@ -36,6 +36,9 @@ mod args {
             all: bool,
             day: Option<Day>,
             store: bool,
+        },
+        NewYear {
+            year: u16,
         },
         #[cfg(feature = "today")]
         Today,
@@ -79,6 +82,9 @@ mod args {
                 release: args.contains("--release"),
                 submit: args.opt_value_from_str("--submit")?,
                 dhat: args.contains("--dhat"),
+            },
+            Some("new-year") => AppArguments::NewYear {
+                year: args.free_from_str()?,
             },
             #[cfg(feature = "today")]
             Some("today") => AppArguments::Today,
@@ -151,12 +157,16 @@ mod year {
     }
 }
 
+fn workspace_root() -> &'static Path {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .expect("the advent_of_code crate lives inside the workspace")
+}
+
 /// Moves into the selected year's directory, which every command resolves its paths against,
 /// and exports `AOC_YEAR` for the solution binaries it spawns.
 fn enter_year(flag: Option<u16>) -> Result<(), String> {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .parent()
-        .expect("the advent_of_code crate lives inside the workspace");
+    let root = workspace_root();
     let year = year::resolve(flag, root)?;
 
     let year_dir = root.join(year.to_string());
@@ -176,7 +186,11 @@ fn enter_year(flag: Option<u16>) -> Result<(), String> {
 fn main() {
     let parsed = parse()
         .map_err(|err| err.to_string())
-        .and_then(|(args, year)| enter_year(year).map(|()| args));
+        .and_then(|(args, year)| match args {
+            // the year being created has no directory to enter yet.
+            AppArguments::NewYear { .. } => Ok(args),
+            _ => enter_year(year).map(|()| args),
+        });
 
     match parsed {
         Err(err) => {
@@ -188,6 +202,7 @@ fn main() {
             AppArguments::Time { day, all, store } => time::handle(day, all, store),
             AppArguments::Download { day } => download::handle(day),
             AppArguments::Read { day } => read::handle(day),
+            AppArguments::NewYear { year } => new_year::handle(workspace_root(), year),
             AppArguments::Scaffold {
                 day,
                 download,

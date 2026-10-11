@@ -7,6 +7,7 @@ today = "run --quiet --release -p advent_of_code --features today -- today"
 scaffold = "run --quiet --release -p advent_of_code -- scaffold"
 download = "run --quiet --release -p advent_of_code -- download"
 read = "run --quiet --release -p advent_of_code -- read"
+new-year = "run --quiet --release -p advent_of_code -- new-year"
 
 solve = "run --quiet --release -p advent_of_code -- solve"
 all = "run --quiet --release -p advent_of_code -- all"

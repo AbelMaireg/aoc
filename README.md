@@ -36,6 +36,8 @@ To run tests, use `cargo test` for every year, `cargo test -p aoc-2024` for one 
 
 ## Adding a year
 
-1. Copy an existing year's `Cargo.toml` into a new `<year>/` directory and change the package name.
-2. Add the directory to `members` in the root `Cargo.toml`.
-3. Create `<year>/data/{inputs,examples,puzzles}/` and run `cargo scaffold 1 --year <year>`.
+```sh
+cargo new-year 2026
+```
+
+This creates `2026/` with its `Cargo.toml`, `src/lib.rs` (for that year's own helpers), `data/` folders, `.gitignore` and a README with a benchmark table. It also adds the year to the workspace `members` and to the list above. 2026 then becomes the default year, unless your `.env` sets another. Run `cargo scaffold 1` to start.
