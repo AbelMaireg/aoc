@@ -19,13 +19,11 @@ checksum = "f26201604c87b1e01bd3d98f8d5d9a8fcbb815e8cedb41ffccbeb4bf593a35fe"
 
 [[package]]
 name = "advent_of_code"
-version = "0.11.0"
+version = "0.12.0"
 dependencies = [
  "chrono",
  "dhat",
  "pico-args",
- "rayon",
- "regex",
  "tinyjson",
 ]
 
@@ -51,6 +49,32 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "819e7219dbd41043ac279b19830f2efc897156490d7fd6ea916720117ee66311"
 dependencies = [
  "libc",
+]
+
+[[package]]
+name = "aoc-2015"
+version = "0.1.0"
+dependencies = [
+ "advent_of_code",
+ "dhat",
+]
+
+[[package]]
+name = "aoc-2024"
+version = "0.1.0"
+dependencies = [
+ "advent_of_code",
+ "dhat",
+ "rayon",
+ "regex",
+]
+
+[[package]]
+name = "aoc-2025"
+version = "0.1.0"
+dependencies = [
+ "advent_of_code",
+ "dhat",
 ]
 
 [[package]]

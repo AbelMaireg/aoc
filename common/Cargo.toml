@@ -1,0 +1,21 @@
+[package]
+name = "advent_of_code"
+version = "0.12.0"
+authors = ["Felix Spöttel <1682504+fspoettel@users.noreply.github.com>"]
+edition = "2024"
+publish = false
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+[lib]
+doctest = false
+
+[features]
+dhat-heap = ["dep:dhat"]
+today = ["dep:chrono"]
+test_lib = []
+
+[dependencies]
+chrono = { workspace = true, optional = true }
+dhat = { workspace = true, optional = true }
+pico-args.workspace = true
+tinyjson.workspace = true

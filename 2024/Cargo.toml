@@ -1,32 +1,15 @@
 [package]
-name = "advent_of_code"
-version = "0.11.0"
-authors = ["Felix Spöttel <1682504+fspoettel@users.noreply.github.com>"]
+name = "aoc-2024"
+version = "0.1.0"
 edition = "2021"
-default-run = "advent_of_code"
 publish = false
 
-# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
-[lib]
-doctest = false
-
-[profile.dhat]
-inherits = "release"
-debug = 1
-
 [features]
-dhat-heap = ["dhat"]
-today = ["chrono"]
-test_lib = []
+dhat-heap = ["dep:dhat", "advent_of_code/dhat-heap"]
 
 [dependencies]
+advent_of_code.workspace = true
+dhat = { workspace = true, optional = true }
+rayon.workspace = true
+regex.workspace = true
 
-# Template dependencies
-chrono = { version = "0.4.38", optional = true }
-dhat = { version = "0.3.3", optional = true }
-pico-args = "0.5.0"
-rayon = "1.11.0"
-regex = "1.11.3"
-tinyjson = "2.5.1"
-
-# Solution dependencies

@@ -1,0 +1,12 @@
+# The CLI lives in the `advent_of_code` crate. Run these from inside a year
+# directory: its `.cargo/config.toml` sets `AOC_YEAR`, and inputs, examples and
+# solutions are resolved relative to it.
+[alias]
+today = "run --quiet --release -p advent_of_code --features today -- today"
+scaffold = "run --quiet --release -p advent_of_code -- scaffold"
+download = "run --quiet --release -p advent_of_code -- download"
+read = "run --quiet --release -p advent_of_code -- read"
+
+solve = "run --quiet --release -p advent_of_code -- solve"
+all = "run --quiet --release -p advent_of_code -- all"
+time = "run --quiet --release -p advent_of_code -- time"

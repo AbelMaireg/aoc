@@ -1,0 +1,20 @@
+[workspace]
+resolver = "3"
+members = ["common", "2015", "2024", "2025"]
+
+[workspace.dependencies]
+advent_of_code = { path = "common" }
+
+# Template dependencies
+chrono = "0.4.38"
+dhat = "0.3.3"
+pico-args = "0.5.0"
+tinyjson = "2.5.1"
+
+# Solution dependencies
+rayon = "1.11.0"
+regex = "1.11.3"
+
+[profile.dhat]
+inherits = "release"
+debug = 1
