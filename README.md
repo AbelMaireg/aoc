@@ -3,6 +3,7 @@
 My Advent of Code solutions, one directory per year:
 
 - [2015](2015/)
+- [2023](2023/)
 - [2024](2024/)
 - [2025](2025/)
 

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["common", "2015", "2024", "2025"]
+members = ["common", "2015", "2023", "2024", "2025"]
 
 [workspace.dependencies]
 advent_of_code = { path = "common" }
