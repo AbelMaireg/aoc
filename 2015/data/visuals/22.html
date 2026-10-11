@@ -1,0 +1,1063 @@
+<title>Wizard Simulator 20XX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  /* ==== shared: theme tokens (see _template.html) ====================== */
+  :root {
+    --bg: #f4efe3;
+    --surface: #fbf8f0;
+    --surface-2: #ece3d0;
+    --ink: #2a2320;
+    --ink-soft: #6d6155;
+    --line: #dccfb7;
+    --amber: #b9772e;
+    --amber-line: #d8a054;
+    --amber-wash: #f2e3c9;
+    --teal: #2f7d6f;
+    --teal-wash: #d7e8e2;
+    --pos: #5c7d35;
+    --neg: #b0533e;
+    --shadow: 0 1px 2px rgba(42,35,32,.06), 0 8px 24px -12px rgba(42,35,32,.18);
+  }
+  :root:not([data-theme="light"]) {
+    @media (prefers-color-scheme: dark) {
+      --bg: #191512;
+      --surface: #221d18;
+      --surface-2: #2d251d;
+      --ink: #ece2d1;
+      --ink-soft: #9f9080;
+      --line: #392f26;
+      --amber: #e3a75c;
+      --amber-line: #7a5a30;
+      --amber-wash: #3d2f1e;
+      --teal: #5fb0a0;
+      --teal-wash: #1f342f;
+      --pos: #9bbd6f;
+      --neg: #d67c65;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 30px -14px rgba(0,0,0,.55);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #191512;
+    --surface: #221d18;
+    --surface-2: #2d251d;
+    --ink: #ece2d1;
+    --ink-soft: #9f9080;
+    --line: #392f26;
+    --amber: #e3a75c;
+    --amber-line: #7a5a30;
+    --amber-wash: #3d2f1e;
+    --teal: #5fb0a0;
+    --teal-wash: #1f342f;
+    --pos: #9bbd6f;
+    --neg: #d67c65;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 30px -14px rgba(0,0,0,.55);
+  }
+
+  /* ==== shared: base typography ======================================= */
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", system-ui, sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* ==== shared: sidebar navigation ===================================== */
+  .sidenav {
+    flex: none;
+    width: 232px;
+    box-sizing: border-box;
+    border-right: 1px solid var(--line);
+    background: var(--surface);
+    padding: 1.5rem 1.15rem 2rem;
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .sidenav .brand {
+    display: block;
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 600;
+    font-size: 1.02rem;
+    color: var(--ink);
+    text-decoration: none;
+    margin-bottom: .2rem;
+  }
+  .sidenav .sub {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .7rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 1.1rem;
+  }
+  .sidenav ul { list-style: none; margin: 0 0 1.1rem; padding: 0; }
+  .sidenav li + li { margin-top: .15rem; }
+  .sidenav a.navlink {
+    display: block;
+    padding: .5rem .6rem;
+    border-radius: 7px;
+    text-decoration: none;
+    color: var(--ink-soft);
+    font-size: .87rem;
+    line-height: 1.35;
+    transition: background .15s, color .15s;
+  }
+  .sidenav a.navlink .d {
+    display: block;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .7rem;
+    letter-spacing: .06em;
+    color: var(--amber);
+  }
+  .sidenav a.navlink:hover { background: var(--surface-2); color: var(--ink); }
+  .sidenav a.navlink.current { background: var(--amber-wash); color: var(--ink); font-weight: 600; }
+  .sidenav a.navlink.current .d { color: var(--amber); }
+  .sidenav .allvis {
+    display: inline-block;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .78rem;
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+  .sidenav .allvis:hover { color: var(--amber); }
+  .mainpane { flex: 1 1 auto; min-width: 0; }
+
+  @media (max-width: 880px) {
+    body { display: block; }
+    .sidenav {
+      position: static;
+      width: auto;
+      height: auto;
+      border-right: none;
+      border-bottom: 1px solid var(--line);
+    }
+    .sidenav .sub, .sidenav .allvis { display: none; }
+    .sidenav ul { display: flex; gap: .4rem; overflow-x: auto; margin: 0; padding-bottom: .2rem; }
+    .sidenav li + li { margin-top: 0; }
+    .sidenav a.navlink { white-space: nowrap; padding: .45rem .7rem; }
+    .sidenav a.navlink .d { display: inline; margin-right: .35rem; }
+  }
+
+  .wrap {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: clamp(1.5rem, 3vw, 3rem) clamp(1rem, 5vw, 4rem) 5rem;
+  }
+  header p, section > p, .algo > p { max-width: 68ch; }
+
+  h1, h2, h3 {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 600;
+    text-wrap: balance;
+    line-height: 1.15;
+    margin: 0;
+  }
+  h1 { font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -0.01em; }
+  h2 { font-size: clamp(1.35rem, 3vw, 1.7rem); margin-bottom: .5rem; }
+  h3 { font-size: 1.05rem; font-weight: 600; }
+  p { margin: 0 0 1rem; max-width: 64ch; }
+  a { color: var(--amber); }
+
+  .eyebrow {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .74rem;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin: 0 0 .9rem;
+  }
+  .eyebrow a { color: inherit; text-underline-offset: 3px; }
+  .lede { font-size: 1.12rem; color: var(--ink-soft); }
+
+  header { margin-bottom: 3.5rem; }
+  section { margin-bottom: 3.25rem; }
+
+  .mono { font-family: "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums; }
+  .pos { color: var(--pos); }
+  .neg { color: var(--neg); }
+
+  /* ==== shared: change cards ========================================== */
+  .changes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .change { background: var(--surface); padding: 1.1rem 1.2rem 1.2rem; }
+  .change .n {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .78rem;
+    color: var(--amber);
+    letter-spacing: .1em;
+  }
+  .change h3 { margin: .35rem 0 .4rem; }
+  .change p { font-size: .9rem; color: var(--ink-soft); margin: 0; }
+  .change code {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .84em;
+    background: var(--surface-2);
+    padding: .05em .35em;
+    border-radius: 4px;
+  }
+
+  /* ==== input / preview section ======================================= */
+  .tabs { display: flex; align-items: center; gap: .4rem; margin: 1.4rem 0 1rem; flex-wrap: wrap; }
+  .tab { font-size: .9rem; padding: .45rem 1rem; border-radius: 8px; }
+  .tab.active { background: var(--amber); border-color: var(--amber); color: #fff; }
+  :root[data-theme="dark"] .tab.active,
+  :root:not([data-theme="light"]) .tab.active { color: #201a12; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .tab.active { color: #201a12; }
+  }
+  .tab-status { font-family: "IBM Plex Mono", monospace; font-size: .8rem; margin-left: .3rem; }
+  .tab-status.err { color: var(--neg); }
+  .tab-status.ok { color: var(--pos); }
+
+  .pane { animation: fade .18s ease; }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+  textarea#input {
+    width: 100%;
+    min-height: 12vh;
+    resize: vertical;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .86rem;
+    line-height: 1.5;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 1rem 1.1rem;
+    box-shadow: var(--shadow);
+  }
+  textarea#input:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  .pane-actions { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin-top: .9rem; }
+  .hint { font-size: .82rem; color: var(--ink-soft); }
+  .hint .mono { color: var(--ink); }
+  .muted { color: var(--ink-soft); font-weight: 400; }
+  .small { font-size: .9rem; }
+
+  .algo { margin-top: 2.5rem; }
+  .algo > h3, .resultblock > h3 {
+    font-family: "Fraunces", Georgia, serif;
+    font-size: 1.25rem;
+    margin-bottom: .5rem;
+  }
+  .resultblock { margin-top: 2.75rem; }
+
+  .p2toggle {
+    flex: 1 1 100%;
+    display: flex;
+    align-items: flex-start;
+    gap: .55rem;
+    font-size: .82rem;
+    line-height: 1.45;
+    color: var(--ink-soft);
+    cursor: pointer;
+    margin-top: .5rem;
+    padding-top: .6rem;
+    border-top: 1px solid var(--line);
+  }
+  .p2toggle input {
+    flex: none;
+    margin: .15rem 0 0;
+    width: 15px; height: 15px;
+    accent-color: var(--amber);
+    cursor: pointer;
+  }
+  .p2toggle b { color: var(--ink); font-weight: 600; }
+  .p2toggle .mono { color: var(--ink); }
+
+  /* ==== shared: step visualiser shell ================================= */
+  .viz {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    flex-wrap: wrap;
+    padding: .85rem 1rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-2);
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+  button {
+    font: inherit;
+    font-size: .88rem;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: .4rem .8rem;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+  }
+  button.small { padding: .32rem .6rem; font-size: .8rem; }
+  button:hover { border-color: var(--amber-line); }
+  button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  button.primary { background: var(--amber); border-color: var(--amber); color: #fff; }
+  :root[data-theme="dark"] button.primary,
+  :root:not([data-theme="light"]) button.primary { color: #201a12; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) button.primary { color: #201a12; }
+  }
+  button:disabled { opacity: .4; cursor: default; }
+  .counter {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .82rem;
+    color: var(--ink-soft);
+    margin-left: auto;
+  }
+  .gotostep {
+    display: flex; align-items: center; gap: .35rem;
+    font-size: .8rem; color: var(--ink-soft);
+  }
+  .gotostep input {
+    width: 5.5em;
+    font: inherit;
+    font-family: "IBM Plex Mono", monospace;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: .3rem .5rem;
+  }
+
+  .stage { padding: 1.15rem 1.15rem 1.4rem; }
+
+  /* ==== combat state tiles ============================================ */
+  .regs {
+    display: flex;
+    gap: .9rem 1.4rem;
+    flex-wrap: wrap;
+    align-items: stretch;
+    padding: .9rem 1rem;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    margin-bottom: 1rem;
+  }
+  .reggroup { display: flex; flex-direction: column; gap: .3rem; }
+  .reggroup .gl {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .68rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .reggroup .tiles { display: flex; gap: .5rem; }
+  .reg {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: .1rem;
+    min-width: 76px;
+    padding: .45rem .7rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    transition: background .35s, border-color .35s;
+  }
+  .reg .rn {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .68rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .reg .rv {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 1.25rem;
+    font-weight: 500;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .reg.flash-up { background: var(--teal-wash); border-color: var(--teal); }
+  .reg.flash-up .rv { color: var(--teal); }
+  .reg.flash-down { background: var(--amber-wash); border-color: var(--amber-line); }
+  .reg.flash-down .rv { color: var(--neg); }
+  .reg.inactive { opacity: .45; }
+
+  .caption {
+    min-height: 3.6em;
+    font-size: .97rem;
+    padding: .1rem .1rem 1rem;
+    color: var(--ink);
+  }
+  .caption b { color: var(--amber); font-weight: 600; }
+  .caption .kept { color: var(--pos); font-weight: 600; }
+  .caption .drop { color: var(--neg); font-weight: 600; }
+
+  /* ==== casting order list ============================================= */
+  .progscroll { overflow: auto; max-height: 40vh; border: 1px solid var(--line); border-radius: 9px; }
+  table.prog {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 360px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .87rem;
+  }
+  table.prog td {
+    padding: .34rem .6rem;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  table.prog td.ln { text-align: right; color: var(--ink-soft); width: 2.4em; }
+  table.prog td.mk { width: 1.4em; text-align: center; color: var(--amber); font-weight: 700; }
+  table.prog td.op { color: var(--ink); }
+  table.prog td.cost, table.prog td.cum { color: var(--ink-soft); font-size: .82em; text-align: right; }
+  table.prog tr.current td { background: var(--amber-wash); }
+  table.prog tr.current td.op { color: var(--amber); font-weight: 600; }
+  table.prog tr.done td { background: var(--teal-wash); opacity: .8; }
+
+  .legend {
+    display: flex; gap: 1rem 1.4rem; flex-wrap: wrap;
+    font-size: .8rem; color: var(--ink-soft);
+    margin-top: .8rem;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: .4rem; }
+  .sw { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--line); display: inline-block; }
+  .sw.cur { background: var(--amber-wash); }
+  .sw.done { background: var(--teal-wash); }
+
+  .warn { margin-top: .8rem; font-size: .85rem; color: var(--neg); }
+
+  /* ==== result ========================================================= */
+  .result { display: grid; grid-template-columns: 1fr; gap: 1.25rem; }
+  .resultregs { display: flex; gap: 1.4rem; flex-wrap: wrap; }
+  .bigreg {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    padding: 1rem 1.6rem 1.15rem;
+    min-width: 140px;
+  }
+  .bigreg .rn { font-family: "IBM Plex Mono", monospace; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); }
+  .bigreg .rv { font-family: "Fraunces", serif; font-size: 2.2rem; font-weight: 700; color: var(--amber); }
+
+  footer {
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+    font-size: .85rem;
+    color: var(--ink-soft);
+  }
+  footer code { font-family: "IBM Plex Mono", monospace; }
+  footer a { color: var(--amber); }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+
+<nav class="sidenav" aria-label="Visualisation list">
+  <a class="brand" href="index.html">Advent of Code 2015</a>
+  <div class="sub">Visualisations</div>
+  <ul>
+    <li><a class="navlink" href="9.html"><span class="d">Day 09</span>All in a Single Night</a></li>
+    <li><a class="navlink" href="13.html"><span class="d">Day 13</span>Seating the Dinner Table</a></li>
+    <li><a class="navlink" href="21.html"><span class="d">Day 21</span>RPG Simulator 20XX</a></li>
+    <li><a class="navlink current" href="22.html"><span class="d">Day 22</span>Wizard Simulator 20XX</a></li>
+    <li><a class="navlink" href="23.html"><span class="d">Day 23</span>Opening the Turing Lock</a></li>
+    <li><a class="navlink" href="24.html"><span class="d">Day 24</span>It Hangs in the Balance</a></li>
+  </ul>
+  <a class="allvis" href="index.html">&larr; All visuals</a>
+</nav>
+<div class="mainpane">
+<div class="wrap">
+  <header>
+    <p class="eyebrow">
+      Advent of Code 2015 · Day 22 ·
+      <a href="https://adventofcode.com/2015/day/22">read the puzzle&nbsp;&rarr;</a>
+    </p>
+    <h1>Wizard Simulator 20XX</h1>
+    <p class="lede">No swords here &mdash; just five spells and a mana pool. Every round you choose a spell (never one that's already active), effects tick at the start of <em>each</em> side's turn, and the search below finds the cheapest sequence that leaves the boss at 0&nbsp;HP before you run out of hit points.</p>
+  </header>
+
+  <section>
+    <p class="eyebrow">The spellbook</p>
+    <h2>Five spells, one at a time</h2>
+    <p>A spell can't be cast while its own effect is still active. Magic Missile and Drain land immediately; the other three set a timer that pays out at the start of every turn until it expires.</p>
+    <div class="changes">
+      <div class="change">
+        <span class="n">53 mana</span>
+        <h3>Magic Missile</h3>
+        <p>Instant <code>4</code> damage to the boss.</p>
+      </div>
+      <div class="change">
+        <span class="n">73 mana</span>
+        <h3>Drain</h3>
+        <p>Instant <code>2</code> damage to the boss, and heals you for <code>2</code>.</p>
+      </div>
+      <div class="change">
+        <span class="n">113 mana</span>
+        <h3>Shield</h3>
+        <p><code>+7</code> armor for the next <code>6</code> turns (both yours and the boss's).</p>
+      </div>
+      <div class="change">
+        <span class="n">173 mana</span>
+        <h3>Poison</h3>
+        <p><code>3</code> damage to the boss at the start of every turn, for <code>6</code> turns.</p>
+      </div>
+      <div class="change">
+        <span class="n">229 mana</span>
+        <h3>Recharge</h3>
+        <p><code>+101</code> mana at the start of every turn, for <code>5</code> turns.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="io">
+    <p class="eyebrow">Puzzle input</p>
+    <h2>Set the boss, find the cheapest win</h2>
+    <p>You always start with <span class="mono">50</span> HP and <span class="mono">500</span> mana &mdash; only the boss varies. Edit its stats below, then Preview to search for the cheapest winning sequence and step through the fight it finds.</p>
+
+    <div class="tabs">
+      <button id="tab-edit" class="tab">&#9998; Edit</button>
+      <button id="tab-preview" class="tab active">&#9654; Preview</button>
+      <span class="tab-status" id="io-status"></span>
+    </div>
+
+    <div class="pane" id="pane-edit" hidden>
+      <textarea id="input" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Day 22 boss stats"></textarea>
+      <div class="pane-actions">
+        <button id="apply" class="primary">Apply &amp; search</button>
+        <button id="restore">Restore example</button>
+        <span class="hint">Two lines: <span class="mono">Hit Points: 55</span> and <span class="mono">Damage: 8</span></span>
+      </div>
+    </div>
+
+    <div class="pane" id="pane-preview">
+      <div class="algo">
+        <h3>The fight it found</h3>
+        <p>This is a branch-and-bound search over spell choices &mdash; every cast that can't beat the cheapest win found so far is pruned. What's below is the winning sequence it settled on, played out one half-turn at a time.</p>
+
+        <div class="viz">
+          <div class="controls">
+            <button id="reset">&#8634; Reset</button>
+            <button id="prev" class="small">&#8592; -1</button>
+            <button id="next" class="primary">Next &#8594;</button>
+            <button id="play">&#9654; Play</button>
+            <button id="end">Skip to end</button>
+            <span class="gotostep">step <input id="goto" type="number" min="0" value="0"> / <span id="stepmax">0</span></span>
+            <span class="counter" id="counter">step 1 / 1</span>
+            <label class="p2toggle">
+              <input type="checkbox" id="hardmode">
+              <span><b>Hard mode (Part&nbsp;2)</b> &mdash; lose <span class="mono">1</span> HP at the very start of every one of your turns, before effects tick.</span>
+            </label>
+          </div>
+          <div class="stage">
+            <div class="regs">
+              <div class="reggroup">
+                <span class="gl">You</span>
+                <div class="tiles">
+                  <div class="reg" id="reg-php"><span class="rn">HP</span><span class="rv" id="php-v">50</span></div>
+                  <div class="reg" id="reg-mana"><span class="rn">mana</span><span class="rv" id="mana-v">500</span></div>
+                </div>
+              </div>
+              <div class="reggroup">
+                <span class="gl">Boss</span>
+                <div class="tiles">
+                  <div class="reg" id="reg-bhp"><span class="rn">HP</span><span class="rv" id="bhp-v">0</span></div>
+                  <div class="reg"><span class="rn">dmg</span><span class="rv" id="bdmg-v">0</span></div>
+                </div>
+              </div>
+              <div class="reggroup">
+                <span class="gl">Active effects</span>
+                <div class="tiles">
+                  <div class="reg inactive" id="reg-shield"><span class="rn">shield</span><span class="rv" id="shield-v">0</span></div>
+                  <div class="reg inactive" id="reg-poison"><span class="rn">poison</span><span class="rv" id="poison-v">0</span></div>
+                  <div class="reg inactive" id="reg-recharge"><span class="rn">recharge</span><span class="rv" id="recharge-v">0</span></div>
+                </div>
+              </div>
+              <div class="reggroup">
+                <span class="gl">Spent</span>
+                <div class="tiles">
+                  <div class="reg"><span class="rn">mana</span><span class="rv" id="spent-v">0</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="caption" id="caption"></div>
+
+            <div class="progscroll">
+              <table class="prog" id="prog"><tbody id="prog-body"></tbody></table>
+            </div>
+            <div class="legend">
+              <span><span class="sw cur"></span> cast next</span>
+              <span><span class="sw done"></span> already cast</span>
+            </div>
+            <div class="warn" id="warn" hidden></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="resultblock">
+        <h3 id="resulthead">Cheapest win</h3>
+        <div class="result">
+          <div class="resultregs" id="resultregs"></div>
+          <div id="resulttext"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Worked from a Day&nbsp;22 boss (<code>Hit Points: 55</code>, <code>Damage: 8</code>) with the puzzle's fixed player stats. The Rust solver in <code>src/bin/22.rs</code> runs the same pruned search over the real puzzle input, for both the normal and hard-mode rule sets. &middot; <a href="https://adventofcode.com/2015/day/22">Puzzle text</a>.
+  </footer>
+</div>
+</div>
+
+<script>
+(function () {
+  var EXAMPLE = [
+    "Hit Points: 55",
+    "Damage: 8"
+  ].join("\n");
+
+  var PLAYER_HP = 50;
+  var PLAYER_MANA = 500;
+  var SPELLS = ["Magic Missile", "Drain", "Shield", "Poison", "Recharge"];
+  var COST = { "Magic Missile": 53, "Drain": 73, "Shield": 113, "Poison": 173, "Recharge": 229 };
+  var NODE_LIMIT = 4000000;
+
+  // ---- parsed boss ----
+  var bossHp0 = 0, bossDamage0 = 0;
+  // ---- per-build state ----
+  var steps, bestMana, bestPath, searchCapped, noSolution;
+
+  function num(n) { return "" + n; }
+
+  function cloneState(s) {
+    return { playerHp: s.playerHp, mana: s.mana, bossHp: s.bossHp, bossDamage: s.bossDamage, shield: s.shield, poison: s.poison, recharge: s.recharge };
+  }
+
+  function tick(s) {
+    if (s.poison > 0) { s.bossHp -= 3; s.poison--; }
+    if (s.recharge > 0) { s.mana += 101; s.recharge--; }
+    if (s.shield > 0) { s.shield--; }
+  }
+
+  function canCast(s, spell) {
+    if (s.mana < COST[spell]) return false;
+    if (spell === "Shield" && s.shield > 0) return false;
+    if (spell === "Poison" && s.poison > 0) return false;
+    if (spell === "Recharge" && s.recharge > 0) return false;
+    return true;
+  }
+
+  function cast(s, spell) {
+    s.mana -= COST[spell];
+    switch (spell) {
+      case "Magic Missile": s.bossHp -= 4; break;
+      case "Drain": s.bossHp -= 2; s.playerHp += 2; break;
+      case "Shield": s.shield = 6; break;
+      case "Poison": s.poison = 6; break;
+      case "Recharge": s.recharge = 5; break;
+    }
+  }
+
+  // ---- branch-and-bound search for the cheapest winning spell order ----
+  function findBest(initial, hardMode) {
+    var best = Infinity, path = [], bestP = null, nodes = 0, capped = false;
+
+    function rec(state, spent) {
+      if (capped) return;
+      nodes++;
+      if (nodes > NODE_LIMIT) { capped = true; return; }
+
+      var s = cloneState(state);
+      if (hardMode) {
+        s.playerHp -= 1;
+        if (s.playerHp <= 0) return;
+      }
+      tick(s);
+      if (s.bossHp <= 0) { if (spent < best) { best = spent; bestP = path.slice(); } return; }
+
+      for (var i = 0; i < SPELLS.length; i++) {
+        var spell = SPELLS[i];
+        if (!canCast(s, spell)) continue;
+        var spentNext = spent + COST[spell];
+        if (spentNext >= best) continue;
+
+        var next = cloneState(s);
+        cast(next, spell);
+        path.push(spell);
+        if (next.bossHp <= 0) {
+          if (spentNext < best) { best = spentNext; bestP = path.slice(); }
+          path.pop();
+          continue;
+        }
+        tick(next);
+        if (next.bossHp <= 0) {
+          if (spentNext < best) { best = spentNext; bestP = path.slice(); }
+          path.pop();
+          continue;
+        }
+        var dmg = Math.max(1, next.bossDamage - (next.shield > 0 ? 7 : 0));
+        next.playerHp -= dmg;
+        if (next.playerHp <= 0) { path.pop(); continue; }
+
+        rec(next, spentNext);
+        path.pop();
+        if (capped) return;
+      }
+    }
+
+    rec(initial, 0);
+    return { best: best, path: bestP, capped: capped };
+  }
+
+  // ---- replay the winning path into fine-grained animation steps ----
+  function replay(initial, path, hardMode) {
+    var out = [];
+    var s = cloneState(initial);
+    var spent = 0;
+    out.push({ type: "start", state: cloneState(s), spent: spent });
+
+    for (var i = 0; i < path.length; i++) {
+      if (hardMode) {
+        var prevH = cloneState(s);
+        s.playerHp -= 1;
+        out.push({ type: "hardhit", state: cloneState(s), prev: prevH, spent: spent });
+        if (s.playerHp <= 0) { out.push({ type: "lose", state: cloneState(s), spent: spent }); return out; }
+      }
+
+      var prev1 = cloneState(s);
+      tick(s);
+      out.push({ type: "tick-player", state: cloneState(s), prev: prev1, spent: spent });
+      if (s.bossHp <= 0) { out.push({ type: "win", state: cloneState(s), spent: spent }); return out; }
+
+      var spell = path[i];
+      var prevCast = cloneState(s);
+      cast(s, spell);
+      spent += COST[spell];
+      out.push({ type: "cast", spell: spell, spellIndex: i, state: cloneState(s), prev: prevCast, spent: spent });
+      if (s.bossHp <= 0) { out.push({ type: "win", state: cloneState(s), spent: spent }); return out; }
+
+      var prev2 = cloneState(s);
+      tick(s);
+      out.push({ type: "tick-boss", state: cloneState(s), prev: prev2, spent: spent });
+      if (s.bossHp <= 0) { out.push({ type: "win", state: cloneState(s), spent: spent }); return out; }
+
+      var prevAtk = cloneState(s);
+      var dmg = Math.max(1, s.bossDamage - (s.shield > 0 ? 7 : 0));
+      s.playerHp -= dmg;
+      out.push({ type: "attack", dmg: dmg, state: cloneState(s), prev: prevAtk, spent: spent });
+      if (s.playerHp <= 0) { out.push({ type: "lose", state: cloneState(s), spent: spent }); return out; }
+    }
+
+    out.push({ type: "end", state: cloneState(s), spent: spent });
+    return out;
+  }
+
+  // ---- parse the boss stat textarea ----
+  function parseBoss(text) {
+    var lines = String(text).split(/\r?\n/);
+    var hp = null, dmg = null;
+    for (var i = 0; i < lines.length; i++) {
+      var t = lines[i].trim();
+      if (!t) continue;
+      var m;
+      if ((m = /^Hit Points:\s*(\d+)$/i.exec(t))) hp = parseInt(m[1], 10);
+      else if ((m = /^Damage:\s*(\d+)$/i.exec(t))) dmg = parseInt(m[1], 10);
+      else throw new Error("line " + (i + 1) + ": can’t parse “" + t + "”");
+    }
+    if (hp === null || dmg === null) throw new Error("need both “Hit Points: N” and “Damage: N”");
+    return { hp: hp, dmg: dmg };
+  }
+
+  // ---- DOM refs ----
+  var progBody = document.getElementById("prog-body");
+  var captionEl = document.getElementById("caption");
+  var warnEl = document.getElementById("warn");
+  var gotoEl = document.getElementById("goto");
+  var stepMaxEl = document.getElementById("stepmax");
+  var hardBox = document.getElementById("hardmode");
+  var resultHead = document.getElementById("resulthead");
+  var resultRegs = document.getElementById("resultregs");
+  var resultText = document.getElementById("resulttext");
+
+  var tileIds = {
+    playerHp: ["reg-php", "php-v"],
+    mana: ["reg-mana", "mana-v"],
+    bossHp: ["reg-bhp", "bhp-v"],
+    shield: ["reg-shield", "shield-v"],
+    poison: ["reg-poison", "poison-v"],
+    recharge: ["reg-recharge", "recharge-v"]
+  };
+
+  function buildProgSkeleton() {
+    if (!bestPath) { progBody.innerHTML = ""; return; }
+    var rows = "";
+    var cum = 0;
+    for (var i = 0; i < bestPath.length; i++) {
+      cum += COST[bestPath[i]];
+      rows += '<tr id="prow-' + i + '">' +
+        '<td class="ln">' + (i + 1) + "</td>" +
+        '<td class="mk" id="pmk-' + i + '"></td>' +
+        '<td class="op">' + bestPath[i] + "</td>" +
+        '<td class="cost">' + COST[bestPath[i]] + "</td>" +
+        '<td class="cum">' + cum + "</td>" +
+        "</tr>";
+    }
+    progBody.innerHTML = rows;
+  }
+
+  function clearProgDyn() {
+    Array.prototype.forEach.call(progBody.querySelectorAll("tr"), function (tr) {
+      tr.classList.remove("current", "done");
+    });
+    Array.prototype.forEach.call(progBody.querySelectorAll("td.mk"), function (td) { td.textContent = ""; });
+  }
+
+  // ---- step rendering ----
+  var cur = 0;
+  var flashTimers = [];
+
+  function setTile(key, value, prevValue) {
+    var ids = tileIds[key];
+    var box = document.getElementById(ids[0]);
+    var val = document.getElementById(ids[1]);
+    val.textContent = num(value);
+    box.classList.remove("flash-up", "flash-down");
+    if (prevValue !== undefined && value !== prevValue) {
+      box.classList.add(value > prevValue ? "flash-up" : "flash-down");
+      var t = setTimeout(function () { box.classList.remove("flash-up", "flash-down"); }, 700);
+      flashTimers.push(t);
+    }
+    if (key === "shield" || key === "poison" || key === "recharge") {
+      box.classList.toggle("inactive", value <= 0);
+    }
+  }
+
+  function render() {
+    var s = steps[cur];
+    var prev = s.prev;
+    clearProgDyn();
+    flashTimers.forEach(clearTimeout);
+    flashTimers = [];
+
+    document.getElementById("counter").textContent =
+      (hardBox.checked ? "Part 2" : "Part 1") + " · step " + cur + " / " + (steps.length - 1);
+    document.getElementById("prev").disabled = cur === 0;
+    document.getElementById("next").disabled = cur === steps.length - 1;
+    gotoEl.value = cur;
+    stepMaxEl.textContent = steps.length - 1;
+
+    setTile("playerHp", s.state.playerHp, prev && prev.playerHp);
+    setTile("mana", s.state.mana, prev && prev.mana);
+    setTile("bossHp", s.state.bossHp, prev && prev.bossHp);
+    setTile("shield", s.state.shield, prev && prev.shield);
+    setTile("poison", s.state.poison, prev && prev.poison);
+    setTile("recharge", s.state.recharge, prev && prev.recharge);
+    document.getElementById("bdmg-v").textContent = num(s.state.bossDamage);
+    document.getElementById("spent-v").textContent = num(s.spent);
+
+    // mark which spells in the winning order have already been cast
+    var castsSoFar = 0;
+    for (var k = 0; k <= cur; k++) if (steps[k].type === "cast") castsSoFar++;
+    for (var r = 0; r < (bestPath ? bestPath.length : 0); r++) {
+      var row = document.getElementById("prow-" + r);
+      if (!row) continue;
+      if (r < castsSoFar) row.classList.add("done");
+      else if (r === castsSoFar && s.type !== "win" && s.type !== "lose") {
+        row.classList.add("current");
+        document.getElementById("pmk-" + r).textContent = "▶";
+      }
+    }
+
+    var cap;
+    switch (s.type) {
+      case "start":
+        cap = "Fight begins: you have <span class='mono'>" + s.state.playerHp + "</span> HP and <span class='mono'>" +
+          s.state.mana + "</span> mana; the boss has <span class='mono'>" + s.state.bossHp + "</span> HP.";
+        break;
+      case "hardhit":
+        cap = "<b>Hard mode:</b> lose 1 HP at the very start of your turn &mdash; " + prev.playerHp + " → " + s.state.playerHp + ".";
+        break;
+      case "tick-player": {
+        var parts = [];
+        if (prev.poison > 0) parts.push("Poison deals <span class='drop'>3</span> to the boss (" + prev.bossHp + " → " + s.state.bossHp + ")");
+        if (prev.recharge > 0) parts.push("Recharge grants <span class='kept'>+101</span> mana (" + prev.mana + " → " + s.state.mana + ")");
+        if (prev.shield > 0) parts.push("Shield has " + s.state.shield + " turn" + (s.state.shield === 1 ? "" : "s") + " left");
+        cap = "<b>Your turn begins.</b> " + (parts.length ? parts.join("; ") + "." : "No active effects to tick.");
+        break;
+      }
+      case "cast": {
+        var effect;
+        switch (s.spell) {
+          case "Magic Missile": effect = "hits the boss for 4 (" + prev.bossHp + " → " + s.state.bossHp + ")"; break;
+          case "Drain": effect = "hits the boss for 2 and heals you for 2 (boss " + prev.bossHp + " → " + s.state.bossHp + "; you " + prev.playerHp + " → " + s.state.playerHp + ")"; break;
+          case "Shield": effect = "raises your armor for the next 6 turns"; break;
+          case "Poison": effect = "starts ticking for the next 6 turns"; break;
+          case "Recharge": effect = "starts refilling mana for the next 5 turns"; break;
+        }
+        cap = "Cast <b>" + s.spell + "</b> (" + COST[s.spell] + " mana, " + prev.mana + " → " + s.state.mana + ") — " + effect + ".";
+        break;
+      }
+      case "tick-boss": {
+        var parts2 = [];
+        if (prev.poison > 0) parts2.push("Poison deals <span class='drop'>3</span> to the boss (" + prev.bossHp + " → " + s.state.bossHp + ")");
+        if (prev.recharge > 0) parts2.push("Recharge grants <span class='kept'>+101</span> mana (" + prev.mana + " → " + s.state.mana + ")");
+        if (prev.shield > 0) parts2.push("Shield has " + s.state.shield + " turn" + (s.state.shield === 1 ? "" : "s") + " left");
+        cap = "<b>Boss's turn begins.</b> " + (parts2.length ? parts2.join("; ") + "." : "No active effects to tick.");
+        break;
+      }
+      case "attack":
+        cap = "Boss attacks for <span class='drop'>" + s.dmg + "</span> damage" + (prev.shield > 0 ? " (reduced by your Shield's armor)" : "") +
+          ": " + prev.playerHp + " → " + s.state.playerHp + ".";
+        break;
+      case "win":
+        cap = "<b class='kept'>Boss defeated.</b> Total mana spent: <span class='mono'>" + s.spent + "</span>.";
+        break;
+      case "lose":
+        cap = "<b class='drop'>You were defeated.</b>";
+        break;
+      default:
+        cap = "";
+    }
+    captionEl.innerHTML = cap;
+
+    warnEl.hidden = !searchCapped;
+    if (!warnEl.hidden) {
+      warnEl.textContent = "The search was stopped early to keep the page responsive — the sequence shown may not be optimal.";
+    }
+  }
+
+  function renderResult() {
+    if (noSolution) {
+      resultHead.textContent = "No winning sequence found";
+      resultRegs.innerHTML = "";
+      resultText.innerHTML = '<p class="muted small">Within the mana available, no order of spells brings this boss to 0 HP before it kills you. Try a smaller <span class="mono">Hit Points</span> or <span class="mono">Damage</span>.</p>';
+      return;
+    }
+    resultHead.textContent = "Cheapest win";
+    resultRegs.innerHTML =
+      '<div class="bigreg"><span class="rn">mana spent</span><br><span class="rv">' + num(bestMana) + '</span></div>' +
+      '<div class="bigreg"><span class="rn">spells cast</span><br><span class="rv">' + num(bestPath.length) + '</span></div>';
+    resultText.innerHTML =
+      '<p class="mono small">' + bestPath.join(" → ") + '</p>' +
+      '<p class="muted small">This is Part&nbsp;' + (hardBox.checked ? "2’s" : "1’s") +
+      ' answer for this boss: the least mana that guarantees a win. Toggle <span class="mono">Hard mode</span> above to search Part&nbsp;2’s rules instead.</p>';
+  }
+
+  // ---- controls ----
+  var playing = false, playTimer = null;
+  function stop() { playing = false; if (playTimer) clearInterval(playTimer); document.getElementById("play").innerHTML = "▶ Play"; }
+  function go(n) { stop(); cur = Math.max(0, Math.min(steps.length - 1, n)); render(); }
+
+  document.getElementById("next").onclick = function () { go(cur + 1); };
+  document.getElementById("prev").onclick = function () { go(cur - 1); };
+  document.getElementById("reset").onclick = function () { go(0); };
+  document.getElementById("end").onclick = function () { go(steps.length - 1); };
+  document.getElementById("play").onclick = function () {
+    if (playing) { stop(); return; }
+    if (cur === steps.length - 1) cur = 0;
+    playing = true;
+    document.getElementById("play").innerHTML = "❚❚ Pause";
+    playTimer = setInterval(function () {
+      if (cur >= steps.length - 1) { stop(); render(); return; }
+      cur++; render();
+    }, 550);
+  };
+  gotoEl.addEventListener("change", function () {
+    var n = parseInt(gotoEl.value, 10);
+    if (!isNaN(n)) go(n);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.target && (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT")) return;
+    if (e.key === "ArrowRight") go(cur + 1);
+    else if (e.key === "ArrowLeft") go(cur - 1);
+  });
+  hardBox.addEventListener("change", rebuild);
+
+  function rebuild() {
+    stop();
+    var initial = {
+      playerHp: PLAYER_HP, mana: PLAYER_MANA,
+      bossHp: bossHp0, bossDamage: bossDamage0,
+      shield: 0, poison: 0, recharge: 0
+    };
+    var result = findBest(initial, hardBox.checked);
+    searchCapped = result.capped;
+    if (!result.path) {
+      noSolution = true;
+      bestPath = null;
+      bestMana = null;
+      steps = [{ type: "start", state: cloneState(initial), spent: 0 }];
+    } else {
+      noSolution = false;
+      bestPath = result.path;
+      bestMana = result.best;
+      steps = replay(initial, bestPath, hardBox.checked);
+    }
+    buildProgSkeleton();
+    renderResult();
+    cur = 0;
+    render();
+  }
+
+  // ---- edit / preview tabs ----
+  var input = document.getElementById("input");
+  var paneEdit = document.getElementById("pane-edit");
+  var panePreview = document.getElementById("pane-preview");
+  var tabEdit = document.getElementById("tab-edit");
+  var tabPreview = document.getElementById("tab-preview");
+  var ioStatus = document.getElementById("io-status");
+
+  function setStatus(msg, kind) {
+    ioStatus.textContent = msg || "";
+    ioStatus.className = "tab-status" + (kind ? " " + kind : "");
+  }
+
+  function applyInput() {
+    var parsed;
+    try { parsed = parseBoss(input.value); }
+    catch (e) { setStatus(e.message, "err"); return false; }
+    bossHp0 = parsed.hp;
+    bossDamage0 = parsed.dmg;
+    rebuild();
+    setStatus("boss: " + bossHp0 + " HP, " + bossDamage0 + " damage", "ok");
+    return true;
+  }
+
+  function showEdit() {
+    paneEdit.hidden = false; panePreview.hidden = true;
+    tabEdit.classList.add("active"); tabPreview.classList.remove("active");
+  }
+  function showPreview() {
+    if (!applyInput()) { showEdit(); return; }
+    paneEdit.hidden = true; panePreview.hidden = false;
+    tabPreview.classList.add("active"); tabEdit.classList.remove("active");
+  }
+
+  tabEdit.onclick = showEdit;
+  tabPreview.onclick = showPreview;
+  document.getElementById("apply").onclick = showPreview;
+  document.getElementById("restore").onclick = function () {
+    input.value = EXAMPLE;
+    setStatus("example restored — press Apply", "ok");
+  };
+
+  input.value = EXAMPLE;
+  applyInput();
+})();
+</script>
