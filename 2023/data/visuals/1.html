@@ -1,0 +1,1402 @@
+<title>Trebuchet?!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --bg: #f4efe3;
+    --surface: #fbf8f0;
+    --surface-2: #ece3d0;
+    --ink: #2a2320;
+    --ink-soft: #6d6155;
+    --line: #dccfb7;
+    --amber: #b9772e;
+    --amber-line: #d8a054;
+    --amber-wash: #f2e3c9;
+    --teal: #2f7d6f;
+    --teal-wash: #d7e8e2;
+    --pos: #5c7d35;
+    --neg: #b0533e;
+    --shadow: 0 1px 2px rgba(42,35,32,.06), 0 8px 24px -12px rgba(42,35,32,.18);
+  }
+  :root:not([data-theme="light"]) {
+    @media (prefers-color-scheme: dark) {
+      --bg: #191512;
+      --surface: #221d18;
+      --surface-2: #2d251d;
+      --ink: #ece2d1;
+      --ink-soft: #9f9080;
+      --line: #392f26;
+      --amber: #e3a75c;
+      --amber-line: #7a5a30;
+      --amber-wash: #3d2f1e;
+      --teal: #5fb0a0;
+      --teal-wash: #1f342f;
+      --pos: #9bbd6f;
+      --neg: #d67c65;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 30px -14px rgba(0,0,0,.55);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #191512;
+    --surface: #221d18;
+    --surface-2: #2d251d;
+    --ink: #ece2d1;
+    --ink-soft: #9f9080;
+    --line: #392f26;
+    --amber: #e3a75c;
+    --amber-line: #7a5a30;
+    --amber-wash: #3d2f1e;
+    --teal: #5fb0a0;
+    --teal-wash: #1f342f;
+    --pos: #9bbd6f;
+    --neg: #d67c65;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 30px -14px rgba(0,0,0,.55);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", system-ui, sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    min-height: 100vh;
+    margin: 0;
+  }
+
+  .sidenav {
+    flex: none;
+    width: 232px;
+    border-right: 1px solid var(--line);
+    background: var(--surface);
+    padding: 1.5rem 1.15rem 2rem;
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .sidenav .brand {
+    display: block;
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 600;
+    font-size: 1.02rem;
+    color: var(--ink);
+    text-decoration: none;
+    margin-bottom: .2rem;
+  }
+  .sidenav .sub {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .7rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 1.1rem;
+  }
+  .sidenav ul { list-style: none; margin: 0 0 1.1rem; padding: 0; }
+  .sidenav li + li { margin-top: .15rem; }
+  .sidenav a.navlink {
+    display: block;
+    padding: .5rem .6rem;
+    border-radius: 7px;
+    text-decoration: none;
+    color: var(--ink-soft);
+    font-size: .87rem;
+    line-height: 1.35;
+  }
+  .sidenav a.navlink .d {
+    display: block;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .7rem;
+    letter-spacing: .06em;
+    color: var(--amber);
+  }
+  .sidenav a.navlink:hover { background: var(--surface-2); color: var(--ink); }
+  .sidenav a.navlink.current { background: var(--amber-wash); color: var(--ink); font-weight: 600; }
+  .sidenav .allvis {
+    display: inline-block;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .78rem;
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+  .sidenav .allvis:hover { color: var(--amber); }
+  .mainpane { flex: 1 1 auto; min-width: 0; }
+
+  @media (max-width: 880px) {
+    body { display: block; }
+    .sidenav {
+      position: static; width: auto; height: auto;
+      border-right: none; border-bottom: 1px solid var(--line);
+    }
+    .sidenav .sub, .sidenav .allvis { display: none; }
+    .sidenav ul { display: flex; gap: .4rem; overflow-x: auto; margin: 0; }
+    .sidenav li + li { margin-top: 0; }
+    .sidenav a.navlink { white-space: nowrap; }
+    .sidenav a.navlink .d { display: inline; margin-right: .35rem; }
+  }
+
+  .wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: clamp(1.5rem, 3vw, 3rem) clamp(1rem, 5vw, 4rem) 5rem;
+  }
+  header p, section > p { max-width: 68ch; }
+
+  h1, h2, h3 {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 600;
+    text-wrap: balance;
+    line-height: 1.15;
+    margin: 0;
+  }
+  h1 { font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -0.01em; }
+  h2 { font-size: clamp(1.35rem, 3vw, 1.7rem); margin-bottom: .5rem; }
+  h3 { font-size: 1.15rem; margin-bottom: .45rem; }
+  p { margin: 0 0 1rem; max-width: 64ch; }
+  a { color: var(--amber); }
+
+  .eyebrow {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .74rem;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin: 0 0 .9rem;
+  }
+  .eyebrow a { color: inherit; text-underline-offset: 3px; }
+  .lede { font-size: 1.12rem; color: var(--ink-soft); }
+  header { margin-bottom: 3.25rem; }
+  section { margin-bottom: 3.5rem; }
+
+  .mono { font-family: "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums; }
+  .pos { color: var(--pos); }
+  .neg { color: var(--neg); }
+  .kept { color: var(--pos); font-weight: 600; }
+  .drop { color: var(--neg); font-weight: 600; }
+  .muted { color: var(--ink-soft); }
+
+  button {
+    font: inherit;
+    font-size: .88rem;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: .4rem .8rem;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--amber-line); }
+  button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  button.primary { background: var(--amber); border-color: var(--amber); color: #fff; }
+  :root[data-theme="dark"] button.primary,
+  :root:not([data-theme="light"]) button.primary { color: #201a12; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) button.primary { color: #201a12; }
+  }
+  button:disabled { opacity: .4; cursor: default; }
+  button.chip {
+    padding: .35rem .7rem;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .82rem;
+  }
+  button.chip.on {
+    background: var(--amber-wash);
+    border-color: var(--amber);
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* ---- insight cards ---- */
+  .goal {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    max-width: 720px;
+  }
+  @media (min-width: 640px) { .goal { grid-template-columns: 1fr 1fr; } }
+  .goalbox {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    padding: 1.1rem 1.2rem;
+  }
+  .goalbox .lbl {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .72rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .goalbox .ex {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 1.05rem;
+    margin: .55rem 0 .4rem;
+  }
+  .goalbox .ans {
+    font-family: "Fraunces", Georgia, serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--amber);
+  }
+  .goalbox p { margin: .35rem 0 0; font-size: .9rem; color: var(--ink-soft); max-width: none; }
+
+  /* ---- trap compare ---- */
+  .trap-pick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+    margin: 1rem 0 1.1rem;
+  }
+  .compare {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  @media (min-width: 720px) { .compare { grid-template-columns: 1fr 1fr; } }
+  .col {
+    background: var(--surface);
+    padding: 1.15rem 1.25rem 1.35rem;
+  }
+  .col.bad { background: color-mix(in srgb, var(--neg) 8%, var(--surface)); }
+  .col.good { background: color-mix(in srgb, var(--pos) 8%, var(--surface)); }
+  .col .tag {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .72rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    margin-bottom: .35rem;
+  }
+  .col.bad .tag { color: var(--neg); }
+  .col.good .tag { color: var(--pos); }
+  .col h3 { margin-bottom: .55rem; }
+  .col p { font-size: .92rem; color: var(--ink-soft); max-width: none; }
+  .steps-mini {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .84rem;
+    margin: .8rem 0;
+    padding: 0;
+    list-style: none;
+  }
+  .steps-mini li {
+    padding: .35rem 0;
+    border-top: 1px solid var(--line);
+    color: var(--ink-soft);
+  }
+  .steps-mini li:first-child { border-top: none; }
+  .steps-mini b { color: var(--ink); font-weight: 600; }
+  .verdict {
+    font-family: "Fraunces", Georgia, serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin-top: .4rem;
+  }
+
+  /* ---- overlap diagram ---- */
+  .overlap {
+    margin-top: 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    padding: 1.15rem 1.25rem 1.3rem;
+  }
+  .overlap h3 { margin-bottom: .35rem; }
+  .overlap > p { font-size: .92rem; color: var(--ink-soft); max-width: none; }
+  .ov-tape {
+    display: flex;
+    gap: .2rem;
+    margin: 1rem 0 .5rem;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 1.25rem;
+  }
+  .ov-cell {
+    width: 2rem;
+    height: 2.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+  }
+  .ov-cell.a { background: var(--amber-wash); border-color: var(--amber); }
+  .ov-cell.b { background: var(--teal-wash); border-color: var(--teal); }
+  .ov-cell.both {
+    background: linear-gradient(135deg, var(--amber-wash) 50%, var(--teal-wash) 50%);
+    border-color: var(--ink-soft);
+    font-weight: 700;
+  }
+  .ov-bars {
+    display: flex;
+    flex-direction: column;
+    gap: .45rem;
+    margin-top: .85rem;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .82rem;
+  }
+  .ov-bar {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr auto;
+    gap: .6rem;
+    align-items: center;
+  }
+  .ov-bar .track {
+    height: .55rem;
+    border-radius: 99px;
+    background: var(--surface-2);
+    position: relative;
+    overflow: hidden;
+  }
+  .ov-bar .fill {
+    position: absolute;
+    top: 0; bottom: 0;
+    border-radius: 99px;
+  }
+  .ov-bar.a .fill { background: var(--amber); }
+  .ov-bar.b .fill { background: var(--teal); }
+  .ov-bar .digit {
+    font-family: "Fraunces", Georgia, serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+  .ov-bar.a .digit { color: var(--amber); }
+  .ov-bar.b .digit { color: var(--teal); }
+
+  /* ---- trie ---- */
+  .trie-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+  @media (min-width: 820px) {
+    .trie-layout { grid-template-columns: 1.15fr .85fr; align-items: start; }
+  }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    padding: 1.1rem 1.2rem 1.25rem;
+  }
+  .panel > .lbl {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .72rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: .7rem;
+  }
+  .word-pick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem;
+    margin-bottom: .9rem;
+  }
+  .trie-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    overflow: visible;
+  }
+  .trie-svg .edge { stroke: var(--line); stroke-width: 2; fill: none; }
+  .trie-svg .edge.on { stroke: var(--amber); stroke-width: 2.5; }
+  .trie-svg .node {
+    fill: var(--surface);
+    stroke: var(--line);
+    stroke-width: 1.5;
+  }
+  .trie-svg .node.on { fill: var(--amber-wash); stroke: var(--amber); }
+  .trie-svg .node.accept { stroke: var(--teal); stroke-width: 2; }
+  .trie-svg .node.accept.on { fill: var(--teal-wash); stroke: var(--teal); }
+  .trie-svg .nlabel {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+    fill: var(--ink);
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .trie-svg .elabel {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 10px;
+    fill: var(--ink-soft);
+  }
+  .trie-svg .elabel.on { fill: var(--amber); font-weight: 600; }
+  .trie-note {
+    font-size: .9rem;
+    color: var(--ink-soft);
+    margin: .75rem 0 0;
+    max-width: none;
+  }
+  .match-demo .tape {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem;
+    margin: .5rem 0 1rem;
+  }
+  .match-demo .cell {
+    width: 1.7rem;
+    height: 2rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 1.05rem;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+  }
+  .match-demo .cell.cur { outline: 2px solid var(--amber); background: var(--amber-wash); }
+  .match-demo .cell.used { background: var(--teal-wash); border-color: var(--teal); font-weight: 600; }
+  .match-demo .status {
+    font-size: .95rem;
+    min-height: 3.2em;
+  }
+  .match-demo .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    margin-top: .85rem;
+  }
+
+  /* ---- line walk ---- */
+  .line-pick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    margin: 1rem 0 1.1rem;
+  }
+  .viz {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    flex-wrap: wrap;
+    padding: .85rem 1rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-2);
+  }
+  .counter {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .82rem;
+    color: var(--ink-soft);
+    margin-left: auto;
+  }
+  .stage { padding: 1.15rem 1.2rem 1.4rem; }
+  .caption {
+    font-size: 1rem;
+    min-height: 3em;
+    margin-bottom: 1rem;
+  }
+  .caption b { color: var(--amber); }
+
+  .walk-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  @media (min-width: 760px) {
+    .walk-grid { grid-template-columns: 1.3fr .7fr; }
+  }
+  .subpanel {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 1rem 1.05rem;
+  }
+  .subpanel .lbl {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .72rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: .65rem;
+  }
+  .walk-tape {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .22rem;
+  }
+  .walk-tape .cell {
+    width: 1.65rem;
+    height: 2rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 1.05rem;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .walk-tape .cell.past { opacity: .45; }
+  .walk-tape .cell.cur {
+    background: var(--amber-wash);
+    border-color: var(--amber);
+    font-weight: 600;
+  }
+  .walk-tape .cell.span {
+    background: var(--teal-wash);
+    border-color: var(--teal);
+    font-weight: 600;
+  }
+  .toks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    min-height: 2.2rem;
+    align-items: center;
+  }
+  .tok {
+    font-family: "IBM Plex Mono", monospace;
+    font-weight: 700;
+    font-size: 1.05rem;
+    min-width: 2.1rem;
+    height: 2.1rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 7px;
+    background: var(--teal-wash);
+    border: 1px solid var(--teal);
+    color: var(--teal);
+  }
+  .tok.new { background: var(--pos); border-color: var(--pos); color: #fff; }
+  .tok.empty {
+    font-weight: 400;
+    color: var(--ink-soft);
+    border-style: dashed;
+    background: transparent;
+    padding: 0 .65rem;
+    min-width: 0;
+  }
+  .cal {
+    margin-top: 1rem;
+    padding-top: .85rem;
+    border-top: 1px solid var(--line);
+    font-size: .95rem;
+    color: var(--ink-soft);
+  }
+  .cal .big {
+    font-family: "Fraunces", Georgia, serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--amber);
+    margin-left: .35rem;
+  }
+  .why {
+    margin-top: .85rem;
+    font-size: .88rem;
+    color: var(--ink-soft);
+    padding: .7rem .85rem;
+    border-left: 3px solid var(--amber);
+    background: var(--amber-wash);
+    border-radius: 0 8px 8px 0;
+  }
+
+  /* ---- summary table ---- */
+  table.sum {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .92rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  table.sum th, table.sum td {
+    padding: .55rem .75rem;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+  }
+  table.sum th {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .72rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    font-weight: 500;
+    background: var(--surface-2);
+  }
+  table.sum td.mono { font-family: "IBM Plex Mono", monospace; }
+  table.sum td.num {
+    text-align: right;
+    font-family: "IBM Plex Mono", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  table.sum tr:last-child td { border-bottom: none; }
+  table.sum tr.total td {
+    font-weight: 700;
+    background: var(--amber-wash);
+    font-family: "Fraunces", Georgia, serif;
+    font-size: 1.05rem;
+  }
+  table.sum tr.total td.num { color: var(--amber); font-size: 1.25rem; }
+
+  .hl {
+    display: inline-block;
+    padding: 0 .15em;
+    border-radius: 3px;
+  }
+  .hl.a { background: var(--amber-wash); }
+  .hl.b { background: var(--teal-wash); }
+  .hl.d { background: var(--surface-2); font-weight: 600; }
+
+  footer {
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+    font-size: .85rem;
+    color: var(--ink-soft);
+  }
+  footer code { font-family: "IBM Plex Mono", monospace; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+
+<nav class="sidenav" aria-label="Visualisation list">
+  <a class="brand" href="index.html">Advent of Code 2023</a>
+  <div class="sub">Visualisations</div>
+  <ul>
+    <li><a class="navlink current" href="1.html"><span class="d">Day 01</span>Trebuchet?!</a></li>
+  </ul>
+  <a class="allvis" href="../../../visuals/index.html">&larr; All visuals</a>
+</nav>
+
+<div class="mainpane">
+<div class="wrap">
+  <header>
+    <p class="eyebrow">
+      Advent of Code 2023 · Day 1 ·
+      <a href="https://adventofcode.com/2023/day/1">read the puzzle&nbsp;&rarr;</a>
+    </p>
+    <h1>Trebuchet?!</h1>
+    <p class="lede">The hard part is not reading digits &mdash; it is realizing that spelled words can <b>overlap</b>, so rewriting the string destroys information. The fix is to never rewrite: try a match at every index, keep the hits, always move one character forward.</p>
+  </header>
+
+  <!-- ========== 1. goal ========== -->
+  <section>
+    <p class="eyebrow">Goal</p>
+    <h2>One two-digit number per line</h2>
+    <p>Take the <b>first</b> digit and the <b>last</b> digit on the line, glue them (<span class="mono">10·first + last</span>), then sum every line. Part&nbsp;1 only sees <span class="mono">0–9</span>. Part&nbsp;2 also sees <span class="mono">one…nine</span>.</p>
+    <div class="goal">
+      <div class="goalbox">
+        <div class="lbl">Part 1</div>
+        <div class="ex">pqr<span class="hl d">3</span>stu<span class="hl d">8</span>vwx</div>
+        <div class="ans">38</div>
+        <p>Only ASCII digits. First 3, last 8.</p>
+      </div>
+      <div class="goalbox">
+        <div class="lbl">Part 2</div>
+        <div class="ex"><span class="hl a">two</span>1<span class="hl b">nine</span></div>
+        <div class="ans">29</div>
+        <p>Spelled words count too. First two→2, last nine→9.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 2. the trap ========== -->
+  <section>
+    <p class="eyebrow">The trap</p>
+    <h2>String replace quietly loses a digit</h2>
+    <p>A natural instinct is to replace <span class="mono">one</span>→<span class="mono">1</span>, <span class="mono">two</span>→<span class="mono">2</span>, … then run part&nbsp;1. That fails whenever two words share letters. Pick an overlapping string and compare the broken approach to the real one:</p>
+
+    <div class="trap-pick" id="trap-pick"></div>
+
+    <div class="compare">
+      <div class="col bad">
+        <div class="tag">Broken · rewrite the string</div>
+        <h3>Replace left-to-right</h3>
+        <p>Each replacement eats letters. Whatever was overlapping those letters is gone.</p>
+        <ul class="steps-mini" id="replace-steps"></ul>
+        <div class="verdict neg" id="replace-verdict"></div>
+      </div>
+      <div class="col good">
+        <div class="tag">Correct · only look, never rewrite</div>
+        <h3>Try a match at every index</h3>
+        <p>The string stays intact. From each character, ask “does a digit start here?”</p>
+        <ul class="steps-mini" id="scan-steps"></ul>
+        <div class="verdict pos" id="scan-verdict"></div>
+      </div>
+    </div>
+
+    <div class="overlap" id="overlap">
+      <h3>Why both digits exist at once</h3>
+      <p id="overlap-blurb"></p>
+      <div class="ov-tape" id="ov-tape"></div>
+      <div class="ov-bars" id="ov-bars"></div>
+    </div>
+  </section>
+
+  <!-- ========== 3. trie ========== -->
+  <section>
+    <p class="eyebrow">The data structure</p>
+    <h2>A trie is just a keyword table</h2>
+    <p>Compilers recognize keywords the same way: store <span class="mono">one…nine</span> in a prefix tree, then walk letter by letter from a starting index. If you land on a node marked with a value, you found a digit. Pick a word and step through the walk.</p>
+
+    <div class="trie-layout">
+      <div class="panel">
+        <div class="lbl">Digit-word trie</div>
+        <div class="word-pick" id="trie-words"></div>
+        <svg class="trie-svg" id="trie-svg" viewBox="0 0 520 340" aria-label="Trie of spelled digits"></svg>
+        <p class="trie-note" id="trie-note">Pick a word above, then step the walk.</p>
+      </div>
+      <div class="panel match-demo">
+        <div class="lbl">Matching in the text</div>
+        <p class="muted" style="margin:0 0 .5rem;font-size:.9rem;max-width:none">
+          Starting at the highlighted index in <span class="mono" id="trie-haystack-label">eightwo</span>:
+        </p>
+        <div class="tape" id="trie-tape"></div>
+        <div class="status" id="trie-status"></div>
+        <div class="controls">
+          <button id="trie-reset">&#8634; Reset</button>
+          <button id="trie-next" class="primary">Next letter &#8594;</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 4. walk one line ========== -->
+  <section>
+    <p class="eyebrow">Putting it together</p>
+    <h2>Scan a whole line, one interesting event at a time</h2>
+    <p>The lexer sits on an index <span class="mono">i</span>. It checks for an ASCII digit, else asks the trie. Whether it hits or misses, <b><span class="mono">i</span> always becomes <span class="mono">i+1</span></b> &mdash; that single rule is what preserves overlaps. Steps below skip the boring misses so you only see emissions (toggle to see every index).</p>
+
+    <div class="line-pick" id="line-pick"></div>
+
+    <div class="viz">
+      <div class="controls">
+        <button id="reset">&#8634; Reset</button>
+        <button id="prev">&#8592; Prev</button>
+        <button id="next" class="primary">Next &#8594;</button>
+        <button id="play">&#9654; Play</button>
+        <button id="end">Skip to end</button>
+        <label style="display:inline-flex;align-items:center;gap:.4rem;font-size:.82rem;color:var(--ink-soft);margin-left:.3rem">
+          <input type="checkbox" id="show-misses" style="accent-color:var(--amber)">
+          show misses too
+        </label>
+        <span class="counter" id="counter">step 1 / 1</span>
+      </div>
+      <div class="stage">
+        <div class="caption" id="caption"></div>
+        <div class="walk-grid">
+          <div class="subpanel">
+            <div class="lbl">Line tape · cursor at i</div>
+            <div class="walk-tape" id="walk-tape"></div>
+            <div class="why" id="why" hidden></div>
+          </div>
+          <div class="subpanel">
+            <div class="lbl">Digits found</div>
+            <div class="toks" id="toks"></div>
+            <div class="cal" id="cal">calibration <span class="big">—</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 5. full example ========== -->
+  <section>
+    <p class="eyebrow">Part 2 example</p>
+    <h2>Seven lines → 281</h2>
+    <p>Run the same scan on every example line. First and last digit become the calibration value; the sum is the answer.</p>
+    <table class="sum" id="sum-table">
+      <thead>
+        <tr><th>#</th><th>Line</th><th>Digits</th><th>Value</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <footer>
+    Mirrors the trie lexer in <code>src/bin/2023-01.rs</code>.
+    Example from <code>data/examples/01-2.txt</code>.
+    &middot; <a href="../../../visuals/index.html">All visuals</a>
+    &middot; <a href="https://adventofcode.com/2023/day/1">Puzzle text</a>
+  </footer>
+</div>
+</div>
+
+<script>
+(function () {
+  var DIGITS = [
+    ["one", 1], ["two", 2], ["three", 3], ["four", 4], ["five", 5],
+    ["six", 6], ["seven", 7], ["eight", 8], ["nine", 9]
+  ];
+
+  var TRAP_CASES = [
+    {
+      id: "eightwo",
+      text: "eightwo",
+      spans: [
+        { word: "eight", value: 8, start: 0, end: 5, which: "a" },
+        { word: "two", value: 2, start: 4, end: 7, which: "b" }
+      ],
+      replaceOrder: ["eight", "two"],
+      blurb: "The letter <span class='mono'>t</span> is the end of <span class='mono'>eight</span> and the start of <span class='mono'>two</span>. Both words are really there — replacing either one destroys the other."
+    },
+    {
+      id: "twone",
+      text: "twone",
+      spans: [
+        { word: "two", value: 2, start: 0, end: 3, which: "a" },
+        { word: "one", value: 1, start: 2, end: 5, which: "b" }
+      ],
+      replaceOrder: ["two", "one"],
+      blurb: "Here <span class='mono'>o</span> is shared. <span class='mono'>two</span> and <span class='mono'>one</span> overlap on a single letter — a rewrite can keep only one of them."
+    },
+    {
+      id: "zoneight",
+      text: "zoneight234",
+      spans: [
+        { word: "one", value: 1, start: 1, end: 4, which: "a" },
+        { word: "eight", value: 8, start: 3, end: 8, which: "b" }
+      ],
+      replaceOrder: ["one", "eight"],
+      blurb: "<span class='mono'>one</span> and <span class='mono'>eight</span> share <span class='mono'>e</span>. Plus the trailing ASCII digits <span class='mono'>2 3 4</span> — the correct last digit is 4, not 8."
+    }
+  ];
+
+  var EXAMPLE_LINES = [
+    "two1nine",
+    "eightwothree",
+    "abcone2threexyz",
+    "xtwone3four",
+    "4nineeightseven2",
+    "zoneight234",
+    "7pqrstsixteen"
+  ];
+
+  function esc(s) {
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+
+  // ---- trie ----------------------------------------------------------
+  function emptyNode() { return { c: Object.create(null), v: null }; }
+  function buildTrie() {
+    var root = emptyNode();
+    DIGITS.forEach(function (pair) {
+      var node = root;
+      for (var i = 0; i < pair[0].length; i++) {
+        var ch = pair[0][i];
+        if (!node.c[ch]) node.c[ch] = emptyNode();
+        node = node.c[ch];
+      }
+      node.v = pair[1];
+    });
+    return root;
+  }
+  var TRIE = buildTrie();
+
+  function matchAt(s, from) {
+    var node = TRIE, found = null;
+    for (var i = from; i < s.length; i++) {
+      var ch = s[i];
+      if (ch < "a" || ch > "z" || !node.c[ch]) break;
+      node = node.c[ch];
+      if (node.v != null) found = { value: node.v, end: i + 1, word: s.slice(from, i + 1) };
+    }
+    return found;
+  }
+
+  function digitAt(s, i, spelled) {
+    var ch = s[i];
+    if (ch >= "0" && ch <= "9") {
+      return { value: ch.charCodeAt(0) - 48, end: i + 1, word: ch, kind: "ascii" };
+    }
+    if (!spelled) return null;
+    var m = matchAt(s, i);
+    if (!m) return null;
+    m.kind = "word";
+    return m;
+  }
+
+  function allDigits(s, spelled) {
+    var out = [];
+    for (var i = 0; i < s.length; i++) {
+      var d = digitAt(s, i, spelled);
+      if (d) out.push({ i: i, d: d });
+    }
+    return out;
+  }
+
+  function calibration(digits) {
+    if (!digits.length) return null;
+    return digits[0] * 10 + digits[digits.length - 1];
+  }
+
+  // ---- 2. trap -------------------------------------------------------
+  var trapIdx = 0;
+
+  function naiveReplace(text, order) {
+    var steps = [];
+    var cur = text;
+    steps.push({ html: "start with <b>" + esc(cur) + "</b>" });
+    order.forEach(function (word) {
+      var val = null;
+      for (var i = 0; i < DIGITS.length; i++) if (DIGITS[i][0] === word) val = DIGITS[i][1];
+      if (cur.indexOf(word) >= 0) {
+        var next = cur.split(word).join(String(val));
+        steps.push({
+          html: "replace <b>" + esc(word) + "</b> → <b>" + val + "</b> &nbsp;⇒&nbsp; <b>" + esc(next) + "</b>"
+        });
+        cur = next;
+      } else {
+        steps.push({ html: "replace <b>" + esc(word) + "</b> — <span class='drop'>not found anymore</span>" });
+      }
+    });
+    var digs = [];
+    for (var j = 0; j < cur.length; j++) if (cur[j] >= "0" && cur[j] <= "9") digs.push(+cur[j]);
+    var val = calibration(digs);
+    steps.push({
+      html: "remaining digits <b>[" + digs.join(", ") + "]</b> → value <b>" + (val == null ? "—" : val) + "</b>"
+    });
+    return { steps: steps, value: val, digs: digs };
+  }
+
+  function scanExplain(text) {
+    var hits = allDigits(text, true);
+    var steps = [];
+    steps.push({ html: "keep the string <b>" + esc(text) + "</b> unchanged" });
+    hits.forEach(function (h) {
+      steps.push({
+        html: "at index <b>" + h.i + "</b> find <b>" + esc(h.d.word) + "</b> → emit <b>" + h.d.value + "</b>" +
+          " <span class='muted'>(then i ← i+1, do not skip the span)</span>"
+      });
+    });
+    var digs = hits.map(function (h) { return h.d.value; });
+    var val = calibration(digs);
+    steps.push({
+      html: "digits <b>[" + digs.join(", ") + "]</b> → first·10 + last = <b>" + val + "</b>"
+    });
+    return { steps: steps, value: val, digs: digs, hits: hits };
+  }
+
+  function renderTrap() {
+    var c = TRAP_CASES[trapIdx];
+    var pick = document.getElementById("trap-pick");
+    pick.innerHTML = TRAP_CASES.map(function (t, i) {
+      return '<button class="chip' + (i === trapIdx ? " on" : "") + '" data-i="' + i + '">' + esc(t.text) + "</button>";
+    }).join("");
+    Array.prototype.forEach.call(pick.querySelectorAll("button"), function (btn) {
+      btn.onclick = function () { trapIdx = +btn.getAttribute("data-i"); renderTrap(); };
+    });
+
+    var bad = naiveReplace(c.text, c.replaceOrder);
+    var good = scanExplain(c.text);
+
+    document.getElementById("replace-steps").innerHTML = bad.steps.map(function (s) {
+      return "<li>" + s.html + "</li>";
+    }).join("");
+    document.getElementById("scan-steps").innerHTML = good.steps.map(function (s) {
+      return "<li>" + s.html + "</li>";
+    }).join("");
+    document.getElementById("replace-verdict").textContent =
+      "Wrong answer: " + (bad.value == null ? "—" : bad.value);
+    document.getElementById("scan-verdict").textContent =
+      "Correct answer: " + good.value;
+
+    document.getElementById("overlap-blurb").innerHTML = c.blurb;
+    var tape = "";
+    for (var i = 0; i < c.text.length; i++) {
+      var inA = false, inB = false;
+      c.spans.forEach(function (sp) {
+        if (i >= sp.start && i < sp.end) {
+          if (sp.which === "a") inA = true; else inB = true;
+        }
+      });
+      var cls = "ov-cell";
+      if (inA && inB) cls += " both";
+      else if (inA) cls += " a";
+      else if (inB) cls += " b";
+      tape += '<span class="' + cls + '">' + esc(c.text[i]) + "</span>";
+    }
+    document.getElementById("ov-tape").innerHTML = tape;
+
+    var n = c.text.length;
+    document.getElementById("ov-bars").innerHTML = c.spans.map(function (sp) {
+      var left = (sp.start / n) * 100;
+      var width = ((sp.end - sp.start) / n) * 100;
+      return '<div class="ov-bar ' + sp.which + '">' +
+        "<span>" + esc(sp.word) + "</span>" +
+        '<div class="track"><div class="fill" style="left:' + left + "%;width:" + width + '%"></div></div>' +
+        '<span class="digit">' + sp.value + "</span>" +
+        "</div>";
+    }).join("");
+  }
+
+  // ---- 3. trie walk --------------------------------------------------
+  var trieWord = "eight";
+  var trieStep = 0; // 0 = at root before any letter; k = consumed k letters
+  var trieHay = "eightwo";
+  var trieFrom = 0;
+
+  function pathNodes(word) {
+    var paths = [""];
+    for (var i = 0; i < word.length; i++) paths.push(word.slice(0, i + 1));
+    return paths;
+  }
+
+  function drawFocusedTrie(word, litCount) {
+    // Vertical path for selected word + side stubs for other first letters
+    var svg = document.getElementById("trie-svg");
+    var W = 480, H = 40 + word.length * 52 + 30;
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+
+    var cx = 200;
+    var nodes = [{ path: "", x: cx, y: 28, label: "·" }];
+    for (var i = 0; i < word.length; i++) {
+      nodes.push({
+        path: word.slice(0, i + 1),
+        x: cx,
+        y: 28 + (i + 1) * 52,
+        label: word[i],
+        accept: i === word.length - 1 ? DIGITS.filter(function (d) { return d[0] === word; })[0][1] : null
+      });
+    }
+
+    // sibling first-letters as stubs from root
+    var others = DIGITS.map(function (d) { return d[0][0]; })
+      .filter(function (ch, i, a) { return a.indexOf(ch) === i && ch !== word[0]; });
+    var stubY = 80;
+    var stubSpread = Math.min(56, 280 / Math.max(others.length, 1));
+    var stubStart = cx - ((others.length - 1) * stubSpread) / 2;
+    others.forEach(function (ch, i) {
+      nodes.push({
+        path: "stub-" + ch,
+        x: stubStart + i * stubSpread,
+        y: stubY,
+        label: ch,
+        stub: true
+      });
+    });
+
+    var edges = [];
+    for (var e = 0; e < word.length; e++) {
+      edges.push({
+        a: word.slice(0, e),
+        b: word.slice(0, e + 1),
+        label: word[e],
+        main: true,
+        on: e < litCount
+      });
+    }
+    others.forEach(function (ch) {
+      edges.push({ a: "", b: "stub-" + ch, label: ch, main: false, on: false });
+    });
+
+    function find(p) {
+      for (var i = 0; i < nodes.length; i++) if (nodes[i].path === p) return nodes[i];
+      return null;
+    }
+
+    var html = "";
+    edges.forEach(function (ed) {
+      var A = find(ed.a), B = find(ed.b);
+      if (!A || !B) return;
+      html += '<line class="edge' + (ed.on ? " on" : "") + '" x1="' + A.x + '" y1="' + A.y +
+        '" x2="' + B.x + '" y2="' + B.y + '"></line>';
+      var mx = (A.x + B.x) / 2 + (ed.main ? 14 : 0);
+      var my = (A.y + B.y) / 2;
+      if (!ed.main) {
+        html += '<text class="elabel" x="' + mx + '" y="' + (my - 6) + '">' + ed.label + "</text>";
+      }
+    });
+
+    nodes.forEach(function (n) {
+      var depth = n.stub ? -1 : n.path.length;
+      var on = !n.stub && depth <= litCount;
+      var cls = "node";
+      if (n.accept != null) cls += " accept";
+      if (on) cls += " on";
+      html += '<circle class="' + cls + '" cx="' + n.x + '" cy="' + n.y + '" r="14"></circle>';
+      html += '<text class="nlabel" x="' + n.x + '" y="' + n.y + '">' +
+        (n.path === "" ? "ε" : n.label) + "</text>";
+      if (n.accept != null) {
+        html += '<text class="elabel' + (on ? " on" : "") + '" x="' + (n.x + 28) + '" y="' + (n.y + 4) +
+          '">→ ' + n.accept + "</text>";
+      }
+    });
+
+    svg.innerHTML = html;
+  }
+
+  function renderTrieDemo() {
+    var words = document.getElementById("trie-words");
+    words.innerHTML = DIGITS.map(function (d) {
+      return '<button class="chip' + (d[0] === trieWord ? " on" : "") + '" data-w="' + d[0] + '">' +
+        d[0] + " → " + d[1] + "</button>";
+    }).join("");
+    Array.prototype.forEach.call(words.querySelectorAll("button"), function (btn) {
+      btn.onclick = function () {
+        trieWord = btn.getAttribute("data-w");
+        trieStep = 0;
+        // pick a haystack that contains the word
+        if (trieWord === "eight" || trieWord === "two") { trieHay = "eightwo"; trieFrom = trieWord === "two" ? 4 : 0; }
+        else if (trieWord === "one") { trieHay = "twone"; trieFrom = 2; }
+        else if (trieWord === "three") { trieHay = "eightwothree"; trieFrom = 7; }
+        else if (trieWord === "four") { trieHay = "xtwone3four"; trieFrom = 7; }
+        else if (trieWord === "nine") { trieHay = "two1nine"; trieFrom = 4; }
+        else if (trieWord === "seven") { trieHay = "4nineeightseven2"; trieFrom = 10; }
+        else if (trieWord === "six") { trieHay = "7pqrstsixteen"; trieFrom = 6; }
+        else if (trieWord === "five") { trieHay = "five3"; trieFrom = 0; }
+        else { trieHay = trieWord; trieFrom = 0; }
+        renderTrieDemo();
+      };
+    });
+
+    document.getElementById("trie-haystack-label").textContent = trieHay;
+    drawFocusedTrie(trieWord, trieStep);
+
+    var tape = "";
+    var curIdx = trieFrom + trieStep; // next letter to read (or just past the word)
+    for (var i = 0; i < trieHay.length; i++) {
+      var cls = "cell";
+      if (i >= trieFrom && i < trieFrom + trieStep) cls += " used";
+      if (trieStep < trieWord.length && i === curIdx) cls += " cur";
+      if (trieStep >= trieWord.length && i >= trieFrom && i < trieFrom + trieWord.length) cls += " used";
+      tape += '<span class="' + cls + '">' + esc(trieHay[i]) + "</span>";
+    }
+    document.getElementById("trie-tape").innerHTML = tape;
+
+    var status = document.getElementById("trie-status");
+    if (trieStep === 0) {
+      status.innerHTML = "At the root (ε). Next letter to read from index <b>" + trieFrom +
+        "</b> is <span class='mono'>" + esc(trieHay[trieFrom] || "∅") + "</span>.";
+    } else if (trieStep < trieWord.length) {
+      status.innerHTML = "Consumed <span class='mono'>" + esc(trieWord.slice(0, trieStep)) +
+        "</span>. Still inside the trie — not an accept node yet. Read next: <span class='mono'>" +
+        esc(trieWord[trieStep]) + "</span>.";
+    } else {
+      var val = DIGITS.filter(function (d) { return d[0] === trieWord; })[0][1];
+      status.innerHTML = "<span class='kept'>Accept!</span> Path <span class='mono'>" + esc(trieWord) +
+        "</span> is a complete keyword → emit digit <b>" + val +
+        "</b>. The outer scan will still advance only one character from the start index, so overlaps remain visible.";
+    }
+
+    document.getElementById("trie-next").disabled = trieStep >= trieWord.length;
+  }
+
+  document.getElementById("trie-reset").onclick = function () {
+    trieStep = 0; renderTrieDemo();
+  };
+  document.getElementById("trie-next").onclick = function () {
+    if (trieStep < trieWord.length) trieStep++;
+    renderTrieDemo();
+  };
+
+  // ---- 4. line walk --------------------------------------------------
+  var lineIdx = 1; // eightwothree by default — the best teaching line
+  var walkSteps = [];
+  var walkCur = 0;
+  var playTimer = null;
+
+  function buildWalkSteps(line, showMisses) {
+    var steps = [];
+    var digits = [];
+    steps.push({
+      kind: "start",
+      i: -1,
+      span: null,
+      digits: [],
+      emit: null,
+      caption: "Line <span class='mono'>" + esc(line) + "</span>. Cursor starts at <b>i = 0</b>. We will try a match at every index.",
+      why: "Remember: after any try, success or fail, i becomes i+1. We never jump past a matched word."
+    });
+
+    for (var i = 0; i < line.length; i++) {
+      var hit = digitAt(line, i, true);
+      if (hit) {
+        digits = digits.concat([hit.value]);
+        steps.push({
+          kind: "hit",
+          i: i,
+          span: [i, hit.end],
+          digits: digits.slice(),
+          emit: hit.value,
+          caption: "i = <b>" + i + "</b>: " +
+            (hit.kind === "ascii"
+              ? "ASCII digit <span class='mono'>" + esc(hit.word) + "</span>"
+              : "trie matches <span class='mono'>" + esc(hit.word) + "</span>") +
+            " → emit <span class='kept'>" + hit.value + "</span>.",
+          why: hit.kind === "word"
+            ? "Matched span is indices [" + i + ", " + (hit.end - 1) + "], but the cursor only moves to i = " + (i + 1) +
+              " next — so a later word can still start inside this span."
+            : "ASCII digits are length 1, so advancing by one simply moves to the next character."
+        });
+      } else if (showMisses) {
+        steps.push({
+          kind: "miss",
+          i: i,
+          span: null,
+          digits: digits.slice(),
+          emit: null,
+          caption: "i = <b>" + i + "</b>: <span class='mono'>" + esc(line[i]) +
+            "</span> — neither an ASCII digit nor the start of a spelled word.",
+          why: "A miss still advances by one. Most characters on a real line look like this."
+        });
+      }
+    }
+
+    var val = calibration(digits);
+    steps.push({
+      kind: "done",
+      i: line.length,
+      span: null,
+      digits: digits.slice(),
+      emit: null,
+      value: val,
+      caption: "End of line. Digits <span class='mono'>[" + digits.join(", ") + "]</span> → first <b>" +
+        digits[0] + "</b>, last <b>" + digits[digits.length - 1] + "</b> → calibration <span class='kept'>" + val + "</span>.",
+      why: "That value is what this line contributes to the part&nbsp;2 sum."
+    });
+    return steps;
+  }
+
+  function renderWalk() {
+    var line = EXAMPLE_LINES[lineIdx];
+    var pick = document.getElementById("line-pick");
+    pick.innerHTML = EXAMPLE_LINES.map(function (l, i) {
+      return '<button class="chip' + (i === lineIdx ? " on" : "") + '" data-i="' + i + '">' +
+        esc(l) + "</button>";
+    }).join("");
+    Array.prototype.forEach.call(pick.querySelectorAll("button"), function (btn) {
+      btn.onclick = function () {
+        lineIdx = +btn.getAttribute("data-i");
+        rebuildWalk();
+      };
+    });
+
+    var s = walkSteps[walkCur];
+    document.getElementById("counter").textContent = "step " + (walkCur + 1) + " / " + walkSteps.length;
+    document.getElementById("prev").disabled = walkCur === 0;
+    document.getElementById("next").disabled = walkCur === walkSteps.length - 1;
+    document.getElementById("caption").innerHTML = s.caption;
+
+    var why = document.getElementById("why");
+    if (s.why) { why.hidden = false; why.innerHTML = s.why; }
+    else why.hidden = true;
+
+    var tape = "";
+    for (var i = 0; i < line.length; i++) {
+      var cls = "cell";
+      if (s.i > i) cls += " past";
+      if (s.i === i) cls += " cur";
+      if (s.span && i >= s.span[0] && i < s.span[1]) cls += " span";
+      tape += '<span class="' + cls + '">' + esc(line[i]) + "</span>";
+    }
+    document.getElementById("walk-tape").innerHTML = tape;
+
+    var toks = document.getElementById("toks");
+    if (!s.digits.length) toks.innerHTML = '<span class="tok empty">none yet</span>';
+    else {
+      toks.innerHTML = s.digits.map(function (d, idx) {
+        var neu = s.emit != null && idx === s.digits.length - 1 && s.kind === "hit";
+        return '<span class="tok' + (neu ? " new" : "") + '">' + d + "</span>";
+      }).join("");
+    }
+
+    var cal = document.getElementById("cal");
+    if (s.kind === "done" && s.value != null) {
+      cal.innerHTML = "calibration <span class='big'>" + s.value + "</span>";
+    } else if (s.digits.length) {
+      cal.innerHTML = "so far · first <b>" + s.digits[0] + "</b>" +
+        (s.digits.length > 1 ? ", last <b>" + s.digits[s.digits.length - 1] + "</b>" : " (only digit so far)") +
+        " → <span class='mono'>" + (s.digits[0] * 10 + s.digits[s.digits.length - 1]) + "</span> if we stopped now";
+    } else {
+      cal.innerHTML = "calibration <span class='big'>—</span>";
+    }
+  }
+
+  function stopPlay() {
+    if (playTimer) clearInterval(playTimer);
+    playTimer = null;
+    document.getElementById("play").innerHTML = "▶ Play";
+  }
+  function goWalk(n) {
+    stopPlay();
+    walkCur = Math.max(0, Math.min(walkSteps.length - 1, n));
+    renderWalk();
+  }
+  function rebuildWalk() {
+    walkSteps = buildWalkSteps(EXAMPLE_LINES[lineIdx], document.getElementById("show-misses").checked);
+    walkCur = 0;
+    stopPlay();
+    renderWalk();
+  }
+
+  document.getElementById("reset").onclick = function () { goWalk(0); };
+  document.getElementById("prev").onclick = function () { goWalk(walkCur - 1); };
+  document.getElementById("next").onclick = function () { goWalk(walkCur + 1); };
+  document.getElementById("end").onclick = function () { goWalk(walkSteps.length - 1); };
+  document.getElementById("show-misses").onchange = rebuildWalk;
+  document.getElementById("play").onclick = function () {
+    if (playTimer) { stopPlay(); return; }
+    if (walkCur === walkSteps.length - 1) walkCur = 0;
+    document.getElementById("play").innerHTML = "❙❙ Pause";
+    playTimer = setInterval(function () {
+      if (walkCur >= walkSteps.length - 1) { stopPlay(); renderWalk(); return; }
+      walkCur++;
+      renderWalk();
+    }, 900);
+  };
+  document.addEventListener("keydown", function (e) {
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+    if (e.key === "ArrowRight") goWalk(walkCur + 1);
+    else if (e.key === "ArrowLeft") goWalk(walkCur - 1);
+  });
+
+  // ---- 5. summary ----------------------------------------------------
+  function renderSummary() {
+    var body = document.querySelector("#sum-table tbody");
+    var total = 0;
+    var rows = EXAMPLE_LINES.map(function (line, i) {
+      var hits = allDigits(line, true);
+      var digs = hits.map(function (h) { return h.d.value; });
+      var val = calibration(digs);
+      total += val;
+      var annotated = "";
+      var first = hits[0], last = hits[hits.length - 1];
+      for (var p = 0; p < line.length; p++) {
+        var inFirst = p >= first.i && p < first.d.end;
+        var inLast = p >= last.i && p < last.d.end;
+        var cls = "";
+        if (inFirst && inLast && first !== last) cls = "hl a"; // overlap: prefer first color
+        else if (inFirst) cls = "hl a";
+        else if (inLast) cls = "hl b";
+        annotated += cls
+          ? "<span class='" + cls + "'>" + esc(line[p]) + "</span>"
+          : esc(line[p]);
+      }
+      return "<tr><td class='num'>" + (i + 1) + "</td><td class='mono'>" + annotated +
+        "</td><td class='mono'>[" + digs.join(", ") + "]</td><td class='num'>" + val + "</td></tr>";
+    }).join("");
+    rows += "<tr class='total'><td></td><td colspan='2'>Sum of calibration values</td><td class='num'>" +
+      total + "</td></tr>";
+    body.innerHTML = rows;
+  }
+
+  // boot
+  renderTrap();
+  renderTrieDemo();
+  rebuildWalk();
+  renderSummary();
+})();
+</script>

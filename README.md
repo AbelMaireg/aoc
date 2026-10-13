@@ -7,6 +7,8 @@ My Advent of Code solutions, one directory per year:
 - [2024](2024/)
 - [2025](2025/)
 
+Step-through HTML explainers for selected puzzles live in [`visuals/`](visuals/index.html) (hub for every year).
+
 ## Layout
 
 This is a single Cargo workspace, so every year shares one `target/` build cache and one `Cargo.lock`.

@@ -1,0 +1,281 @@
+<title>AoC 2023 Visualisations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  /* ==== shared: theme tokens (see _template.html) ====================== */
+  :root {
+    --bg: #f4efe3;
+    --surface: #fbf8f0;
+    --surface-2: #ece3d0;
+    --ink: #2a2320;
+    --ink-soft: #6d6155;
+    --line: #dccfb7;
+    --amber: #b9772e;
+    --amber-line: #d8a054;
+    --amber-wash: #f2e3c9;
+    --teal: #2f7d6f;
+    --teal-wash: #d7e8e2;
+    --pos: #5c7d35;
+    --neg: #b0533e;
+    --shadow: 0 1px 2px rgba(42,35,32,.06), 0 8px 24px -12px rgba(42,35,32,.18);
+  }
+  :root:not([data-theme="light"]) {
+    @media (prefers-color-scheme: dark) {
+      --bg: #191512;
+      --surface: #221d18;
+      --surface-2: #2d251d;
+      --ink: #ece2d1;
+      --ink-soft: #9f9080;
+      --line: #392f26;
+      --amber: #e3a75c;
+      --amber-line: #7a5a30;
+      --amber-wash: #3d2f1e;
+      --teal: #5fb0a0;
+      --teal-wash: #1f342f;
+      --pos: #9bbd6f;
+      --neg: #d67c65;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 30px -14px rgba(0,0,0,.55);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #191512;
+    --surface: #221d18;
+    --surface-2: #2d251d;
+    --ink: #ece2d1;
+    --ink-soft: #9f9080;
+    --line: #392f26;
+    --amber: #e3a75c;
+    --amber-line: #7a5a30;
+    --amber-wash: #3d2f1e;
+    --teal: #5fb0a0;
+    --teal-wash: #1f342f;
+    --pos: #9bbd6f;
+    --neg: #d67c65;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 30px -14px rgba(0,0,0,.55);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", system-ui, sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    min-height: 100vh;
+  }
+
+  .sidenav {
+    flex: none;
+    width: 232px;
+    box-sizing: border-box;
+    border-right: 1px solid var(--line);
+    background: var(--surface);
+    padding: 1.5rem 1.15rem 2rem;
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .sidenav .brand {
+    display: block;
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 600;
+    font-size: 1.02rem;
+    color: var(--ink);
+    text-decoration: none;
+    margin-bottom: .2rem;
+  }
+  .sidenav .sub {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .7rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 1.1rem;
+  }
+  .sidenav ul { list-style: none; margin: 0 0 1.1rem; padding: 0; }
+  .sidenav li + li { margin-top: .15rem; }
+  .sidenav a.navlink {
+    display: block;
+    padding: .5rem .6rem;
+    border-radius: 7px;
+    text-decoration: none;
+    color: var(--ink-soft);
+    font-size: .87rem;
+    line-height: 1.35;
+    transition: background .15s, color .15s;
+  }
+  .sidenav a.navlink .d {
+    display: block;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .7rem;
+    letter-spacing: .06em;
+    color: var(--amber);
+  }
+  .sidenav a.navlink:hover { background: var(--surface-2); color: var(--ink); }
+  .sidenav a.navlink.current { background: var(--amber-wash); color: var(--ink); font-weight: 600; }
+  .sidenav a.navlink.current .d { color: var(--amber); }
+  .sidenav .allvis {
+    display: inline-block;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .78rem;
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+  .sidenav .allvis:hover { color: var(--amber); }
+  .mainpane { flex: 1 1 auto; min-width: 0; }
+
+  @media (max-width: 880px) {
+    body { display: block; }
+    .sidenav {
+      position: static;
+      width: auto;
+      height: auto;
+      border-right: none;
+      border-bottom: 1px solid var(--line);
+    }
+    .sidenav .sub, .sidenav .allvis { display: none; }
+    .sidenav ul { display: flex; gap: .4rem; overflow-x: auto; margin: 0; padding-bottom: .2rem; }
+    .sidenav li + li { margin-top: 0; }
+    .sidenav a.navlink { white-space: nowrap; padding: .45rem .7rem; }
+    .sidenav a.navlink .d { display: inline; margin-right: .35rem; }
+  }
+
+  .wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: clamp(1.5rem, 3vw, 3rem) clamp(1rem, 5vw, 4rem) 5rem;
+  }
+  header p { max-width: 68ch; }
+
+  h1, h2, h3 {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 600;
+    text-wrap: balance;
+    line-height: 1.15;
+    margin: 0;
+  }
+  h1 { font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -0.01em; }
+  p { margin: 0 0 1rem; max-width: 64ch; }
+  a { color: var(--amber); }
+
+  .eyebrow {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .74rem;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin: 0 0 .9rem;
+  }
+  .lede { font-size: 1.12rem; color: var(--ink-soft); }
+
+  header { margin-bottom: 3rem; }
+  .mono { font-family: "IBM Plex Mono", monospace; }
+
+  .viscards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.1rem;
+  }
+  .viscard {
+    display: block;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    padding: 1.3rem 1.4rem 1.5rem;
+    text-decoration: none;
+    color: inherit;
+    transition: transform .15s, border-color .15s;
+  }
+  .viscard:hover { border-color: var(--amber-line); transform: translateY(-2px); }
+  .viscard .day {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .78rem;
+    letter-spacing: .1em;
+    color: var(--amber);
+  }
+  .viscard h2 { font-size: 1.3rem; margin: .4rem 0 .5rem; }
+  .viscard p {
+    font-size: .92rem;
+    color: var(--ink-soft);
+    margin: 0 0 .9rem;
+  }
+  .viscard .tag {
+    display: inline-block;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .74rem;
+    color: var(--ink-soft);
+    background: var(--surface-2);
+    border-radius: 5px;
+    padding: .15em .5em;
+    margin: 0 .35em .35em 0;
+  }
+  .viscard .go {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .82rem;
+    color: var(--amber);
+  }
+
+  .empty-note {
+    margin-top: 2.5rem;
+    padding: 1rem 1.2rem;
+    border: 1px dashed var(--line);
+    border-radius: 10px;
+    font-size: .88rem;
+    color: var(--ink-soft);
+  }
+
+  footer {
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+    font-size: .85rem;
+    color: var(--ink-soft);
+  }
+  footer code { font-family: "IBM Plex Mono", monospace; }
+  footer a { color: var(--amber); }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+
+<nav class="sidenav" aria-label="Visualisation list">
+  <a class="brand" href="index.html">Advent of Code 2023</a>
+  <div class="sub">Visualisations</div>
+  <ul>
+    <li><a class="navlink" href="1.html"><span class="d">Day 01</span>Trebuchet?!</a></li>
+  </ul>
+  <a class="allvis" href="../../../visuals/index.html">&larr; All visuals</a>
+</nav>
+<div class="mainpane">
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Advent of Code 2023 · <a href="../../../visuals/index.html">all years</a></p>
+    <h1>Visual walkthroughs</h1>
+    <p class="lede">Step-through explainers for a few of this year's puzzles &mdash; paste your own input where the puzzle allows it and watch the algorithm run over it, one step at a time. See the <a href="../../../visuals/index.html">all-years hub</a> for every walkthrough in the repo.</p>
+  </header>
+
+  <div class="viscards">
+    <a class="viscard" href="1.html">
+      <span class="day">Day 01</span>
+      <h2>Trebuchet?!</h2>
+      <p>Why string-replace fails on overlaps like <span class="mono">eightwo</span>, how a digit-word trie matches keywords, and a line scan that always advances by one.</p>
+      <span class="tag">overlap trap</span><span class="tag">trie</span>
+      <div class="go">Open walkthrough &rarr;</div>
+    </a>
+  </div>
+
+  <p class="empty-note">Not every day has a walkthrough here &mdash; these cover the puzzles where watching the algorithm run adds something a description can't. New ones get added to this page and to the sidebar on every existing page as they're written.</p>
+
+  <footer>
+    Each walkthrough lives at <code>data/visuals/&lt;day&gt;.html</code> and mirrors the Rust solver in <code>src/bin/2023-&lt;day&gt;.rs</code>.
+    &middot; <a href="../../../visuals/index.html">All years</a>
+    &middot; <a href="https://adventofcode.com/2023">Advent of Code 2023</a>.
+  </footer>
+</div>
+</div>

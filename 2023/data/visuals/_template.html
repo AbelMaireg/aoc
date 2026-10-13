@@ -1,0 +1,501 @@
+<!--
+  ============================================================================
+  Advent of Code 2023 — visualisation template
+  ============================================================================
+  A reusable skeleton for the step-through algorithm visualisations in this
+  folder (see 1.html for a full worked example).
+
+  HOW TO USE
+  ----------
+  1. Copy this file to `data/visuals/<day>.html`.
+  2. Fill every {{PLACEHOLDER}} and the three content slots:
+       - SLOT: day-specific CSS      (masks, result diagram, …)
+       - SLOT: page body             (sections between <header> and <footer>)
+       - SLOT: day-specific script   (build `steps`, implement `renderStep`)
+  3. Fill the SLOT: nav list — add an <li> for this day (see its comment,
+     just above <nav class="sidenav">) — and add the same <li> to every
+     other visual's <nav> and to index.html's card grid.
+  4. Keep the shared blocks (theme tokens, typography, sidebar nav, .viz
+     player, .dp table, StepPlayer) untouched so every day stays visually
+     consistent.
+
+  The shared script exposes `StepPlayer(steps, renderStep)` which wires up the
+  Reset / Prev / Next / Play / Skip buttons, the step counter, arrow-key
+  navigation and the play loop. `renderStep(step, index)` is yours to write.
+  ============================================================================
+-->
+<title>{{PAGE_TITLE}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  /* ==== shared: theme tokens ============================================= */
+  :root {
+    --bg: #f4efe3;
+    --surface: #fbf8f0;
+    --surface-2: #ece3d0;
+    --ink: #2a2320;
+    --ink-soft: #6d6155;
+    --line: #dccfb7;
+    --amber: #b9772e;
+    --amber-line: #d8a054;
+    --amber-wash: #f2e3c9;
+    --teal: #2f7d6f;
+    --teal-wash: #d7e8e2;
+    --pos: #5c7d35;
+    --neg: #b0533e;
+    --shadow: 0 1px 2px rgba(42,35,32,.06), 0 8px 24px -12px rgba(42,35,32,.18);
+  }
+  :root:not([data-theme="light"]) {
+    @media (prefers-color-scheme: dark) {
+      --bg: #191512;
+      --surface: #221d18;
+      --surface-2: #2d251d;
+      --ink: #ece2d1;
+      --ink-soft: #9f9080;
+      --line: #392f26;
+      --amber: #e3a75c;
+      --amber-line: #7a5a30;
+      --amber-wash: #3d2f1e;
+      --teal: #5fb0a0;
+      --teal-wash: #1f342f;
+      --pos: #9bbd6f;
+      --neg: #d67c65;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 30px -14px rgba(0,0,0,.55);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #191512;
+    --surface: #221d18;
+    --surface-2: #2d251d;
+    --ink: #ece2d1;
+    --ink-soft: #9f9080;
+    --line: #392f26;
+    --amber: #e3a75c;
+    --amber-line: #7a5a30;
+    --amber-wash: #3d2f1e;
+    --teal: #5fb0a0;
+    --teal-wash: #1f342f;
+    --pos: #9bbd6f;
+    --neg: #d67c65;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 30px -14px rgba(0,0,0,.55);
+  }
+
+  /* ==== shared: base typography ========================================= */
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", system-ui, sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* ==== shared: sidebar navigation =====================================
+     Keep this block, {{NAV_LIST}} in the body, and the {{NAV_LIST}} in
+     index.html in sync whenever a new day is added. */
+  .sidenav {
+    flex: none;
+    width: 232px;
+    box-sizing: border-box;
+    border-right: 1px solid var(--line);
+    background: var(--surface);
+    padding: 1.5rem 1.15rem 2rem;
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .sidenav .brand {
+    display: block;
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 600;
+    font-size: 1.02rem;
+    color: var(--ink);
+    text-decoration: none;
+    margin-bottom: .2rem;
+  }
+  .sidenav .sub {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .7rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 1.1rem;
+  }
+  .sidenav ul { list-style: none; margin: 0 0 1.1rem; padding: 0; }
+  .sidenav li + li { margin-top: .15rem; }
+  .sidenav a.navlink {
+    display: block;
+    padding: .5rem .6rem;
+    border-radius: 7px;
+    text-decoration: none;
+    color: var(--ink-soft);
+    font-size: .87rem;
+    line-height: 1.35;
+    transition: background .15s, color .15s;
+  }
+  .sidenav a.navlink .d {
+    display: block;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .7rem;
+    letter-spacing: .06em;
+    color: var(--amber);
+  }
+  .sidenav a.navlink:hover { background: var(--surface-2); color: var(--ink); }
+  .sidenav a.navlink.current { background: var(--amber-wash); color: var(--ink); font-weight: 600; }
+  .sidenav a.navlink.current .d { color: var(--amber); }
+  .sidenav .allvis {
+    display: inline-block;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .78rem;
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+  .sidenav .allvis:hover { color: var(--amber); }
+  .mainpane { flex: 1 1 auto; min-width: 0; }
+
+  @media (max-width: 880px) {
+    body { display: block; }
+    .sidenav {
+      position: static;
+      width: auto;
+      height: auto;
+      border-right: none;
+      border-bottom: 1px solid var(--line);
+    }
+    .sidenav .sub, .sidenav .allvis { display: none; }
+    .sidenav ul { display: flex; gap: .4rem; overflow-x: auto; margin: 0; padding-bottom: .2rem; }
+    .sidenav li + li { margin-top: 0; }
+    .sidenav a.navlink { white-space: nowrap; padding: .45rem .7rem; }
+    .sidenav a.navlink .d { display: inline; margin-right: .35rem; }
+  }
+
+  /* Fluid width: the page uses the screen, wide tables/diagrams get room.
+     Running prose is kept readable per-element (rule below), not by a
+     narrow page. */
+  .wrap {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: clamp(1.5rem, 3vw, 3rem) clamp(1rem, 5vw, 4rem) 5rem;
+  }
+  header p, section > p, .algo > p { max-width: 68ch; }
+
+  h1, h2, h3 {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 600;
+    text-wrap: balance;
+    line-height: 1.15;
+    margin: 0;
+  }
+  h1 { font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -0.01em; }
+  h2 { font-size: clamp(1.35rem, 3vw, 1.7rem); margin-bottom: .5rem; }
+  h3 { font-size: 1.05rem; font-weight: 600; }
+  p { margin: 0 0 1rem; max-width: 64ch; }
+  a { color: var(--amber); }
+
+  .eyebrow {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .74rem;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin: 0 0 .9rem;
+  }
+  .eyebrow a { color: inherit; text-underline-offset: 3px; }
+  .lede { font-size: 1.12rem; color: var(--ink-soft); }
+
+  header { margin-bottom: 3.5rem; }
+  section { margin-bottom: 3.25rem; }
+
+  .mono { font-family: "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums; }
+  .pos { color: var(--pos); }
+  .neg { color: var(--neg); }
+
+  /* ==== shared: panels + two-column layout ============================== */
+  /* The page is fluid; content blocks that don't need the full width cap
+     themselves (efficient use of the screen, not a fixed page). */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+    max-width: 1200px;
+  }
+  @media (min-width: 760px) {
+    .grid-2 { grid-template-columns: 0.9fr 1.1fr; align-items: start; }
+  }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 1.1rem 1.2rem 1.25rem;
+    box-shadow: var(--shadow);
+  }
+  .panel h3 { margin-bottom: .75rem; }
+
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  .ledger td { padding: .18rem 0; color: var(--ink-soft); }
+  .ledger td:last-child { text-align: right; font-family: "IBM Plex Mono", monospace; }
+  .ledger .who { color: var(--ink); }
+
+  .matrix { font-family: "IBM Plex Mono", monospace; font-size: .92rem; }
+  .matrix th, .matrix td {
+    padding: .5rem .35rem;
+    text-align: center;
+    border: 1px solid var(--line);
+  }
+  .matrix th { color: var(--ink-soft); font-weight: 500; background: var(--surface-2); }
+  .matrix td.diag { background: var(--surface-2); color: var(--ink-soft); }
+  .derive { margin-top: .8rem; font-size: .86rem; color: var(--ink-soft); }
+  .derive .mono { color: var(--ink); }
+
+  /* ==== shared: step visualiser shell ================================== */
+  .viz {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    flex-wrap: wrap;
+    padding: .85rem 1rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-2);
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+  button {
+    font: inherit;
+    font-size: .88rem;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: .4rem .8rem;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+  }
+  button:hover { border-color: var(--amber-line); }
+  button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  button.primary { background: var(--amber); border-color: var(--amber); color: #fff; }
+  :root[data-theme="dark"] button.primary,
+  :root:not([data-theme="light"]) button.primary { color: #201a12; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) button.primary { color: #201a12; }
+  }
+  button:disabled { opacity: .4; cursor: default; }
+  .counter {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .82rem;
+    color: var(--ink-soft);
+    margin-left: auto;
+  }
+
+  .stage { padding: 1.15rem 1.15rem 1.4rem; }
+
+  .caption {
+    min-height: 3.2em;
+    font-size: .97rem;
+    padding: .1rem .1rem 1rem;
+    color: var(--ink);
+  }
+  .caption b { color: var(--amber); font-weight: 600; }
+  .caption .kept { color: var(--pos); font-weight: 600; }
+  .caption .drop { color: var(--neg); font-weight: 600; }
+
+  /* ==== shared: DP table ============================================== */
+  .dpscroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 9px; }
+  table.dp {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 460px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .84rem;
+  }
+  table.dp th, table.dp td {
+    padding: .32rem .5rem;
+    text-align: center;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  table.dp thead th {
+    background: var(--surface-2);
+    color: var(--ink-soft);
+    font-weight: 500;
+    position: sticky; top: 0;
+  }
+  table.dp .rowlabel { text-align: right; color: var(--ink-soft); }
+  table.dp .rowlabel .setmini { font-size: .7rem; opacity: .8; }
+  table.dp tr.dim td, table.dp tr.dim .rowlabel { opacity: .32; }
+  table.dp tr.maskrow td { background: var(--amber-wash); }
+  table.dp tr.newrow td { background: var(--teal-wash); }
+  table.dp td.src { outline: 2px solid var(--amber); outline-offset: -2px; color: var(--amber); font-weight: 600; }
+  table.dp td.tgt { outline: 2px dashed var(--teal); outline-offset: -2px; }
+  table.dp td.flash { background: var(--pos) !important; color: #fff; }
+  table.dp td.empty { color: var(--ink-soft); opacity: .5; }
+
+  .legend {
+    display: flex; gap: 1rem 1.4rem; flex-wrap: wrap;
+    font-size: .8rem; color: var(--ink-soft);
+    margin-top: .8rem;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: .4rem; }
+  .sw { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--line); display: inline-block; }
+  .sw.mask { background: var(--amber-wash); }
+  .sw.new { background: var(--teal-wash); }
+  .sw.src { outline: 2px solid var(--amber); outline-offset: -2px; background: var(--surface); }
+  .sw.flash { background: var(--pos); }
+
+  /* ==== shared: footer ================================================ */
+  footer {
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+    font-size: .85rem;
+    color: var(--ink-soft);
+  }
+  footer code { font-family: "IBM Plex Mono", monospace; }
+  footer a { color: var(--amber); }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+
+  /* ==== SLOT: day-specific CSS ======================================== */
+  /* {{DAY_CSS}} */
+</style>
+
+<!-- ==== SLOT: nav list — copy the <li> entries from an existing day's
+     file, add one for this day, and mark this day's link "current" ==== -->
+<nav class="sidenav" aria-label="Visualisation list">
+  <a class="brand" href="index.html">Advent of Code 2023</a>
+  <div class="sub">Visualisations</div>
+  <ul>
+    <li><a class="navlink" href="1.html"><span class="d">Day 01</span>Trebuchet?!</a></li>
+    <li><a class="navlink current" href="{{DAY}}.html"><span class="d">Day {{DAY_PADDED}}</span>{{H1_TITLE}}</a></li>
+  </ul>
+  <a class="allvis" href="../../../visuals/index.html">&larr; All visuals</a>
+</nav>
+<div class="mainpane">
+<div class="wrap">
+  <header>
+    <p class="eyebrow">
+      Advent of Code 2023 · Day {{DAY}} ·
+      <a href="https://adventofcode.com/2023/day/{{DAY}}">read the puzzle&nbsp;&rarr;</a>
+    </p>
+    <h1>{{H1_TITLE}}</h1>
+    <p class="lede">{{LEDE}}</p>
+  </header>
+
+  <!-- ==== SLOT: page body =============================================
+       Sections go here. A typical layout:
+         <section> — the example data (ledger + matrix in .grid-2)
+         <section> — the algorithm, with the .viz block below
+         <section> — the result (diagram + numbers)
+  ================================================================== -->
+  {{BODY}}
+
+  <!-- Reusable visualiser shell. Drop this inside the "algorithm" section. -->
+  <div class="viz">
+    <div class="controls">
+      <button id="reset">&#8634; Reset</button>
+      <button id="prev">&#8592; Prev</button>
+      <button id="next" class="primary">Next &#8594;</button>
+      <button id="play">&#9654; Play</button>
+      <button id="end">Skip to end</button>
+      <span class="counter" id="counter">step 1 / 1</span>
+    </div>
+    <div class="stage">
+      <!-- day-specific widgets (mask bits, etc.) go here -->
+      <div class="caption" id="caption"></div>
+      <div class="dpscroll"><table class="dp" id="dp"></table></div>
+      <div class="legend">
+        <span><span class="sw mask"></span> current mask</span>
+        <span><span class="sw new"></span> extended mask</span>
+        <span><span class="sw src"></span> source cell</span>
+        <span><span class="sw flash"></span> value recorded</span>
+        <span><span class="mono">&middot;</span> unreachable</span>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    {{FOOTER}}
+    Worked from the Day&nbsp;{{DAY}} example in <code>data/examples/{{DAY_PADDED}}.txt</code>;
+    the Rust solver in <code>src/bin/2023-{{DAY_PADDED}}.rs</code> runs the same algorithm over the
+    puzzle input. &middot; <a href="https://adventofcode.com/2023/day/{{DAY}}">Puzzle text</a>.
+  </footer>
+</div>
+</div>
+
+<script>
+/* ==== shared: step player ==============================================
+   StepPlayer(steps, renderStep) wires the control bar to a step index and
+   calls renderStep(steps[i], i) whenever the index changes. Keyboard: arrow
+   left / right. Play advances every `intervalMs` (default 750).
+===================================================================== */
+function StepPlayer(steps, renderStep, opts) {
+  opts = opts || {};
+  var intervalMs = opts.intervalMs || 750;
+  var cur = 0, playing = false, playTimer = null;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var playBtn = $("play");
+
+  function render() {
+    $("counter").textContent = "step " + (cur + 1) + " / " + steps.length;
+    $("prev").disabled = cur === 0;
+    $("next").disabled = cur === steps.length - 1;
+    renderStep(steps[cur], cur);
+  }
+  function stop() {
+    playing = false;
+    if (playTimer) clearInterval(playTimer);
+    playTimer = null;
+    playBtn.innerHTML = "▶ Play";
+  }
+  function go(n) {
+    stop();
+    cur = Math.max(0, Math.min(steps.length - 1, n));
+    render();
+  }
+
+  $("next").onclick = function () { go(cur + 1); };
+  $("prev").onclick = function () { go(cur - 1); };
+  $("reset").onclick = function () { go(0); };
+  $("end").onclick = function () { go(steps.length - 1); };
+  playBtn.onclick = function () {
+    if (playing) { stop(); return; }
+    if (cur === steps.length - 1) cur = 0;
+    playing = true;
+    playBtn.innerHTML = "❙❙ Pause";
+    playTimer = setInterval(function () {
+      if (cur >= steps.length - 1) { stop(); render(); return; }
+      cur++; render();
+    }, intervalMs);
+  };
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight") go(cur + 1);
+    else if (e.key === "ArrowLeft") go(cur - 1);
+  });
+
+  render();
+  return { go: go, current: function () { return cur; } };
+}
+
+/* ==== SLOT: day-specific script =======================================
+   Build the `steps` array (each entry is a snapshot + metadata) and a
+   `renderStep(step, index)` that paints the DP table / widgets / caption,
+   then hand both to StepPlayer:
+
+     StepPlayer(steps, renderStep);
+================================================================== */
+</script>
