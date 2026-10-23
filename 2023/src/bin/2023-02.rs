@@ -1,80 +1,70 @@
+//! # Day 2 — Cube Conundrum
+//!
+//! Each line is a game: `Game 3: 8 green, 6 blue, 20 red; 5 blue, 4 red, 13 green`.
+//! An elf reveals handfuls of red/green/blue cubes from a bag, separated by `;`.
+//!
+//! ## Key observation
+//! Both parts only care about the **largest** count of each color in a game,
+//! so the `;` grouping never matters. One pass over the line keeping a running
+//! `[red, green, blue]` max is enough — no per-draw storage needed.
+//!
+//! ## Part 1
+//! A game is possible with 12 red, 13 green, 14 blue iff every max fits.
+//! Sum the IDs of possible games.
+//!
+//! ## Part 2
+//! The fewest cubes that make a game possible are exactly those maxes.
+//! Sum `red * green * blue` over all games.
+//!
+//! ## Parsing
+//! Scan bytes: digits build a number, and the first letter after a number
+//! (`r`/`g`/`b`) names its color. Resetting the number to 0 afterwards means
+//! later letters (the `r` in `green`, the `b` in `blue`…) are ignored.
+
 advent_of_code::solution!(2);
 
-#[derive(Debug, Default)]
-struct Game {
-    draws: Vec<Vec<[u32; 3]>>, // [red, green, blue][]
-}
+/// Game ID and the largest count of each color seen: `[red, green, blue]`.
+fn games(input: &str) -> impl Iterator<Item = (u32, [u32; 3])> + '_ {
+    input.lines().map(|line| {
+        let (header, draws) = line.split_once(':').unwrap();
+        let id = header["Game ".len()..].parse().unwrap();
 
-impl Game {
-    fn from_str(input: &str) -> Self {
-        let draws = input
-            .lines()
-            .map(|line| {
-                line.split([':', ';'])
-                    .skip(1)
-                    .map(|draw| {
-                        let mut colors = [0u32; 3];
-                        for c in draw.split(',') {
-                            let (count, color) = c.trim().split_once(' ').unwrap();
-                            let count = count.parse().unwrap();
-                            match color {
-                                "red" => colors[0] = count,
-                                "green" => colors[1] = count,
-                                "blue" => colors[2] = count,
-                                _ => unreachable!(),
-                            }
-                        }
-                        colors
-                    })
-                    .collect()
-            })
-            .collect::<Vec<Vec<[u32; 3]>>>();
-
-        Self { draws }
-    }
-
-    /// config: [red, green, blue]
-    fn possible_for(&self, config: [u32; 3]) -> u32 {
-        self.draws
-            .iter()
-            .enumerate()
-            .filter_map(|(idx, game)| {
-                if game
-                    .iter()
-                    .all(|draws| config.iter().zip(draws).all(|(c, b)| c >= b))
-                {
-                    Some(idx as u32 + 1)
-                } else {
-                    None
+        let mut max = [0; 3];
+        let mut n = 0;
+        for b in draws.bytes() {
+            let color = match b {
+                b'0'..=b'9' => {
+                    n = n * 10 + (b - b'0') as u32;
+                    continue;
                 }
-            })
-            .sum()
-    }
-
-    fn power_sum(&self) -> u32 {
-        self.draws
-            .iter()
-            .map(|game| {
-                let mut maxs = [0, 0, 0];
-                game.iter().for_each(|draw| {
-                    maxs[0] = maxs[0].max(draw[0]);
-                    maxs[1] = maxs[1].max(draw[1]);
-                    maxs[2] = maxs[2].max(draw[2]);
-                });
-                maxs.iter().product::<u32>()
-            })
-            .sum::<u32>()
-    }
+                _ if n == 0 => continue,
+                b'r' => 0,
+                b'g' => 1,
+                b'b' => 2,
+                _ => continue, // the space between count and color
+            };
+            max[color] = max[color].max(n);
+            n = 0;
+        }
+        (id, max)
+    })
 }
 
 pub fn part_one(input: &str) -> Option<u32> {
-    let game = Game::from_str(input);
-    game.possible_for([12, 13, 14]).into()
+    const BAG: [u32; 3] = [12, 13, 14];
+
+    games(input)
+        .filter(|(_, max)| max.iter().zip(BAG).all(|(&m, b)| m <= b))
+        .map(|(id, _)| id)
+        .sum::<u32>()
+        .into()
 }
 
 pub fn part_two(input: &str) -> Option<u32> {
-    let game = Game::from_str(input);
-    game.power_sum().into()
+    games(input)
+        .map(|(_, max)| max.iter().product::<u32>())
+        .sum::<u32>()
+        .into()
 }
 
 #[cfg(test)]
