@@ -1,54 +1,46 @@
 advent_of_code::solution!(4);
 
-fn cards(input: &str) -> impl Iterator<Item = (impl Iterator<Item = u32>, Vec<u32>)> + '_ {
-    input.lines().map(|line| {
-        let mut it = line.split(&[':', '|'][..]);
-        it.next();
-        let winnings = it
-            .next()
-            .unwrap()
-            .split_whitespace()
-            .map(|i| i.parse::<u32>().unwrap());
+// Every number is < 100 and right-aligned in a 3-byte slot (" 41", "  4"),
+// so the layout is fixed: find the column offsets once from the first line,
+// decode each slot as (tens & 0xF) * 10 + (ones & 0xF) (' ' & 0xF == 0),
+// and intersect the two sides as u128 bitsets.
+fn matches(input: &str) -> impl Iterator<Item = u32> + '_ {
+    let bytes = input.as_bytes();
+    let width = bytes.iter().position(|&b| b == b'\n').unwrap_or(bytes.len());
+    let colon = bytes.iter().position(|&b| b == b':').unwrap();
+    let bar = bytes.iter().position(|&b| b == b'|').unwrap();
 
-        let matches = it
-            .next()
-            .unwrap()
-            .split_whitespace()
-            .map(|i| i.parse::<u32>().unwrap())
-            .collect();
+    let mask = |line: &[u8], from: usize, to: usize| {
+        (from..to).step_by(3).fold(0u128, |acc, i| {
+            acc | 1 << ((line[i + 2] & 0xF) * 10 + (line[i + 3] & 0xF))
+        })
+    };
 
-        (winnings, matches)
+    bytes.chunks(width + 1).map(move |line| {
+        let winning = mask(line, colon, bar - 2);
+        let have = mask(line, bar, width - 3);
+        (winning & have).count_ones()
     })
 }
 
 pub fn part_one(input: &str) -> Option<u32> {
-    cards(input)
-        .map(|set| {
-            let likes = set.0.filter(|i| set.1.contains(i)).count() as u32;
-            if likes == 0 {
-                return 0;
-            }
-            2u32.pow(likes.saturating_sub(1))
-        })
-        .sum::<u32>()
-        .into()
+    matches(input).map(|n| (1 << n) >> 1).sum::<u32>().into()
 }
 
 pub fn part_two(input: &str) -> Option<u32> {
-    let mut copies = vec![1; input.lines().count()];
+    let mut copies = [1u32; 256];
+    let mut total = 0;
 
-    cards(input).enumerate().for_each(|(idx, set)| {
-        let likes = set.0.filter(|i| set.1.contains(i)).count();
-        for i in (idx + 1)..=(idx + likes) {
-            if i < copies.len() {
-                copies[i] += copies[idx];
-            }
+    for (idx, n) in matches(input).enumerate() {
+        let c = copies[idx];
+        total += c;
+        for slot in &mut copies[idx + 1..=idx + n as usize] {
+            *slot += c;
         }
-    });
+    }
 
-    copies.iter().sum::<u32>().into()
+    total.into()
 }
-
 #[cfg(test)]
 mod tests {
     use super::*;
