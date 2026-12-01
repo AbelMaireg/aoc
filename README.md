@@ -6,6 +6,7 @@ My Advent of Code solutions, one directory per year:
 - [2023](2023/)
 - [2024](2024/)
 - [2025](2025/)
+- [2026](2026/)
 
 Step-through HTML explainers for selected puzzles live in [`visuals/`](visuals/index.html) (hub for every year).
 
