@@ -9,14 +9,10 @@ pub fn part_one(input: &str) -> Option<usize> {
             let idx = (0..pl).cycle();
 
             for (idx, ch) in idx.zip(barcode.chars()) {
-                if register[idx] == ch {
+                if register[idx] == ch || ch == '?' {
                     continue;
                 } else if register[idx] == '_' {
-                    if ch != '?' {
-                        register[idx] = ch;
-                    }
-                } else if ch == '?' {
-                    continue;
+                    register[idx] = ch;
                 } else {
                     continue 'pl;
                 }
@@ -40,14 +36,10 @@ pub fn part_two(input: &str) -> Option<usize> {
         let idx = (0..pl).cycle();
 
         for (idx, ch) in idx.zip(barcode) {
-            if register[idx] == ch {
+            if register[idx] == ch || ch == '?' {
                 continue;
             } else if register[idx] == '_' {
-                if ch != '?' {
-                    register[idx] = ch;
-                }
-            } else if ch == '?' {
-                continue;
+                register[idx] = ch;
             } else {
                 continue 'pl;
             }
