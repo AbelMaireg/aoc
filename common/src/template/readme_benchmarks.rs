@@ -3,7 +3,7 @@
 use std::{fs, io};
 
 use crate::template::timings::Timings;
-use crate::template::{Day, aoc_cli, bin_name_for};
+use crate::template::{Day, aoc_client, bin_name_for};
 
 static MARKER: &str = "<!--- benchmarking table --->";
 
@@ -97,7 +97,8 @@ pub fn update(timings: Timings) -> Result<(), Error> {
     let path = "README.md";
     let mut readme = String::from_utf8_lossy(&fs::read(path)?).to_string();
     let total_millis = timings.total_millis();
-    let year = aoc_cli::get_year().ok_or_else(|| Error::Parser("`AOC_YEAR` is not set.".into()))?;
+    let year =
+        aoc_client::get_year().ok_or_else(|| Error::Parser("`AOC_YEAR` is not set.".into()))?;
     update_content(&mut readme, timings, total_millis, year)?;
     fs::write(path, &readme)?;
     Ok(())

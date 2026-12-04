@@ -36,6 +36,17 @@ AOC_YEAR=2015 cargo all
 cargo time --store -y 2024
 ```
 
+## Session cookie
+
+`cargo download`, `cargo read` and `--submit` talk to adventofcode.com directly, so no external tool is needed. They authenticate with your `session` cookie, which is read from `AOC_SESSION` in the environment or in the root `.env` file (git ignores it):
+
+```sh
+echo AOC_SESSION=<value of the session cookie from your logged-in browser> >> .env
+cargo download 4
+```
+
+The cookie lasts about a month. If the site rejects it, copy a fresh one into `.env`.
+
 To run tests, use `cargo test` for every year, `cargo test -p aoc-2024` for one year, or `cargo test -p aoc-2024 --bin 2024-07` for one day.
 
 ## Adding a year

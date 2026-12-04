@@ -145,15 +145,7 @@ mod year {
     }
 
     fn from_dotenv(root: &Path) -> Option<String> {
-        let contents = fs::read_to_string(root.join(".env")).ok()?;
-        contents.lines().find_map(|line| {
-            let line = line.trim();
-            let (key, value) = line
-                .strip_prefix("export ")
-                .unwrap_or(line)
-                .split_once('=')?;
-            (key.trim() == "AOC_YEAR").then(|| value.trim().trim_matches(['"', '\'']).to_string())
-        })
+        advent_of_code::template::dotenv::get(root, "AOC_YEAR")
     }
 }
 

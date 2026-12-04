@@ -1,7 +1,8 @@
 use std::{env, fs};
 
-pub mod aoc_cli;
+pub mod aoc_client;
 pub mod commands;
+pub mod dotenv;
 pub mod runner;
 
 pub use day::*;
@@ -20,7 +21,7 @@ pub const ANSI_RESET: &str = "\x1b[0m";
 /// All years share one cargo workspace, so bin names carry the year to stay unique.
 #[must_use]
 pub fn bin_name(day: Day) -> String {
-    let year = aoc_cli::get_year().expect("`AOC_YEAR` is not set");
+    let year = aoc_client::get_year().expect("`AOC_YEAR` is not set");
     bin_name_for(year, day)
 }
 

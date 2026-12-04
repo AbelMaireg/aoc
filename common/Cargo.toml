@@ -19,3 +19,4 @@ chrono = { workspace = true, optional = true }
 dhat = { workspace = true, optional = true }
 pico-args.workspace = true
 tinyjson.workspace = true
+ureq.workspace = true
