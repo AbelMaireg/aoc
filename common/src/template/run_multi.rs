@@ -72,7 +72,7 @@ pub mod child_commands {
     use std::{
         io::{BufRead, BufReader},
         path::Path,
-        process::{Command, Stdio},
+        process::Stdio,
         thread,
     };
 
@@ -99,7 +99,7 @@ pub mod child_commands {
         // spawn child command with piped stdout/stderr.
         // forward output to stdout/stderr while grabbing stdout lines.
 
-        let mut cmd = Command::new("cargo")
+        let mut cmd = crate::template::child_cargo()
             .args(&args)
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())

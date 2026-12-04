@@ -84,3 +84,26 @@ macro_rules! solution {
         }
     };
 }
+
+/// A `cargo` command for spawning from inside a `cargo run` process.
+///
+/// Cargo sets `CARGO_MANIFEST_DIR`, `CARGO_PKG_*` and friends for the program it runs. A nested
+/// cargo would inherit them, and build scripts such as `ring`'s track `CARGO_MANIFEST_DIR`, so
+/// every dependency would rebuild whenever the value differs from a plain `cargo test` or
+/// `cargo build`. Strip them so both paths share one build cache.
+pub(crate) fn child_cargo() -> std::process::Command {
+    let mut cmd = std::process::Command::new("cargo");
+    for (key, _) in std::env::vars_os() {
+        let name = key.to_string_lossy();
+        if name == "CARGO_MANIFEST_DIR"
+            || name == "CARGO_MANIFEST_PATH"
+            || name == "CARGO_CRATE_NAME"
+            || name == "CARGO_PRIMARY_PACKAGE"
+            || name.starts_with("CARGO_PKG_")
+            || name.starts_with("CARGO_BIN_")
+        {
+            cmd.env_remove(&key);
+        }
+    }
+    cmd
+}
