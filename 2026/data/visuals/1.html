@@ -1,0 +1,673 @@
+<title>AoC 2026 day 01: Dusty Shed</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  /* ==== shared: theme tokens ============================================= */
+  :root {
+    --bg: #f4efe3;
+    --surface: #fbf8f0;
+    --surface-2: #ece3d0;
+    --ink: #2a2320;
+    --ink-soft: #6d6155;
+    --line: #dccfb7;
+    --amber: #b9772e;
+    --amber-line: #d8a054;
+    --amber-wash: #f2e3c9;
+    --teal: #2f7d6f;
+    --teal-wash: #d7e8e2;
+    --pos: #5c7d35;
+    --neg: #b0533e;
+    --shadow: 0 1px 2px rgba(42,35,32,.06), 0 8px 24px -12px rgba(42,35,32,.18);
+  }
+  :root:not([data-theme="light"]) {
+    @media (prefers-color-scheme: dark) {
+      --bg: #191512;
+      --surface: #221d18;
+      --surface-2: #2d251d;
+      --ink: #ece2d1;
+      --ink-soft: #9f9080;
+      --line: #392f26;
+      --amber: #e3a75c;
+      --amber-line: #7a5a30;
+      --amber-wash: #3d2f1e;
+      --teal: #5fb0a0;
+      --teal-wash: #1f342f;
+      --pos: #9bbd6f;
+      --neg: #d67c65;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 30px -14px rgba(0,0,0,.55);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #191512;
+    --surface: #221d18;
+    --surface-2: #2d251d;
+    --ink: #ece2d1;
+    --ink-soft: #9f9080;
+    --line: #392f26;
+    --amber: #e3a75c;
+    --amber-line: #7a5a30;
+    --amber-wash: #3d2f1e;
+    --teal: #5fb0a0;
+    --teal-wash: #1f342f;
+    --pos: #9bbd6f;
+    --neg: #d67c65;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 30px -14px rgba(0,0,0,.55);
+  }
+
+  /* ==== shared: base typography ========================================= */
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", system-ui, sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* ==== shared: sidebar navigation =====================================
+     Keep this block, {{NAV_LIST}} in the body, and the {{NAV_LIST}} in
+     index.html in sync whenever a new day is added. */
+  .sidenav {
+    flex: none;
+    width: 232px;
+    box-sizing: border-box;
+    border-right: 1px solid var(--line);
+    background: var(--surface);
+    padding: 1.5rem 1.15rem 2rem;
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .sidenav .brand {
+    display: block;
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 600;
+    font-size: 1.02rem;
+    color: var(--ink);
+    text-decoration: none;
+    margin-bottom: .2rem;
+  }
+  .sidenav .sub {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .7rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 1.1rem;
+  }
+  .sidenav ul { list-style: none; margin: 0 0 1.1rem; padding: 0; }
+  .sidenav li + li { margin-top: .15rem; }
+  .sidenav a.navlink {
+    display: block;
+    padding: .5rem .6rem;
+    border-radius: 7px;
+    text-decoration: none;
+    color: var(--ink-soft);
+    font-size: .87rem;
+    line-height: 1.35;
+    transition: background .15s, color .15s;
+  }
+  .sidenav a.navlink .d {
+    display: block;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .7rem;
+    letter-spacing: .06em;
+    color: var(--amber);
+  }
+  .sidenav a.navlink:hover { background: var(--surface-2); color: var(--ink); }
+  .sidenav a.navlink.current { background: var(--amber-wash); color: var(--ink); font-weight: 600; }
+  .sidenav a.navlink.current .d { color: var(--amber); }
+  .sidenav .allvis {
+    display: inline-block;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .78rem;
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+  .sidenav .allvis:hover { color: var(--amber); }
+  .mainpane { flex: 1 1 auto; min-width: 0; }
+
+  @media (max-width: 880px) {
+    body { display: block; }
+    .sidenav {
+      position: static;
+      width: auto;
+      height: auto;
+      border-right: none;
+      border-bottom: 1px solid var(--line);
+    }
+    .sidenav .sub, .sidenav .allvis { display: none; }
+    .sidenav ul { display: flex; gap: .4rem; overflow-x: auto; margin: 0; padding-bottom: .2rem; }
+    .sidenav li + li { margin-top: 0; }
+    .sidenav a.navlink { white-space: nowrap; padding: .45rem .7rem; }
+    .sidenav a.navlink .d { display: inline; margin-right: .35rem; }
+  }
+
+  /* Fluid width: the page uses the screen, wide tables/diagrams get room.
+     Running prose is kept readable per-element (rule below), not by a
+     narrow page. */
+  .wrap {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: clamp(1.5rem, 3vw, 3rem) clamp(1rem, 5vw, 4rem) 5rem;
+  }
+  header p, section > p, .algo > p { max-width: 68ch; }
+
+  h1, h2, h3 {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 600;
+    text-wrap: balance;
+    line-height: 1.15;
+    margin: 0;
+  }
+  h1 { font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -0.01em; }
+  h2 { font-size: clamp(1.35rem, 3vw, 1.7rem); margin-bottom: .5rem; }
+  h3 { font-size: 1.05rem; font-weight: 600; }
+  p { margin: 0 0 1rem; max-width: 64ch; }
+  a { color: var(--amber); }
+
+  .eyebrow {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .74rem;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin: 0 0 .9rem;
+  }
+  .eyebrow a { color: inherit; text-underline-offset: 3px; }
+  .lede { font-size: 1.12rem; color: var(--ink-soft); }
+
+  header { margin-bottom: 3.5rem; }
+  section { margin-bottom: 3.25rem; }
+
+  .mono { font-family: "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums; }
+  .pos { color: var(--pos); }
+  .neg { color: var(--neg); }
+
+  /* ==== shared: panels + two-column layout ============================== */
+  /* The page is fluid; content blocks that don't need the full width cap
+     themselves (efficient use of the screen, not a fixed page). */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+    max-width: 1200px;
+  }
+  @media (min-width: 760px) {
+    .grid-2 { grid-template-columns: 0.9fr 1.1fr; align-items: start; }
+  }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 1.1rem 1.2rem 1.25rem;
+    box-shadow: var(--shadow);
+  }
+  .panel h3 { margin-bottom: .75rem; }
+
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  .ledger td { padding: .18rem 0; color: var(--ink-soft); }
+  .ledger td:last-child { text-align: right; font-family: "IBM Plex Mono", monospace; }
+  .ledger .who { color: var(--ink); }
+
+  .matrix { font-family: "IBM Plex Mono", monospace; font-size: .92rem; }
+  .matrix th, .matrix td {
+    padding: .5rem .35rem;
+    text-align: center;
+    border: 1px solid var(--line);
+  }
+  .matrix th { color: var(--ink-soft); font-weight: 500; background: var(--surface-2); }
+  .matrix td.diag { background: var(--surface-2); color: var(--ink-soft); }
+  .derive { margin-top: .8rem; font-size: .86rem; color: var(--ink-soft); }
+  .derive .mono { color: var(--ink); }
+
+  /* ==== shared: step visualiser shell ================================== */
+  .viz {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    flex-wrap: wrap;
+    padding: .85rem 1rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-2);
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+  button {
+    font: inherit;
+    font-size: .88rem;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: .4rem .8rem;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+  }
+  button:hover { border-color: var(--amber-line); }
+  button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  button.primary { background: var(--amber); border-color: var(--amber); color: #fff; }
+  :root[data-theme="dark"] button.primary,
+  :root:not([data-theme="light"]) button.primary { color: #201a12; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) button.primary { color: #201a12; }
+  }
+  button:disabled { opacity: .4; cursor: default; }
+  .counter {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .82rem;
+    color: var(--ink-soft);
+    margin-left: auto;
+  }
+
+  .stage { padding: 1.15rem 1.15rem 1.4rem; }
+
+  .caption {
+    min-height: 3.2em;
+    font-size: .97rem;
+    padding: .1rem .1rem 1rem;
+    color: var(--ink);
+  }
+  .caption b { color: var(--amber); font-weight: 600; }
+  .caption .kept { color: var(--pos); font-weight: 600; }
+  .caption .drop { color: var(--neg); font-weight: 600; }
+
+  /* ==== shared: DP table ============================================== */
+  .dpscroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 9px; }
+  table.dp {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 460px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .84rem;
+  }
+  table.dp th, table.dp td {
+    padding: .32rem .5rem;
+    text-align: center;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  table.dp thead th {
+    background: var(--surface-2);
+    color: var(--ink-soft);
+    font-weight: 500;
+    position: sticky; top: 0;
+  }
+  table.dp .rowlabel { text-align: right; color: var(--ink-soft); }
+  table.dp .rowlabel .setmini { font-size: .7rem; opacity: .8; }
+  table.dp tr.dim td, table.dp tr.dim .rowlabel { opacity: .32; }
+  table.dp tr.maskrow td { background: var(--amber-wash); }
+  table.dp tr.newrow td { background: var(--teal-wash); }
+  table.dp td.src { outline: 2px solid var(--amber); outline-offset: -2px; color: var(--amber); font-weight: 600; }
+  table.dp td.tgt { outline: 2px dashed var(--teal); outline-offset: -2px; }
+  table.dp td.flash { background: var(--pos) !important; color: #fff; }
+  table.dp td.empty { color: var(--ink-soft); opacity: .5; }
+
+  .legend {
+    display: flex; gap: 1rem 1.4rem; flex-wrap: wrap;
+    font-size: .8rem; color: var(--ink-soft);
+    margin-top: .8rem;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: .4rem; }
+  .sw { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--line); display: inline-block; }
+  .sw.mask { background: var(--amber-wash); }
+  .sw.new { background: var(--teal-wash); }
+  .sw.src { outline: 2px solid var(--amber); outline-offset: -2px; background: var(--surface); }
+  .sw.flash { background: var(--pos); }
+
+  /* ==== shared: footer ================================================ */
+  footer {
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+    font-size: .85rem;
+    color: var(--ink-soft);
+  }
+  footer code { font-family: "IBM Plex Mono", monospace; }
+  footer a { color: var(--amber); }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+
+  /* ==== day 1 ========================================================= */
+  .strip { display: flex; flex-wrap: wrap; gap: .3rem; margin-bottom: 1.1rem; }
+  .chip {
+    font-family: "IBM Plex Mono", monospace; font-size: .84rem;
+    min-width: 2.3rem; text-align: center; padding: .2rem .35rem;
+    border: 1px solid var(--line); border-radius: 6px;
+    background: var(--surface); color: var(--ink-soft);
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .chip.done { background: var(--surface-2); }
+  .chip.now { background: var(--amber); border-color: var(--amber); color: #fff; font-weight: 600; }
+  :root[data-theme="dark"] .chip.now { color: #201a12; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .chip.now { color: #201a12; } }
+  .bars { display: grid; gap: .3rem; }
+  .barrow { display: grid; grid-template-columns: 2.6rem 1fr 2.2rem; align-items: center; gap: .6rem; font-family: "IBM Plex Mono", monospace; font-size: .85rem; }
+  .barrow .id { text-align: right; color: var(--ink-soft); }
+  .barrow .num { color: var(--ink-soft); }
+  .track { background: var(--surface-2); border-radius: 5px; height: 1.3rem; overflow: hidden; }
+  .fill { height: 100%; background: var(--line); border-radius: 5px; min-width: 4px; transition: width .25s; }
+  .barrow.now .fill { background: var(--amber); }
+  .barrow.now .id, .barrow.now .num { color: var(--amber); font-weight: 600; }
+  .barrow.top .fill { background: var(--teal); }
+  .barrow.bottom .fill { background: var(--amber); }
+  .barrow.top .id, .barrow.top .num { color: var(--teal); font-weight: 600; }
+  .barrow.bottom .id, .barrow.bottom .num { color: var(--amber); font-weight: 600; }
+  .barrow.faded { opacity: .45; }
+  .answer { margin-top: 1rem; font-family: "IBM Plex Mono", monospace; font-size: .95rem; min-height: 1.6em; }
+  .answer b { color: var(--teal); }
+  .answer .low { color: var(--amber); }
+  .own { margin-top: 1.4rem; }
+  .own summary { cursor: pointer; color: var(--amber); font-size: .9rem; }
+  .own textarea { width: 100%; max-width: 420px; height: 9rem; margin: .6rem 0; font-family: "IBM Plex Mono", monospace; font-size: .85rem; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: .5rem; }
+  .own .hint { font-size: .8rem; color: var(--ink-soft); margin: 0 0 .4rem; }
+  .cards3 { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); max-width: 1000px; }
+  .note { font-size: .88rem; color: var(--ink-soft); max-width: 70ch; }
+  /* ==== upload area ==================================================== */
+  .drop { display: block; margin: .6rem 0; padding: 1.1rem 1.2rem; max-width: 520px; text-align: center; border: 2px dashed var(--line); border-radius: 10px; background: var(--surface); color: var(--ink-soft); cursor: pointer; font-size: .92rem; transition: border-color .15s, background .15s; }
+  .drop:hover, .drop.over { border-color: var(--amber); background: var(--amber-wash); color: var(--ink); }
+  .drop b { color: var(--ink); display: block; margin-bottom: .15rem; }
+  .drop .small { display: block; font-size: .78rem; margin-top: .25rem; }
+  .drop.ok { border-style: solid; border-color: var(--teal); }
+</style>
+
+<nav class="sidenav" aria-label="Visualisation list">
+  <a class="brand" href="index.html">Advent of Code 2026</a>
+  <div class="sub">Visualisations</div>
+  <ul>
+    <li><a class="navlink current" href="1.html"><span class="d">Day 01</span>Dusty Shed</a></li>
+    <li><a class="navlink" href="2.html"><span class="d">Day 02</span>Fulminating Farmland</a></li>
+    <li><a class="navlink" href="3.html"><span class="d">Day 03</span>Foggy Forest</a></li>
+  </ul>
+  <a class="allvis" href="../../../visuals/index.html">&larr; All visuals</a>
+</nav>
+<div class="mainpane">
+<div class="wrap">
+  <header>
+    <p class="eyebrow">
+      Advent of Code 2026 · Day 1 ·
+      <a href="https://adventofcode.com/2026/day/1">read the puzzle&nbsp;&rarr;</a>
+    </p>
+    <h1>Dusty Shed</h1>
+    <p class="lede">Count how often each ID appears, then multiply the three most (part 1) or least (part 2) common.</p>
+  </header>
+
+  <section>
+    <h2>The idea</h2>
+    <p>Part 1 asks for the three most common IDs, part 2 for the three least common. Both start the same way: walk the list once and keep a tally per ID (the Rust solver uses a <span class="mono">HashMap&lt;u32, u32&gt;</span>). Sort the tally by count, and take three entries from one end or the other.</p>
+    <div class="cards3">
+      <div class="panel"><h3>1 · Tally</h3><p class="note">One pass, one increment per line. Each distinct ID gets a counter on first sight.</p></div>
+      <div class="panel"><h3>2 · Sort by count</h3><p class="note">Sorting the (ID, count) pairs puts the most common at one end and the least common at the other.</p></div>
+      <div class="panel"><h3>3 · Fold</h3><p class="note">Multiply three IDs together: the last three for part 1, the first three for part 2.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Watch it run</h2>
+    <p>This is the example from the puzzle text. Each step reads one line, then the table is sorted and the answers are picked out. A long list (like a real input) is read in chunks of lines so it stays watchable.</p>
+    <div class="viz">
+      <div class="controls">
+        <button id="reset">&#8634; Reset</button>
+        <button id="prev">&#8592; Prev</button>
+        <button id="next" class="primary">Next &#8594;</button>
+        <button id="play">&#9654; Play</button>
+        <button id="end">Skip to end</button>
+        <span class="counter" id="counter">step 1 / 1</span>
+      </div>
+      <div class="stage">
+        <div class="strip" id="strip" aria-label="Input list"></div>
+        <div class="caption" id="caption"></div>
+        <div class="bars" id="bars"></div>
+        <div class="answer" id="answer"></div>
+        <div class="legend">
+          <span><span class="sw" style="background:var(--amber)"></span> line being read / least common</span>
+          <span><span class="sw" style="background:var(--teal)"></span> most common</span>
+        </div>
+      </div>
+    </div>
+    <div class="own">
+      <h3>Use your own input</h3>
+      <label class="drop" id="drop"><input type="file" id="file" accept=".txt,text/plain" hidden>
+        <b>Drop your puzzle input here, or click to choose a file</b>
+        One number per line. The file is read in your browser and never uploaded.
+        <span class="small" id="dropmsg"></span></label>
+      <details>
+        <summary>or paste it</summary>
+        <textarea id="own" spellcheck="false" aria-label="Your list, one number per line"></textarea><br>
+        <button id="apply">Run this list</button> <button id="restore">Back to the example</button>
+      </details>
+      <p class="hint" id="ownmsg"></p>
+    </div>
+  </section>
+
+  <section>
+    <h2>A note on ties</h2>
+    <p class="note">The solver sorts by count and takes the first or last three, which is only well defined when no two IDs share a count at the cut-off. The example and the real input are built that way. If you paste a list with a tie at the boundary, this page breaks it by ID so the picture stays stable, but the Rust code would depend on <span class="mono">HashMap</span> iteration order.</p>
+  </section>
+
+  <footer>
+    Mirrors the tally in <code>src/bin/2026-01.rs</code>. Example from <code>data/examples/01.txt</code>.
+    &middot; <a href="../../../visuals/index.html">All visuals</a>
+    &middot; <a href="https://adventofcode.com/2026/day/1">Puzzle text</a>
+  </footer>
+</div>
+</div>
+
+<script>
+/* ==== shared: step player ==============================================
+   StepPlayer(steps, renderStep) wires the control bar to a step index and
+   calls renderStep(steps[i], i) whenever the index changes. Keyboard: arrow
+   left / right. Play advances every `intervalMs` (default 750).
+===================================================================== */
+function StepPlayer(steps, renderStep, opts) {
+  opts = opts || {};
+  var intervalMs = opts.intervalMs || 750;
+  var cur = 0, playing = false, playTimer = null;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var playBtn = $("play");
+
+  function render() {
+    $("counter").textContent = "step " + (cur + 1) + " / " + steps.length;
+    $("prev").disabled = cur === 0;
+    $("next").disabled = cur === steps.length - 1;
+    renderStep(steps[cur], cur);
+  }
+  function stop() {
+    playing = false;
+    if (playTimer) clearInterval(playTimer);
+    playTimer = null;
+    playBtn.innerHTML = "▶ Play";
+  }
+  function go(n) {
+    stop();
+    cur = Math.max(0, Math.min(steps.length - 1, n));
+    render();
+  }
+
+  $("next").onclick = function () { go(cur + 1); };
+  $("prev").onclick = function () { go(cur - 1); };
+  $("reset").onclick = function () { go(0); };
+  $("end").onclick = function () { go(steps.length - 1); };
+  playBtn.onclick = function () {
+    if (playing) { stop(); return; }
+    if (cur === steps.length - 1) cur = 0;
+    playing = true;
+    playBtn.innerHTML = "❙❙ Pause";
+    playTimer = setInterval(function () {
+      if (cur >= steps.length - 1) { stop(); render(); return; }
+      cur++; render();
+    }, intervalMs);
+  };
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight") go(cur + 1);
+    else if (e.key === "ArrowLeft") go(cur - 1);
+  });
+
+  render();
+  return { go: go, current: function () { return cur; } };
+}
+
+var EXAMPLE = "57 57 55 57 76 78 57 45 43 78 43 76 43 78 57 45 57 76 43 43 76".split(" ").join("\n");
+var $ = function (id) { return document.getElementById(id); };
+var MAX_LINES = 20000, SMALL = 60, WINDOW = 12;
+
+function parse(text) {
+  return text.split(/\s+/).filter(Boolean).map(Number).filter(function (n) { return Number.isFinite(n); });
+}
+
+function copy(o) { return Object.assign({}, o); }
+
+// A list of up to SMALL lines is read one line per step. A longer list is read in ~60 chunks, so a
+// real input of a couple of thousand lines still takes about 60 steps.
+function build(ids) {
+  var n = ids.length, big = n > SMALL, chunk = big ? Math.ceil(n / 60) : 1;
+  var steps = [], counts = {}, order = [], distinct = 0;
+  steps.push({ kind: "start", from: 0, to: 0, counts: {}, order: [], distinct: 0 });
+  for (var i = 0; i < n; i += chunk) {
+    var to = Math.min(n, i + chunk), fresh = 0;
+    for (var j = i; j < to; j++) {
+      var id = ids[j];
+      if (!(id in counts)) { counts[id] = 0; order.push(id); fresh++; }
+      counts[id]++;
+    }
+    distinct += fresh;
+    steps.push({ kind: "tally", from: i, to: to, id: ids[i], fresh: fresh, distinct: distinct, counts: copy(counts), order: order.slice() });
+  }
+  var sorted = order.slice().sort(function (a, b) { return counts[b] - counts[a] || a - b; });
+  var top = sorted.slice(0, 3), bottom = sorted.slice(-3).reverse();
+  steps.push({ kind: "sorted", from: n, to: n, counts: counts, order: sorted, distinct: distinct });
+  steps.push({ kind: "p1", from: n, to: n, counts: counts, order: sorted, pick: top, distinct: distinct });
+  steps.push({ kind: "p2", from: n, to: n, counts: counts, order: sorted, pick: bottom, distinct: distinct });
+  return { steps: steps, ids: ids, big: big };
+}
+
+var model = build(parse(EXAMPLE));
+var steps = model.steps;
+
+function product(a) { return a.reduce(function (p, n) { return p * n; }, 1); }
+
+// Which ids to draw as bars. Small lists show everything; big ones show the head (and tail once sorted).
+function barRows(s) {
+  var order = s.order;
+  if (!model.big) return order.map(function (id) { return { id: id }; });
+  var byCount = order.slice().sort(function (a, b) { return s.counts[b] - s.counts[a] || a - b; });
+  var rows;
+  if (s.kind === "start" || s.kind === "tally") {
+    rows = byCount.slice(0, 12).map(function (id) { return { id: id }; });
+    if (byCount.length > 12) rows.push({ gap: byCount.length - 12, text: "more IDs, all with fewer sightings" });
+    return rows;
+  }
+  var K = 5;
+  if (byCount.length <= 2 * K) return byCount.map(function (id) { return { id: id }; });
+  rows = byCount.slice(0, K).map(function (id) { return { id: id }; });
+  rows.push({ gap: byCount.length - 2 * K, text: "IDs in between" });
+  return rows.concat(byCount.slice(-K).map(function (id) { return { id: id }; }));
+}
+
+function renderStrip(s) {
+  var ids = model.ids, a = 0, b = ids.length, pre = "", post = "";
+  if (model.big) {
+    a = Math.max(0, s.from - WINDOW); b = s.kind === "tally" ? s.to : Math.min(ids.length, a + WINDOW + 8);
+    if (s.kind !== "tally" && s.kind !== "start") { a = 0; b = Math.min(ids.length, 30); }
+    if (a > 0) pre = '<span class="chip">… ' + a + " earlier</span>";
+    if (b < ids.length) post = '<span class="chip">… ' + (ids.length - b) + " more</span>";
+  }
+  var h = pre;
+  for (var i = a; i < b; i++) {
+    var cur = s.kind === "tally" && i >= s.from && i < s.to;
+    h += '<span class="chip ' + (cur ? "now" : (s.kind !== "start" && i < s.from ? "done" : (s.kind === "sorted" || s.kind === "p1" || s.kind === "p2" ? "done" : ""))) + '">' + ids[i] + "</span>";
+  }
+  $("strip").innerHTML = h + post;
+}
+
+function renderStep(s) {
+  renderStrip(s);
+  var cap = "", pickClass = {}, answer = "", n = model.ids.length;
+  if (s.kind === "start") cap = "The tally is empty. We read the list from the top" + (model.big ? ", a chunk of lines at a time (" + n + " lines in all)." : ", one line at a time.");
+  else if (s.kind === "tally") {
+    if (!model.big) {
+      var c = s.counts[s.id];
+      cap = c === 1 ? "Line " + (s.from + 1) + ": <b>" + s.id + "</b> is new, so it gets a counter set to 1."
+                    : "Line " + (s.from + 1) + ": <b>" + s.id + "</b> again, so its counter goes up to <b>" + c + "</b>.";
+    } else cap = "Lines <b>" + (s.from + 1) + "–" + s.to + "</b> of " + n + " read: " + s.fresh + " new ID" + (s.fresh === 1 ? "" : "s") + ", <b>" + s.distinct + "</b> distinct so far. The bars show the twelve most frequent right now.";
+  } else if (s.kind === "sorted") cap = "The whole list is read: " + s.distinct + " distinct IDs. Sorting the tally by count puts the most common on top and the least common at the bottom.";
+  else if (s.kind === "p1") {
+    s.pick.forEach(function (id) { pickClass[id] = "top"; });
+    cap = "<b class=\"kept\">Part 1:</b> the three most common IDs are " + s.pick.join(", ") + ". Multiply them.";
+    answer = "<b>" + s.pick.join(" × ") + " = " + product(s.pick) + "</b>";
+  } else {
+    s.pick.forEach(function (id) { pickClass[id] = "bottom"; });
+    cap = "<b>Part 2:</b> the three least common IDs are " + s.pick.join(", ") + ". Multiply those instead.";
+    answer = '<span class="low"><b>' + s.pick.join(" × ") + " = " + product(s.pick) + "</b></span>";
+  }
+  $("caption").innerHTML = cap;
+  $("answer").innerHTML = answer;
+
+  var max = 1;
+  Object.keys(s.counts).forEach(function (k) { max = Math.max(max, s.counts[k]); });
+  var picking = s.kind === "p1" || s.kind === "p2";
+  $("bars").innerHTML = barRows(s).map(function (r) {
+    if (r.gap) return '<div class="barrow"><span class="id">⋮</span><span class="num" style="grid-column:2/4;text-align:left">' + r.gap + " " + r.text + "</span></div>";
+    var id = r.id, cls = [];
+    if (s.kind === "tally" && !model.big && id === s.id) cls.push("now");
+    if (pickClass[id]) cls.push(pickClass[id]); else if (picking) cls.push("faded");
+    return '<div class="barrow ' + cls.join(" ") + '"><span class="id">' + id + '</span>' +
+      '<span class="track"><span class="fill" style="width:' + (s.counts[id] / max * 100) + '%"></span></span>' +
+      '<span class="num">' + s.counts[id] + "</span></div>";
+  }).join("");
+}
+
+var player = StepPlayer(steps, renderStep, { intervalMs: 500 });
+
+function load(text, label) {
+  var ids = parse(text);
+  if (!ids.length) { $("ownmsg").textContent = "No numbers found in that input."; return false; }
+  var msg = "";
+  if (ids.length > MAX_LINES) { ids = ids.slice(0, MAX_LINES); msg = "Only the first " + MAX_LINES + " numbers are used. "; }
+  $("ownmsg").textContent = msg + (label ? label + ": " : "") + ids.length + " lines" + (ids.length > SMALL ? ", read in chunks" : "") + ".";
+  model = build(ids);
+  steps.length = 0;
+  model.steps.forEach(function (x) { steps.push(x); });
+  player.go(0);
+  return true;
+}
+
+function wireDrop(onText) {
+  var drop = $("drop"), file = $("file");
+  function read(f) {
+    if (!f) return;
+    f.text().then(function (t) {
+      var ok = onText(t, f.name);
+      drop.className = "drop" + (ok === false ? "" : " ok");
+      $("dropmsg").textContent = ok === false ? "Could not use " + f.name : "Loaded " + f.name;
+    });
+  }
+  file.onchange = function () { read(file.files && file.files[0]); };
+  drop.ondragover = function (e) { e.preventDefault(); drop.className = "drop over"; };
+  drop.ondragleave = function () { drop.className = "drop"; };
+  drop.ondrop = function (e) { e.preventDefault(); drop.className = "drop"; read(e.dataTransfer.files[0]); };
+}
+
+$("own").value = EXAMPLE;
+$("apply").onclick = function () { load($("own").value); };
+$("restore").onclick = function () { $("own").value = EXAMPLE; $("ownmsg").textContent = ""; load(EXAMPLE); };
+wireDrop(function (t, name) { $("own").value = t.length > 20000 ? t.slice(0, 20000) : t; return load(t, name); });
+
+</script>

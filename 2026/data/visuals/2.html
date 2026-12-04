@@ -1,0 +1,740 @@
+<title>AoC 2026 day 02: Fulminating Farmland</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  /* ==== shared: theme tokens ============================================= */
+  :root {
+    --bg: #f4efe3;
+    --surface: #fbf8f0;
+    --surface-2: #ece3d0;
+    --ink: #2a2320;
+    --ink-soft: #6d6155;
+    --line: #dccfb7;
+    --amber: #b9772e;
+    --amber-line: #d8a054;
+    --amber-wash: #f2e3c9;
+    --teal: #2f7d6f;
+    --teal-wash: #d7e8e2;
+    --pos: #5c7d35;
+    --neg: #b0533e;
+    --shadow: 0 1px 2px rgba(42,35,32,.06), 0 8px 24px -12px rgba(42,35,32,.18);
+  }
+  :root:not([data-theme="light"]) {
+    @media (prefers-color-scheme: dark) {
+      --bg: #191512;
+      --surface: #221d18;
+      --surface-2: #2d251d;
+      --ink: #ece2d1;
+      --ink-soft: #9f9080;
+      --line: #392f26;
+      --amber: #e3a75c;
+      --amber-line: #7a5a30;
+      --amber-wash: #3d2f1e;
+      --teal: #5fb0a0;
+      --teal-wash: #1f342f;
+      --pos: #9bbd6f;
+      --neg: #d67c65;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 30px -14px rgba(0,0,0,.55);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #191512;
+    --surface: #221d18;
+    --surface-2: #2d251d;
+    --ink: #ece2d1;
+    --ink-soft: #9f9080;
+    --line: #392f26;
+    --amber: #e3a75c;
+    --amber-line: #7a5a30;
+    --amber-wash: #3d2f1e;
+    --teal: #5fb0a0;
+    --teal-wash: #1f342f;
+    --pos: #9bbd6f;
+    --neg: #d67c65;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 30px -14px rgba(0,0,0,.55);
+  }
+
+  /* ==== shared: base typography ========================================= */
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", system-ui, sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* ==== shared: sidebar navigation =====================================
+     Keep this block, {{NAV_LIST}} in the body, and the {{NAV_LIST}} in
+     index.html in sync whenever a new day is added. */
+  .sidenav {
+    flex: none;
+    width: 232px;
+    box-sizing: border-box;
+    border-right: 1px solid var(--line);
+    background: var(--surface);
+    padding: 1.5rem 1.15rem 2rem;
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .sidenav .brand {
+    display: block;
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 600;
+    font-size: 1.02rem;
+    color: var(--ink);
+    text-decoration: none;
+    margin-bottom: .2rem;
+  }
+  .sidenav .sub {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .7rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 1.1rem;
+  }
+  .sidenav ul { list-style: none; margin: 0 0 1.1rem; padding: 0; }
+  .sidenav li + li { margin-top: .15rem; }
+  .sidenav a.navlink {
+    display: block;
+    padding: .5rem .6rem;
+    border-radius: 7px;
+    text-decoration: none;
+    color: var(--ink-soft);
+    font-size: .87rem;
+    line-height: 1.35;
+    transition: background .15s, color .15s;
+  }
+  .sidenav a.navlink .d {
+    display: block;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .7rem;
+    letter-spacing: .06em;
+    color: var(--amber);
+  }
+  .sidenav a.navlink:hover { background: var(--surface-2); color: var(--ink); }
+  .sidenav a.navlink.current { background: var(--amber-wash); color: var(--ink); font-weight: 600; }
+  .sidenav a.navlink.current .d { color: var(--amber); }
+  .sidenav .allvis {
+    display: inline-block;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .78rem;
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+  .sidenav .allvis:hover { color: var(--amber); }
+  .mainpane { flex: 1 1 auto; min-width: 0; }
+
+  @media (max-width: 880px) {
+    body { display: block; }
+    .sidenav {
+      position: static;
+      width: auto;
+      height: auto;
+      border-right: none;
+      border-bottom: 1px solid var(--line);
+    }
+    .sidenav .sub, .sidenav .allvis { display: none; }
+    .sidenav ul { display: flex; gap: .4rem; overflow-x: auto; margin: 0; padding-bottom: .2rem; }
+    .sidenav li + li { margin-top: 0; }
+    .sidenav a.navlink { white-space: nowrap; padding: .45rem .7rem; }
+    .sidenav a.navlink .d { display: inline; margin-right: .35rem; }
+  }
+
+  /* Fluid width: the page uses the screen, wide tables/diagrams get room.
+     Running prose is kept readable per-element (rule below), not by a
+     narrow page. */
+  .wrap {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: clamp(1.5rem, 3vw, 3rem) clamp(1rem, 5vw, 4rem) 5rem;
+  }
+  header p, section > p, .algo > p { max-width: 68ch; }
+
+  h1, h2, h3 {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 600;
+    text-wrap: balance;
+    line-height: 1.15;
+    margin: 0;
+  }
+  h1 { font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -0.01em; }
+  h2 { font-size: clamp(1.35rem, 3vw, 1.7rem); margin-bottom: .5rem; }
+  h3 { font-size: 1.05rem; font-weight: 600; }
+  p { margin: 0 0 1rem; max-width: 64ch; }
+  a { color: var(--amber); }
+
+  .eyebrow {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .74rem;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin: 0 0 .9rem;
+  }
+  .eyebrow a { color: inherit; text-underline-offset: 3px; }
+  .lede { font-size: 1.12rem; color: var(--ink-soft); }
+
+  header { margin-bottom: 3.5rem; }
+  section { margin-bottom: 3.25rem; }
+
+  .mono { font-family: "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums; }
+  .pos { color: var(--pos); }
+  .neg { color: var(--neg); }
+
+  /* ==== shared: panels + two-column layout ============================== */
+  /* The page is fluid; content blocks that don't need the full width cap
+     themselves (efficient use of the screen, not a fixed page). */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+    max-width: 1200px;
+  }
+  @media (min-width: 760px) {
+    .grid-2 { grid-template-columns: 0.9fr 1.1fr; align-items: start; }
+  }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 1.1rem 1.2rem 1.25rem;
+    box-shadow: var(--shadow);
+  }
+  .panel h3 { margin-bottom: .75rem; }
+
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  .ledger td { padding: .18rem 0; color: var(--ink-soft); }
+  .ledger td:last-child { text-align: right; font-family: "IBM Plex Mono", monospace; }
+  .ledger .who { color: var(--ink); }
+
+  .matrix { font-family: "IBM Plex Mono", monospace; font-size: .92rem; }
+  .matrix th, .matrix td {
+    padding: .5rem .35rem;
+    text-align: center;
+    border: 1px solid var(--line);
+  }
+  .matrix th { color: var(--ink-soft); font-weight: 500; background: var(--surface-2); }
+  .matrix td.diag { background: var(--surface-2); color: var(--ink-soft); }
+  .derive { margin-top: .8rem; font-size: .86rem; color: var(--ink-soft); }
+  .derive .mono { color: var(--ink); }
+
+  /* ==== shared: step visualiser shell ================================== */
+  .viz {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    flex-wrap: wrap;
+    padding: .85rem 1rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-2);
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+  button {
+    font: inherit;
+    font-size: .88rem;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: .4rem .8rem;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+  }
+  button:hover { border-color: var(--amber-line); }
+  button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  button.primary { background: var(--amber); border-color: var(--amber); color: #fff; }
+  :root[data-theme="dark"] button.primary,
+  :root:not([data-theme="light"]) button.primary { color: #201a12; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) button.primary { color: #201a12; }
+  }
+  button:disabled { opacity: .4; cursor: default; }
+  .counter {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .82rem;
+    color: var(--ink-soft);
+    margin-left: auto;
+  }
+
+  .stage { padding: 1.15rem 1.15rem 1.4rem; }
+
+  .caption {
+    min-height: 3.2em;
+    font-size: .97rem;
+    padding: .1rem .1rem 1rem;
+    color: var(--ink);
+  }
+  .caption b { color: var(--amber); font-weight: 600; }
+  .caption .kept { color: var(--pos); font-weight: 600; }
+  .caption .drop { color: var(--neg); font-weight: 600; }
+
+  /* ==== shared: DP table ============================================== */
+  .dpscroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 9px; }
+  table.dp {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 460px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .84rem;
+  }
+  table.dp th, table.dp td {
+    padding: .32rem .5rem;
+    text-align: center;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  table.dp thead th {
+    background: var(--surface-2);
+    color: var(--ink-soft);
+    font-weight: 500;
+    position: sticky; top: 0;
+  }
+  table.dp .rowlabel { text-align: right; color: var(--ink-soft); }
+  table.dp .rowlabel .setmini { font-size: .7rem; opacity: .8; }
+  table.dp tr.dim td, table.dp tr.dim .rowlabel { opacity: .32; }
+  table.dp tr.maskrow td { background: var(--amber-wash); }
+  table.dp tr.newrow td { background: var(--teal-wash); }
+  table.dp td.src { outline: 2px solid var(--amber); outline-offset: -2px; color: var(--amber); font-weight: 600; }
+  table.dp td.tgt { outline: 2px dashed var(--teal); outline-offset: -2px; }
+  table.dp td.flash { background: var(--pos) !important; color: #fff; }
+  table.dp td.empty { color: var(--ink-soft); opacity: .5; }
+
+  .legend {
+    display: flex; gap: 1rem 1.4rem; flex-wrap: wrap;
+    font-size: .8rem; color: var(--ink-soft);
+    margin-top: .8rem;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: .4rem; }
+  .sw { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--line); display: inline-block; }
+  .sw.mask { background: var(--amber-wash); }
+  .sw.new { background: var(--teal-wash); }
+  .sw.src { outline: 2px solid var(--amber); outline-offset: -2px; background: var(--surface); }
+  .sw.flash { background: var(--pos); }
+
+  /* ==== shared: footer ================================================ */
+  footer {
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+    font-size: .85rem;
+    color: var(--ink-soft);
+  }
+  footer code { font-family: "IBM Plex Mono", monospace; }
+  footer a { color: var(--amber); }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+
+  /* ==== day 2 ========================================================= */
+  .tabs { display: flex; gap: .4rem; margin-bottom: .9rem; flex-wrap: wrap; }
+  .tabs button.on { background: var(--amber-wash); border-color: var(--amber-line); font-weight: 600; }
+  .presets { display: flex; flex-wrap: wrap; gap: .4rem; margin: .4rem 0 .8rem; align-items: center; }
+  .presets button { font-family: "IBM Plex Mono", monospace; font-size: .8rem; padding: .25rem .55rem; }
+  .presets input { font-family: "IBM Plex Mono", monospace; font-size: .85rem; padding: .3rem .5rem; width: 14rem; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 7px; }
+  .lay2 { display: grid; gap: 1.2rem; grid-template-columns: 1fr; align-items: start; }
+  @media (min-width: 900px) { .lay2 { grid-template-columns: 300px 1fr; } }
+  svg.wheel { width: 100%; max-width: 300px; height: auto; }
+  .wheel .ring { fill: none; stroke: var(--line); stroke-width: 2; }
+  .wheel .travel { fill: none; stroke: var(--amber); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 2 9; }
+  .wheel .node text { font-family: "IBM Plex Mono", monospace; font-size: 15px; font-weight: 600; fill: #fff; text-anchor: middle; dominant-baseline: central; }
+  .wheel .node .halo { fill: none; stroke: var(--ink); stroke-width: 3; opacity: 0; }
+  .wheel .node.from .halo, .wheel .node.to .halo { opacity: 1; }
+  .wheel .node.to .halo { stroke: var(--teal); }
+  .wheel .node.absent { opacity: .25; }
+  .wheel .mid { font-family: "IBM Plex Mono", monospace; font-size: 22px; fill: var(--ink); text-anchor: middle; }
+  .wheel .mid2 { font-family: "IBM Plex Mono", monospace; font-size: 11px; fill: var(--ink-soft); text-anchor: middle; }
+  .tape { display: grid; grid-template-columns: repeat(20, 1fr); gap: 2px; margin: 0 0 .5rem; }
+  .tcell { aspect-ratio: 1; display: grid; place-items: center; border-radius: 4px; color: #fff; font-family: "IBM Plex Mono", monospace; font-size: .74rem; font-weight: 600; opacity: .38; position: relative; }
+  .tcell.walk { opacity: .85; }
+  .tcell.here { opacity: 1; outline: 3px solid var(--ink); outline-offset: 1px; }
+  .tcell.here::after { content: "🤖"; position: absolute; top: -1.15rem; font-size: .85rem; }
+  .tapewrap { padding-top: 1.1rem; }
+  .tapemeta { display: flex; gap: 1rem; flex-wrap: wrap; font-family: "IBM Plex Mono", monospace; font-size: .8rem; color: var(--ink-soft); margin-bottom: .9rem; }
+  .tapemeta b { color: var(--ink); }
+  .prog { display: flex; flex-wrap: wrap; gap: 2px; margin: .2rem 0 .9rem; }
+  .prog .p { font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: .82rem; width: 1.5rem; text-align: center; padding: .1rem 0; border-radius: 4px; color: #fff; opacity: .4; }
+  .prog .p.done { opacity: .9; }
+  .prog .p.now { opacity: 1; outline: 2px solid var(--ink); outline-offset: 1px; }
+  table.mat { border-collapse: collapse; font-family: "IBM Plex Mono", monospace; font-size: .82rem; margin-top: .3rem; }
+  table.mat th, table.mat td { border: 1px solid var(--line); padding: .25rem .5rem; text-align: center; }
+  table.mat th { background: var(--surface-2); color: var(--ink-soft); font-weight: 500; }
+  table.mat td.hit { background: var(--amber); color: #fff; font-weight: 600; border-color: var(--amber); }
+  :root[data-theme="dark"] table.mat td.hit { color: #201a12; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) table.mat td.hit { color: #201a12; } }
+  .total { font-family: "IBM Plex Mono", monospace; font-size: 1rem; margin-top: .6rem; }
+  .total b { color: var(--teal); font-size: 1.15rem; }
+  .verdict { font-family: "IBM Plex Mono", monospace; font-size: .85rem; margin-top: .35rem; min-height: 1.4em; color: var(--ink-soft); }
+  .note { font-size: .88rem; color: var(--ink-soft); max-width: 70ch; }
+  .cards3 { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); max-width: 1000px; }
+  .prog .p.more { width: auto; padding: .1rem .4rem; background: var(--surface-2); color: var(--ink-soft); opacity: 1; }
+  /* ==== upload area ==================================================== */
+  .drop { display: block; margin: .6rem 0; padding: 1.1rem 1.2rem; max-width: 520px; text-align: center; border: 2px dashed var(--line); border-radius: 10px; background: var(--surface); color: var(--ink-soft); cursor: pointer; font-size: .92rem; transition: border-color .15s, background .15s; }
+  .drop:hover, .drop.over { border-color: var(--amber); background: var(--amber-wash); color: var(--ink); }
+  .drop b { color: var(--ink); display: block; margin-bottom: .15rem; }
+  .drop .small { display: block; font-size: .78rem; margin-top: .25rem; }
+  .drop.ok { border-style: solid; border-color: var(--teal); }
+</style>
+
+<nav class="sidenav" aria-label="Visualisation list">
+  <a class="brand" href="index.html">Advent of Code 2026</a>
+  <div class="sub">Visualisations</div>
+  <ul>
+    <li><a class="navlink" href="1.html"><span class="d">Day 01</span>Dusty Shed</a></li>
+    <li><a class="navlink current" href="2.html"><span class="d">Day 02</span>Fulminating Farmland</a></li>
+    <li><a class="navlink" href="3.html"><span class="d">Day 03</span>Foggy Forest</a></li>
+  </ul>
+  <a class="allvis" href="../../../visuals/index.html">&larr; All visuals</a>
+</nav>
+<div class="mainpane">
+<div class="wrap">
+  <header>
+    <p class="eyebrow">
+      Advent of Code 2026 · Day 2 ·
+      <a href="https://adventofcode.com/2026/day/2">read the puzzle&nbsp;&rarr;</a>
+    </p>
+    <h1>Fulminating Farmland</h1>
+    <p class="lede">A robot on an endless red-orange-yellow-green-blue-violet tape, and the order that makes it walk furthest.</p>
+  </header>
+
+  <section>
+    <h2>The idea</h2>
+    <p>The waypoints repeat <span class="mono">roygbv</span> forever, so a move is just a distance around a 6-colour wheel: from colour <i>a</i> to the next waypoint of colour <i>b</i> is a number from 1 to 6, and staying on the same colour is a full lap (6). The solver builds that 6×6 table once and then every instruction is a lookup.</p>
+    <div class="cards3">
+      <div class="panel"><h3>Part 1 · walk the program</h3><p class="note">Look up <span class="mono">table[from][to]</span> for each pair of neighbouring instructions and add them up. The first move is measured from red.</p></div>
+      <div class="panel"><h3>Part 2 · no simulation</h3><p class="note">Count each colour. The furthest colour from any position is the one just before it on the wheel, so the greedy order is always <span class="mono">r v b g y o</span>, skipping absent colours.</p></div>
+      <div class="panel"><h3>Why repeats are free</h3><p class="note">Staying on a colour is the longest move there is (6), so each colour spends all its repeats at once: <span class="mono">6 × (count − 1)</span> on top of the move into the group.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Watch it run</h2>
+    <div class="tabs" role="tablist">
+      <button id="tab1" class="on">Part 1 · follow the program</button>
+      <button id="tab2">Part 2 · rearranged order</button>
+    </div>
+    <div class="presets" id="presets"></div>
+    <label class="drop" id="drop"><input type="file" id="file" accept=".txt,text/plain" hidden>
+      <b>Drop your puzzle input here, or click to choose a file</b>
+      A line of colour letters (r, o, y, g, b, v). Read in your browser, never uploaded.
+      <span class="small" id="dropmsg"></span></label>
+    <div class="viz">
+      <div class="controls">
+        <button id="reset">&#8634; Reset</button>
+        <button id="prev">&#8592; Prev</button>
+        <button id="next" class="primary">Next &#8594;</button>
+        <button id="play">&#9654; Play</button>
+        <button id="end">Skip to end</button>
+        <span class="counter" id="counter">step 1 / 1</span>
+      </div>
+      <div class="stage">
+        <div class="caption" id="caption"></div>
+        <div class="lay2">
+          <svg class="wheel" id="wheel" viewBox="0 0 300 300" role="img" aria-label="Colour wheel"></svg>
+          <div>
+            <div class="prog" id="prog"></div>
+            <div class="tapewrap"><div class="tape" id="tape"></div></div>
+            <div class="tapemeta" id="tapemeta"></div>
+            <table class="mat" id="mat"></table>
+            <div class="total" id="total"></div>
+            <div class="verdict" id="verdict"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="note" style="margin-top:.8rem">The tape shows the endless <span class="mono">roygbv</span> waypoints. Bright cells are the ones the robot just travelled over, the outlined cell is where it stands, and long stretches of repeats scroll off the left edge.</p>
+  </section>
+
+  <footer>
+    Mirrors <code>path_builder</code>, <code>part_one</code> and <code>part_two</code> in <code>src/bin/2026-02.rs</code>.
+    Examples are the ones in the puzzle text; a long program (like a real input) is shown through a scrolling window of instructions.
+    &middot; <a href="../../../visuals/index.html">All visuals</a>
+    &middot; <a href="https://adventofcode.com/2026/day/2">Puzzle text</a>
+  </footer>
+</div>
+</div>
+
+<script>
+/* ==== shared: step player ==============================================
+   StepPlayer(steps, renderStep) wires the control bar to a step index and
+   calls renderStep(steps[i], i) whenever the index changes. Keyboard: arrow
+   left / right. Play advances every `intervalMs` (default 750).
+===================================================================== */
+function StepPlayer(steps, renderStep, opts) {
+  opts = opts || {};
+  var intervalMs = opts.intervalMs || 750;
+  var cur = 0, playing = false, playTimer = null;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var playBtn = $("play");
+
+  function render() {
+    $("counter").textContent = "step " + (cur + 1) + " / " + steps.length;
+    $("prev").disabled = cur === 0;
+    $("next").disabled = cur === steps.length - 1;
+    renderStep(steps[cur], cur);
+  }
+  function stop() {
+    playing = false;
+    if (playTimer) clearInterval(playTimer);
+    playTimer = null;
+    playBtn.innerHTML = "▶ Play";
+  }
+  function go(n) {
+    stop();
+    cur = Math.max(0, Math.min(steps.length - 1, n));
+    render();
+  }
+
+  $("next").onclick = function () { go(cur + 1); };
+  $("prev").onclick = function () { go(cur - 1); };
+  $("reset").onclick = function () { go(0); };
+  $("end").onclick = function () { go(steps.length - 1); };
+  playBtn.onclick = function () {
+    if (playing) { stop(); return; }
+    if (cur === steps.length - 1) cur = 0;
+    playing = true;
+    playBtn.innerHTML = "❙❙ Pause";
+    playTimer = setInterval(function () {
+      if (cur >= steps.length - 1) { stop(); render(); return; }
+      cur++; render();
+    }, intervalMs);
+  };
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight") go(cur + 1);
+    else if (e.key === "ArrowLeft") go(cur - 1);
+  });
+
+  render();
+  return { go: go, current: function () { return cur; } };
+}
+
+var $ = function (id) { return document.getElementById(id); };
+var NAMES = "roygbv";
+var COL = ["#c0392b", "#e67e22", "#d4ac0d", "#27ae60", "#2980b9", "#8e44ad"];
+var EXPECT = {
+  obbvb: { 1: 16 }, roygbv: { 1: 11 }, vbgyor: { 1: 30 }, vvvvvv: { 1: 35 },
+  rybryb: { 2: 32 }, vrvbvg: { 2: 33 }, groovyyoyo: { 2: 55 }, roygbvroygbvroygbv: { 2: 103 }
+};
+var PRESETS = { 1: ["obbvb", "roygbv", "vbgyor", "vvvvvv"], 2: ["rybryb", "vrvbvg", "groovyyoyo", "roygbvroygbv" + "roygbv"] };
+var GREEDY_ORDER = [0, 5, 4, 3, 2, 1];
+var MAXLEN = 2000, WIN = 40;
+var part = 1, program = "obbvb";
+
+// distance[from][to], built exactly like path_builder(): row 0 = 6,1,2,3,4,5, each next row rotated right by one
+function pathTable() {
+  var row = [6, 1, 2, 3, 4, 5], t = [];
+  for (var i = 0; i < 6; i++) { t.push(row.slice()); row.unshift(row.pop()); }
+  return t;
+}
+var TABLE = pathTable();
+function idx(c) { return NAMES.indexOf(c); }
+function clean(s) { return s.toLowerCase().split("").filter(function (c) { return idx(c) >= 0; }).join("").slice(0, MAXLEN); }
+
+function simulateGreedy(prog) {
+  var counts = [0, 0, 0, 0, 0, 0], total = 0, pos = 0;
+  prog.split("").forEach(function (c) { counts[idx(c)]++; });
+  for (var n = prog.length; n > 0; n--) {
+    var best = -1;
+    for (var c = 0; c < 6; c++) if (counts[c] && (best < 0 || TABLE[pos][c] > TABLE[pos][best])) best = c;
+    counts[best]--; total += TABLE[pos][best]; pos = best;
+  }
+  return total;
+}
+
+function build() {
+  var steps = [], total = 0, P = 0, pos = 0;
+  if (part === 1) {
+    var seq = program.split("").map(idx);
+    steps.push({ from: -1, to: 0, d: 0, total: 0, P: 0, done: 0, prog: program, cap: "The robot starts on a red waypoint. The program has " + seq.length + " instructions." });
+    seq.forEach(function (t, i) {
+      var d = TABLE[pos][t], Pb = P; P += d; total += d;
+      steps.push({ from: pos, to: t, d: d, total: total, P: P, Pb: Pb, done: i + 1,
+        prog: program, cap: "Instruction <b>" + NAMES[t] + "</b>: from " + ["red","orange","yellow","green","blue","violet"][pos] + " to the next " + ["red","orange","yellow","green","blue","violet"][t] + " waypoint is <b>" + d + "</b> steps (table[" + NAMES[pos] + "][" + NAMES[t] + "] = " + d + "). Total <b>" + total + "</b>." });
+      pos = t;
+    });
+  } else {
+    var counts = [0, 0, 0, 0, 0, 0];
+    program.split("").forEach(function (c) { counts[idx(c)]++; });
+    var present = GREEDY_ORDER.filter(function (c) { return counts[c] > 0; });
+    var arranged = "";
+    steps.push({ from: -1, to: 0, d: 0, total: 0, P: 0, counts: counts, prog: "", arranged: "", cap: "Count the colours: " + present.map(function (c) { return NAMES[c] + "×" + counts[c]; }).join(", ") + ". The greedy visit order is r → v → b → g → y → o, skipping colours that never appear." });
+    present.forEach(function (c) {
+      var d = TABLE[pos][c], Pb = P; P += d; total += d; arranged += NAMES[c];
+      steps.push({ from: pos, to: c, d: d, total: total, P: P, Pb: Pb, counts: counts, arranged: arranged,
+        cap: "Move into the <b>" + NAMES[c] + "</b> group: table[" + NAMES[pos] + "][" + NAMES[c] + "] = <b>" + d + "</b>. Total <b>" + total + "</b>." });
+      pos = c;
+      if (counts[c] > 1) {
+        var add = 6 * (counts[c] - 1), Pb2 = P; P += add; total += add; arranged += NAMES[c].repeat(counts[c] - 1);
+        steps.push({ from: c, to: c, d: 6, total: total, P: P, Pb: Pb2, counts: counts, arranged: arranged, loop: true,
+          cap: "Spend the other " + (counts[c] - 1) + " " + NAMES[c] + " instruction" + (counts[c] > 2 ? "s" : "") + " right here: each is a full lap, 6 × " + (counts[c] - 1) + " = <b>" + add + "</b>. Total <b>" + total + "</b>." });
+      }
+    });
+    steps[steps.length - 1].final = true;
+  }
+  steps[steps.length - 1].final = true;
+  return steps;
+}
+
+var steps = build();
+
+function polar(i, r) {
+  var a = (-90 + 60 * i) * Math.PI / 180;
+  return [150 + r * Math.cos(a), 150 + r * Math.sin(a)];
+}
+
+function renderWheel(s) {
+  var R = 100, h = '<circle class="ring" cx="150" cy="150" r="' + R + '"/>';
+  if (s.from >= 0 && s.d > 0) {
+    var a = polar(s.from, R), b = polar(s.to, R);
+    if (s.d === 6) h += '<circle class="travel" cx="150" cy="150" r="' + R + '"/>';
+    else h += '<path class="travel" d="M' + a[0] + " " + a[1] + " A" + R + " " + R + " 0 " + (s.d > 3 ? 1 : 0) + " 1 " + b[0] + " " + b[1] + '"/>';
+  }
+  for (var i = 0; i < 6; i++) {
+    var p = polar(i, R), cls = "node";
+    if (i === s.from || (s.from < 0 && i === 0)) cls += " from";
+    if (i === s.to && s.from >= 0) cls += " to";
+    if (s.counts && !s.counts[i]) cls += " absent";
+    h += '<g class="' + cls + '"><circle class="halo" cx="' + p[0] + '" cy="' + p[1] + '" r="25"/><circle cx="' + p[0] + '" cy="' + p[1] + '" r="19" fill="' + COL[i] + '"/><text x="' + p[0] + '" y="' + p[1] + '">' + NAMES[i] + "</text></g>";
+  }
+  h += '<text class="mid" x="150" y="152">' + (s.d || "") + '</text><text class="mid2" x="150" y="172">' + (s.d ? "steps" : "") + "</text>";
+  $("wheel").innerHTML = h;
+}
+
+function renderTape(s) {
+  var N = 20, Pa = s.P, Pb = s.Pb === undefined ? s.P : s.Pb;
+  var start = Math.max(0, Pb - 2);
+  if (Pa > start + N - 3) start = Pa - (N - 3);
+  var h = "";
+  for (var k = start; k < start + N; k++) {
+    var cls = "tcell";
+    if (k > Pb && k <= Pa) cls += " walk";
+    if (k === Pa) cls += " here";
+    h += '<div class="' + cls + '" style="background:' + COL[k % 6] + '">' + NAMES[k % 6] + "</div>";
+  }
+  $("tape").innerHTML = h;
+  $("tapemeta").innerHTML = "<span>tape position <b>" + Pa + "</b></span><span>showing " + start + "–" + (start + N - 1) + "</span>";
+}
+
+function renderMatrix(s) {
+  var h = "<tr><th>from \\ to</th>" + NAMES.split("").map(function (c) { return "<th>" + c + "</th>"; }).join("") + "</tr>";
+  for (var f = 0; f < 6; f++) {
+    h += "<tr><th>" + NAMES[f] + "</th>";
+    for (var t = 0; t < 6; t++) h += "<td" + (s.from === f && s.to === t && s.d ? ' class="hit"' : "") + ">" + TABLE[f][t] + "</td>";
+    h += "</tr>";
+  }
+  $("mat").innerHTML = h;
+}
+
+function chips(str, doneCount) {
+  var a = 0, b = str.length, pre = "", post = "";
+  if (str.length > 60) {
+    if (doneCount !== undefined) { a = Math.max(0, doneCount - 1 - 15); b = Math.min(str.length, a + 60); }
+    else a = str.length - 60;
+    if (a > 0) pre = '<span class="p more">…' + a + "</span>";
+    if (b < str.length) post = '<span class="p more">…' + (str.length - b) + "</span>";
+  }
+  var h = pre;
+  for (var i = a; i < b; i++) {
+    var cls = "p", c = str[i];
+    if (doneCount !== undefined) cls += i < doneCount - 1 ? " done" : (i === doneCount - 1 ? " now" : "");
+    else cls += " done";
+    h += '<span class="' + cls + '" style="background:' + COL[idx(c)] + '">' + c + "</span>";
+  }
+  return h + post;
+}
+
+function renderStep(s) {
+  $("caption").innerHTML = s.cap;
+  renderWheel(s); renderTape(s); renderMatrix(s);
+  if (part === 1) $("prog").innerHTML = chips(program, s.done);
+  else $("prog").innerHTML = (s.arranged ? chips(s.arranged) : '<span class="note">rearranged program appears here</span>');
+  $("total").innerHTML = "distance so far: <b>" + s.total + "</b>";
+  var v = "";
+  if (s.final) {
+    var exp = EXPECT[program] && EXPECT[program][part];
+    if (exp !== undefined) v = (s.total === exp ? "✓ matches the puzzle text (" + exp + ")" : "✗ puzzle text says " + exp);
+    if (part === 2) {
+      var g = simulateGreedy(program);
+      v += (v ? " · " : "") + (g === s.total ? "✓ a step-by-step greedy simulation also gives " + g : "✗ simulation gives " + g);
+    }
+  }
+  $("verdict").textContent = v;
+}
+
+var player = StepPlayer(steps, renderStep, { intervalMs: 800 });
+
+function reload() {
+  var next = build();
+  steps.length = 0;
+  next.forEach(function (x) { steps.push(x); });
+  player.go(0);
+}
+
+function drawPresets() {
+  var h = PRESETS[part].map(function (p) { return '<button data-p="' + p + '">' + p + "</button>"; }).join("");
+  h += '<input id="prog-in" maxlength="2000" spellcheck="false" placeholder="your own, e.g. roygbv" aria-label="Program"><button id="run">Run</button>';
+  $("presets").innerHTML = h;
+  $("prog-in").value = program;
+  Array.prototype.forEach.call($("presets").querySelectorAll("button[data-p]"), function (b) {
+    b.onclick = function () { program = b.getAttribute("data-p"); $("prog-in").value = program; reload(); };
+  });
+  $("run").onclick = function () {
+    var c = clean($("prog-in").value);
+    if (!c) return;
+    program = c; $("prog-in").value = c; reload();
+  };
+}
+function setPart(p) {
+  part = p;
+  $("tab1").className = p === 1 ? "on" : "";
+  $("tab2").className = p === 2 ? "on" : "";
+  if (PRESETS[p].indexOf(program) < 0 && !EXPECT[program]) { /* keep a custom program */ }
+  else if (!EXPECT[program] || !EXPECT[program][p]) program = PRESETS[p][0];
+  drawPresets(); reload();
+}
+$("tab1").onclick = function () { setPart(1); };
+$("tab2").onclick = function () { setPart(2); };
+drawPresets();
+
+function wireDrop(onText) {
+  var drop = $("drop"), file = $("file");
+  function read(f) {
+    if (!f) return;
+    f.text().then(function (t) {
+      var ok = onText(t);
+      drop.className = "drop" + (ok ? " ok" : "");
+      $("dropmsg").textContent = ok ? "Loaded " + f.name + " (" + program.length + " instructions)" : "No colour letters found in " + f.name;
+    });
+  }
+  file.onchange = function () { read(file.files && file.files[0]); };
+  drop.ondragover = function (e) { e.preventDefault(); drop.className = "drop over"; };
+  drop.ondragleave = function () { drop.className = "drop"; };
+  drop.ondrop = function (e) { e.preventDefault(); drop.className = "drop"; read(e.dataTransfer.files[0]); };
+}
+wireDrop(function (t) {
+  var c = clean(t);
+  if (!c) return false;
+  program = c; $("prog-in").value = c; reload();
+  return true;
+});
+
+</script>

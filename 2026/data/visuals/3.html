@@ -1,0 +1,742 @@
+<title>AoC 2026 day 03: Foggy Forest</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  /* ==== shared: theme tokens ============================================= */
+  :root {
+    --bg: #f4efe3;
+    --surface: #fbf8f0;
+    --surface-2: #ece3d0;
+    --ink: #2a2320;
+    --ink-soft: #6d6155;
+    --line: #dccfb7;
+    --amber: #b9772e;
+    --amber-line: #d8a054;
+    --amber-wash: #f2e3c9;
+    --teal: #2f7d6f;
+    --teal-wash: #d7e8e2;
+    --pos: #5c7d35;
+    --neg: #b0533e;
+    --shadow: 0 1px 2px rgba(42,35,32,.06), 0 8px 24px -12px rgba(42,35,32,.18);
+  }
+  :root:not([data-theme="light"]) {
+    @media (prefers-color-scheme: dark) {
+      --bg: #191512;
+      --surface: #221d18;
+      --surface-2: #2d251d;
+      --ink: #ece2d1;
+      --ink-soft: #9f9080;
+      --line: #392f26;
+      --amber: #e3a75c;
+      --amber-line: #7a5a30;
+      --amber-wash: #3d2f1e;
+      --teal: #5fb0a0;
+      --teal-wash: #1f342f;
+      --pos: #9bbd6f;
+      --neg: #d67c65;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 30px -14px rgba(0,0,0,.55);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #191512;
+    --surface: #221d18;
+    --surface-2: #2d251d;
+    --ink: #ece2d1;
+    --ink-soft: #9f9080;
+    --line: #392f26;
+    --amber: #e3a75c;
+    --amber-line: #7a5a30;
+    --amber-wash: #3d2f1e;
+    --teal: #5fb0a0;
+    --teal-wash: #1f342f;
+    --pos: #9bbd6f;
+    --neg: #d67c65;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 30px -14px rgba(0,0,0,.55);
+  }
+
+  /* ==== shared: base typography ========================================= */
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", system-ui, sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* ==== shared: sidebar navigation =====================================
+     Keep this block, {{NAV_LIST}} in the body, and the {{NAV_LIST}} in
+     index.html in sync whenever a new day is added. */
+  .sidenav {
+    flex: none;
+    width: 232px;
+    box-sizing: border-box;
+    border-right: 1px solid var(--line);
+    background: var(--surface);
+    padding: 1.5rem 1.15rem 2rem;
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .sidenav .brand {
+    display: block;
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 600;
+    font-size: 1.02rem;
+    color: var(--ink);
+    text-decoration: none;
+    margin-bottom: .2rem;
+  }
+  .sidenav .sub {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .7rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 1.1rem;
+  }
+  .sidenav ul { list-style: none; margin: 0 0 1.1rem; padding: 0; }
+  .sidenav li + li { margin-top: .15rem; }
+  .sidenav a.navlink {
+    display: block;
+    padding: .5rem .6rem;
+    border-radius: 7px;
+    text-decoration: none;
+    color: var(--ink-soft);
+    font-size: .87rem;
+    line-height: 1.35;
+    transition: background .15s, color .15s;
+  }
+  .sidenav a.navlink .d {
+    display: block;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .7rem;
+    letter-spacing: .06em;
+    color: var(--amber);
+  }
+  .sidenav a.navlink:hover { background: var(--surface-2); color: var(--ink); }
+  .sidenav a.navlink.current { background: var(--amber-wash); color: var(--ink); font-weight: 600; }
+  .sidenav a.navlink.current .d { color: var(--amber); }
+  .sidenav .allvis {
+    display: inline-block;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .78rem;
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+  .sidenav .allvis:hover { color: var(--amber); }
+  .mainpane { flex: 1 1 auto; min-width: 0; }
+
+  @media (max-width: 880px) {
+    body { display: block; }
+    .sidenav {
+      position: static;
+      width: auto;
+      height: auto;
+      border-right: none;
+      border-bottom: 1px solid var(--line);
+    }
+    .sidenav .sub, .sidenav .allvis { display: none; }
+    .sidenav ul { display: flex; gap: .4rem; overflow-x: auto; margin: 0; padding-bottom: .2rem; }
+    .sidenav li + li { margin-top: 0; }
+    .sidenav a.navlink { white-space: nowrap; padding: .45rem .7rem; }
+    .sidenav a.navlink .d { display: inline; margin-right: .35rem; }
+  }
+
+  /* Fluid width: the page uses the screen, wide tables/diagrams get room.
+     Running prose is kept readable per-element (rule below), not by a
+     narrow page. */
+  .wrap {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: clamp(1.5rem, 3vw, 3rem) clamp(1rem, 5vw, 4rem) 5rem;
+  }
+  header p, section > p, .algo > p { max-width: 68ch; }
+
+  h1, h2, h3 {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 600;
+    text-wrap: balance;
+    line-height: 1.15;
+    margin: 0;
+  }
+  h1 { font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -0.01em; }
+  h2 { font-size: clamp(1.35rem, 3vw, 1.7rem); margin-bottom: .5rem; }
+  h3 { font-size: 1.05rem; font-weight: 600; }
+  p { margin: 0 0 1rem; max-width: 64ch; }
+  a { color: var(--amber); }
+
+  .eyebrow {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .74rem;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin: 0 0 .9rem;
+  }
+  .eyebrow a { color: inherit; text-underline-offset: 3px; }
+  .lede { font-size: 1.12rem; color: var(--ink-soft); }
+
+  header { margin-bottom: 3.5rem; }
+  section { margin-bottom: 3.25rem; }
+
+  .mono { font-family: "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums; }
+  .pos { color: var(--pos); }
+  .neg { color: var(--neg); }
+
+  /* ==== shared: panels + two-column layout ============================== */
+  /* The page is fluid; content blocks that don't need the full width cap
+     themselves (efficient use of the screen, not a fixed page). */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+    max-width: 1200px;
+  }
+  @media (min-width: 760px) {
+    .grid-2 { grid-template-columns: 0.9fr 1.1fr; align-items: start; }
+  }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 1.1rem 1.2rem 1.25rem;
+    box-shadow: var(--shadow);
+  }
+  .panel h3 { margin-bottom: .75rem; }
+
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  .ledger td { padding: .18rem 0; color: var(--ink-soft); }
+  .ledger td:last-child { text-align: right; font-family: "IBM Plex Mono", monospace; }
+  .ledger .who { color: var(--ink); }
+
+  .matrix { font-family: "IBM Plex Mono", monospace; font-size: .92rem; }
+  .matrix th, .matrix td {
+    padding: .5rem .35rem;
+    text-align: center;
+    border: 1px solid var(--line);
+  }
+  .matrix th { color: var(--ink-soft); font-weight: 500; background: var(--surface-2); }
+  .matrix td.diag { background: var(--surface-2); color: var(--ink-soft); }
+  .derive { margin-top: .8rem; font-size: .86rem; color: var(--ink-soft); }
+  .derive .mono { color: var(--ink); }
+
+  /* ==== shared: step visualiser shell ================================== */
+  .viz {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    flex-wrap: wrap;
+    padding: .85rem 1rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-2);
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+  button {
+    font: inherit;
+    font-size: .88rem;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: .4rem .8rem;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+  }
+  button:hover { border-color: var(--amber-line); }
+  button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  button.primary { background: var(--amber); border-color: var(--amber); color: #fff; }
+  :root[data-theme="dark"] button.primary,
+  :root:not([data-theme="light"]) button.primary { color: #201a12; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) button.primary { color: #201a12; }
+  }
+  button:disabled { opacity: .4; cursor: default; }
+  .counter {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .82rem;
+    color: var(--ink-soft);
+    margin-left: auto;
+  }
+
+  .stage { padding: 1.15rem 1.15rem 1.4rem; }
+
+  .caption {
+    min-height: 3.2em;
+    font-size: .97rem;
+    padding: .1rem .1rem 1rem;
+    color: var(--ink);
+  }
+  .caption b { color: var(--amber); font-weight: 600; }
+  .caption .kept { color: var(--pos); font-weight: 600; }
+  .caption .drop { color: var(--neg); font-weight: 600; }
+
+  /* ==== shared: DP table ============================================== */
+  .dpscroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 9px; }
+  table.dp {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 460px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .84rem;
+  }
+  table.dp th, table.dp td {
+    padding: .32rem .5rem;
+    text-align: center;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  table.dp thead th {
+    background: var(--surface-2);
+    color: var(--ink-soft);
+    font-weight: 500;
+    position: sticky; top: 0;
+  }
+  table.dp .rowlabel { text-align: right; color: var(--ink-soft); }
+  table.dp .rowlabel .setmini { font-size: .7rem; opacity: .8; }
+  table.dp tr.dim td, table.dp tr.dim .rowlabel { opacity: .32; }
+  table.dp tr.maskrow td { background: var(--amber-wash); }
+  table.dp tr.newrow td { background: var(--teal-wash); }
+  table.dp td.src { outline: 2px solid var(--amber); outline-offset: -2px; color: var(--amber); font-weight: 600; }
+  table.dp td.tgt { outline: 2px dashed var(--teal); outline-offset: -2px; }
+  table.dp td.flash { background: var(--pos) !important; color: #fff; }
+  table.dp td.empty { color: var(--ink-soft); opacity: .5; }
+
+  .legend {
+    display: flex; gap: 1rem 1.4rem; flex-wrap: wrap;
+    font-size: .8rem; color: var(--ink-soft);
+    margin-top: .8rem;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: .4rem; }
+  .sw { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--line); display: inline-block; }
+  .sw.mask { background: var(--amber-wash); }
+  .sw.new { background: var(--teal-wash); }
+  .sw.src { outline: 2px solid var(--amber); outline-offset: -2px; background: var(--surface); }
+  .sw.flash { background: var(--pos); }
+
+  /* ==== shared: footer ================================================ */
+  footer {
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+    font-size: .85rem;
+    color: var(--ink-soft);
+  }
+  footer code { font-family: "IBM Plex Mono", monospace; }
+  footer a { color: var(--amber); }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+
+  /* ==== day 3 ========================================================= */
+  .tabs { display: flex; gap: .4rem; margin-bottom: .9rem; flex-wrap: wrap; }
+  .tabs button.on { background: var(--amber-wash); border-color: var(--amber-line); font-weight: 600; }
+  .pickrow { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; margin: 0 0 .9rem; font-size: .88rem; color: var(--ink-soft); }
+  .pickrow select { font: inherit; font-size: .88rem; padding: .35rem .5rem; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 7px; max-width: 100%; }
+  .lay3 { display: grid; gap: 1.2rem; grid-template-columns: 1fr; align-items: start; }
+  @media (min-width: 900px) { .lay3 { grid-template-columns: minmax(280px, 520px) 1fr; } }
+  svg.map { width: 100%; max-width: 520px; height: auto; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; }
+  .map .gl { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .map .tree { fill: var(--teal); }
+  .map .ring { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; }
+  .map .ring.y { stroke: var(--pos); } .map .ring.n { stroke: var(--neg); }
+  .map .gap { fill: var(--ink-soft); opacity: .35; }
+  .map .found { fill: var(--teal); fill-opacity: .08; stroke: var(--teal); stroke-opacity: .55; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  .map .cand { fill: none; stroke: var(--amber); stroke-width: 2.5; stroke-dasharray: 6 5; vector-effect: non-scaling-stroke; }
+  .map .cand.ok { fill: var(--pos); fill-opacity: .18; stroke: var(--pos); stroke-dasharray: none; stroke-width: 3; }
+  .map .cand.bad { stroke: var(--neg); }
+  .map .mark { font-family: "IBM Plex Mono", monospace; font-size: 15px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+  .map .mark.y { fill: var(--pos); } .map .mark.n { fill: var(--neg); }
+  .map .vec { stroke: var(--amber); stroke-width: 3; vector-effect: non-scaling-stroke; }
+  .map .vec2 { stroke: var(--teal); stroke-width: 3; vector-effect: non-scaling-stroke; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: .6rem; margin-bottom: .9rem; }
+  .stat { background: var(--surface-2); border-radius: 8px; padding: .5rem .7rem; }
+  .stat .k { font-family: "IBM Plex Mono", monospace; font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+  .stat .v { font-family: "IBM Plex Mono", monospace; font-size: 1.3rem; color: var(--ink); }
+  .stat .v.hot { color: var(--teal); }
+  .verdict { font-family: "IBM Plex Mono", monospace; font-size: .85rem; min-height: 1.4em; color: var(--ink-soft); margin-top: .5rem; }
+  .own { margin-top: 1.4rem; }
+  .own summary { cursor: pointer; color: var(--amber); font-size: .9rem; }
+  .own textarea { width: 100%; max-width: 360px; height: 9rem; margin: .6rem 0; font-family: "IBM Plex Mono", monospace; font-size: .85rem; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: .5rem; }
+  .own .hint { font-size: .8rem; color: var(--ink-soft); margin: 0 0 .4rem; }
+  .cards3 { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); max-width: 1000px; }
+  .note { font-size: .88rem; color: var(--ink-soft); max-width: 70ch; }
+  svg.rot { width: 100%; max-width: 340px; height: auto; }
+  .rot text { font-family: "IBM Plex Mono", monospace; font-size: 12px; fill: var(--ink); }
+  .rot .dim { fill: var(--ink-soft); }
+  /* ==== upload area ==================================================== */
+  .drop { display: block; margin: .6rem 0; padding: 1.1rem 1.2rem; max-width: 520px; text-align: center; border: 2px dashed var(--line); border-radius: 10px; background: var(--surface); color: var(--ink-soft); cursor: pointer; font-size: .92rem; transition: border-color .15s, background .15s; }
+  .drop:hover, .drop.over { border-color: var(--amber); background: var(--amber-wash); color: var(--ink); }
+  .drop b { color: var(--ink); display: block; margin-bottom: .15rem; }
+  .drop .small { display: block; font-size: .78rem; margin-top: .25rem; }
+  .drop.ok { border-style: solid; border-color: var(--teal); }
+</style>
+
+<nav class="sidenav" aria-label="Visualisation list">
+  <a class="brand" href="index.html">Advent of Code 2026</a>
+  <div class="sub">Visualisations</div>
+  <ul>
+    <li><a class="navlink" href="1.html"><span class="d">Day 01</span>Dusty Shed</a></li>
+    <li><a class="navlink" href="2.html"><span class="d">Day 02</span>Fulminating Farmland</a></li>
+    <li><a class="navlink current" href="3.html"><span class="d">Day 03</span>Foggy Forest</a></li>
+  </ul>
+  <a class="allvis" href="../../../visuals/index.html">&larr; All visuals</a>
+</nav>
+<div class="mainpane">
+<div class="wrap">
+  <header>
+    <p class="eyebrow">
+      Advent of Code 2026 · Day 3 ·
+      <a href="https://adventofcode.com/2026/day/3">read the puzzle&nbsp;&rarr;</a>
+    </p>
+    <h1>Foggy Forest</h1>
+    <p class="lede">Find every square whose four corners are trees: grid-aligned first, then tilted at any angle.</p>
+  </header>
+
+  <section>
+    <h2>The idea</h2>
+    <div class="grid-2">
+      <div>
+        <p><b>Part 1</b> only needs squares that line up with the grid. Treat every tree as a top-left corner and try each side length <span class="mono">l</span> that still fits: the square exists if the trees at <span class="mono">(x+l, y)</span>, <span class="mono">(x, y+l)</span> and <span class="mono">(x+l, y+l)</span> are there too. Each square is counted once, from its top-left corner.</p>
+        <p><b>Part 2</b> adds tilted squares. Take two trees <span class="mono">p</span> and <span class="mono">p₂</span> with <span class="mono">p₂</span> below and to the right of <span class="mono">p</span>, and treat the line between them as one side, with vector <span class="mono">v = (dx, dy)</span>. Turn that vector by 90° to get <span class="mono">(−dy, dx)</span>; the other two corners are <span class="mono">p</span> and <span class="mono">p₂</span> moved by it. If both land on trees, that is a square. Every tilted square has exactly one side pointing down and to the right, so none is counted twice.</p>
+        <p class="note">The aligned count from part 1 is added on top, because aligned squares never have a down-right side.</p>
+      </div>
+      <div class="panel">
+        <h3>The rotation trick</h3>
+        <svg class="rot" viewBox="0 0 340 250" role="img" aria-label="A tilted square built from one side vector and its 90 degree turn">
+          <polygon points="150,30 250,80 200,180 100,130" fill="var(--teal)" fill-opacity=".1" stroke="var(--teal)" stroke-width="2"/>
+          <line x1="150" y1="30" x2="250" y2="80" stroke="var(--amber)" stroke-width="3"/>
+          <line x1="250" y1="80" x2="200" y2="180" stroke="var(--teal)" stroke-width="3"/>
+          <circle cx="150" cy="30" r="6" fill="var(--ink)"/><circle cx="250" cy="80" r="6" fill="var(--ink)"/>
+          <circle cx="200" cy="180" r="6" fill="var(--ink)"/><circle cx="100" cy="130" r="6" fill="var(--ink)"/>
+          <text x="125" y="26">p</text><text x="260" y="76">p₂</text>
+          <text x="208" y="198">p₂ + w</text><text x="48" y="146">p + w</text>
+          <text x="198" y="46" style="fill:var(--amber)">v = (dx, dy)</text>
+          <text x="236" y="140" style="fill:var(--teal)">w = (−dy, dx)</text>
+          <text class="dim" x="10" y="226">Corners: p, p₂, p₂ + w, p + w,</text><text class="dim" x="10" y="242">where w is v turned by 90°.</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Watch it run</h2>
+    <div class="tabs" role="tablist">
+      <button id="tab1" class="on">Part 1 · aligned squares</button>
+      <button id="tab2">Part 2 · aligned + tilted</button>
+    </div>
+    <div class="pickrow"><label for="preset">Map:</label><select id="preset"></select></div>
+    <div class="viz">
+      <div class="controls">
+        <button id="reset">&#8634; Reset</button>
+        <button id="prev">&#8592; Prev</button>
+        <button id="next" class="primary">Next &#8594;</button>
+        <button id="play">&#9654; Play</button>
+        <button id="nextfound">Next square &#9654;&#9654;</button>
+        <button id="end">Skip to end</button>
+        <span class="counter" id="counter">step 1 / 1</span>
+      </div>
+      <div class="stage">
+        <div class="caption" id="caption"></div>
+        <div class="lay3" id="lay3">
+          <svg class="map" id="map" role="img" aria-label="Tree map"></svg>
+          <div>
+            <div class="stats">
+              <div class="stat"><div class="k">phase</div><div class="v" id="phase" style="font-size:.95rem">&nbsp;</div></div>
+              <div class="stat"><div class="k">candidates</div><div class="v" id="cands">0</div></div>
+              <div class="stat"><div class="k">squares found</div><div class="v hot" id="count">0</div></div>
+            </div>
+            <div class="verdict" id="modenote"></div>
+            <div class="legend">
+              <span><span class="sw" style="background:var(--teal)"></span> tree</span>
+              <span><span class="sw" style="border:2px dashed var(--amber)"></span> square being tested</span>
+              <span><span class="sw" style="background:var(--pos)"></span> all four corners are trees</span>
+              <span><span class="sw" style="border:2px solid var(--neg);border-radius:50%"></span> ring on a corner with no tree</span>
+              <span><span class="sw" style="border:1px solid var(--teal);background:var(--teal-wash)"></span> square already counted</span>
+            </div>
+            <div class="verdict" id="verdict"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="own">
+      <h3>Use your own map</h3>
+      <label class="drop" id="drop"><input type="file" id="file" accept=".txt,text/plain" hidden>
+        <b>Drop your puzzle input here, or click to choose a file</b>
+        <span class="mono">#</span> is a tree, anything else is ground. Read in your browser, never uploaded.
+        <span class="small" id="dropmsg"></span></label>
+      <details>
+        <summary>or paste it</summary>
+        <textarea id="own" spellcheck="false" aria-label="Your map"></textarea><br>
+        <button id="apply">Use this map</button>
+      </details>
+      <p class="hint" id="ownmsg"></p>
+    </div>
+  </section>
+
+  <footer>
+    Mirrors <code>part_one</code> and <code>part_two</code> in <code>src/bin/2026-03.rs</code>.
+    Maps are the examples from the puzzle text (the 7 × 7 full grid is <code>data/examples/03.txt</code>).
+    &middot; <a href="../../../visuals/index.html">All visuals</a>
+    &middot; <a href="https://adventofcode.com/2026/day/3">Puzzle text</a>
+  </footer>
+</div>
+</div>
+
+<script>
+/* ==== shared: step player ==============================================
+   StepPlayer(steps, renderStep) wires the control bar to a step index and
+   calls renderStep(steps[i], i) whenever the index changes. Keyboard: arrow
+   left / right. Play advances every `intervalMs` (default 750).
+===================================================================== */
+function StepPlayer(steps, renderStep, opts) {
+  opts = opts || {};
+  var intervalMs = opts.intervalMs || 750;
+  var cur = 0, playing = false, playTimer = null;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var playBtn = $("play");
+
+  function render() {
+    $("counter").textContent = "step " + (cur + 1) + " / " + steps.length;
+    $("prev").disabled = cur === 0;
+    $("next").disabled = cur === steps.length - 1;
+    renderStep(steps[cur], cur);
+  }
+  function stop() {
+    playing = false;
+    if (playTimer) clearInterval(playTimer);
+    playTimer = null;
+    playBtn.innerHTML = "▶ Play";
+  }
+  function go(n) {
+    stop();
+    cur = Math.max(0, Math.min(steps.length - 1, n));
+    render();
+  }
+
+  $("next").onclick = function () { go(cur + 1); };
+  $("prev").onclick = function () { go(cur - 1); };
+  $("reset").onclick = function () { go(0); };
+  $("end").onclick = function () { go(steps.length - 1); };
+  playBtn.onclick = function () {
+    if (playing) { stop(); return; }
+    if (cur === steps.length - 1) cur = 0;
+    playing = true;
+    playBtn.innerHTML = "❙❙ Pause";
+    playTimer = setInterval(function () {
+      if (cur >= steps.length - 1) { stop(); render(); return; }
+      cur++; render();
+    }, intervalMs);
+  };
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight") go(cur + 1);
+    else if (e.key === "ArrowLeft") go(cur - 1);
+  });
+
+  render();
+  return { go: go, current: function () { return cur; } };
+}
+
+var $ = function (id) { return document.getElementById(id); };
+var MAXN = 150, MAX_TREES = 6000, DETAIL_LIMIT = 4000, CELL = 10;
+var PRESETS = [
+  { name: "Full 7×7 grid (example file)", p1: 91, p2: 196, g: ["#######","#######","#######","#######","#######","#######","#######"] },
+  { name: "Full 5×5 grid", p1: 30, g: ["#####","#####","#####","#####","#####"] },
+  { name: "Four small squares and one large", p1: 5, g: ["#.#.#",".....","#.#.#",".....","#.#.#"] },
+  { name: "Tilted: one square (diamond)", p1: 0, p2: 1, g: ["..#..",".....","#...#",".....","..#.."] },
+  { name: "Tilted: one square (7×7)", p1: 0, p2: 1, g: ["....#..",".......","#......",".......","......#",".......","..#...."] },
+  { name: "Six squares on a 7×7 lattice", p2: 6, g: ["#..#..#",".......",".......","#..#..#",".......",".......","#..#..#"] },
+  { name: "Six squares, spread out", p2: 6, g: ["..#....","....#..",".#....#","...#...","#....#.","..#....","....#.."] }
+];
+var part = 1, preset = PRESETS[0], grid = PRESETS[0].g, custom = false;
+var foundList = [], modeNote = "";
+
+function parseMap(text) {
+  var rows = text.split(/\r?\n/).map(function (r) { return r.trim(); }).filter(Boolean).slice(0, MAXN);
+  var w = Math.min(MAXN, rows.reduce(function (m, r) { return Math.max(m, r.length); }, 0));
+  return rows.map(function (r) { return (r + ".".repeat(w)).slice(0, w); });
+}
+function countTrees(g) { var n = 0; g.forEach(function (r) { for (var i = 0; i < r.length; i++) if (r[i] === "#") n++; }); return n; }
+
+// Steps are one per tested square for small maps. A large map would need hundreds of thousands of
+// steps, so past DETAIL_LIMIT candidates only the squares that were found get a step.
+function build() {
+  var R = grid.length, C = grid[0].length, T = new Uint8Array(R * C), trees = [];
+  for (var y = 0; y < R; y++) for (var x = 0; x < C; x++) if (grid[y][x] === "#") { T[y * C + x] = 1; trees.push([x, y]); }
+  function tree(x, y) { return x >= 0 && x < C && y >= 0 && y < R && T[y * C + x] === 1; }
+  function inb(x, y) { return x >= 0 && x < C && y >= 0 && y < R; }
+
+  var total = 0;
+  trees.forEach(function (t) { total += Math.max(0, Math.min(C - t[0], R - t[1]) - 1); });
+  if (part === 2) trees.forEach(function (t) {
+    for (var yy = t[1] + 1; yy < R; yy++) for (var xx = t[0] + 1; xx < C; xx++) if (T[yy * C + xx]) total++;
+  });
+  var detailed = total <= DETAIL_LIMIT;
+  modeNote = detailed ? "" : "Large map: " + total.toLocaleString() + " candidate squares in all, so each step shows a square that was found (in the order the solver finds them) and the counter shows how many candidates were tested by then.";
+
+  var steps = [], found = [], count = 0, cands = 0;
+  foundList = found;
+  function push(o) { o.count = found.length; o.cands = cands; steps.push(o); }
+  function okOf(cs) { return cs.map(function (c) { return tree(c[0], c[1]); }); }
+
+  push({ phase: "start", corners: null, found: false, cap: "Every tree is tried as a top-left corner, one side length at a time." + (detailed ? "" : " (Large map: only found squares get a step.)") });
+  for (var y1 = 0; y1 < R; y1++) for (var x1 = 0; x1 < C; x1++) {
+    if (!T[y1 * C + x1]) continue;
+    for (var l = 1; l < Math.min(C - x1, R - y1); l++) {
+      var all = T[y1 * C + x1 + l] && T[(y1 + l) * C + x1] && T[(y1 + l) * C + x1 + l];
+      cands++;
+      if (all) found.push(1);
+      if (!detailed && !all) continue;
+      var cs = [[x1, y1], [x1 + l, y1], [x1 + l, y1 + l], [x1, y1 + l]];
+      if (all) found[found.length - 1] = cs;
+      var ok = okOf(cs), miss = ok.filter(function (v) { return !v; }).length;
+      push({ phase: "aligned", corners: cs, ok: ok, found: !!all,
+        cap: "Corner <b>(" + x1 + ", " + y1 + ")</b>, side <b>" + l + "</b>: " + (all ? "<span class=\"kept\">all four corners are trees, square #" + found.length + ".</span>" : "<span class=\"drop\">" + miss + " corner" + (miss > 1 ? "s" : "") + " missing.</span>") });
+    }
+  }
+  var aligned = found.length;
+  if (part === 2) {
+    push({ phase: "tilted", corners: null, found: false,
+      cap: aligned + " aligned squares so far. Now every pair of trees (p, p₂) with p₂ below and right of p is tried as one side of a tilted square." });
+    for (var ya = 0; ya < R; ya++) for (var xa = 0; xa < C; xa++) {
+      if (!T[ya * C + xa]) continue;
+      for (var yb = ya + 1; yb < R; yb++) for (var xb = xa + 1; xb < C; xb++) {
+        if (!T[yb * C + xb]) continue;
+        var dx = xb - xa, dy = yb - ya, wx = -dy, wy = dx;
+        var all2 = tree(xb + wx, yb + wy) && tree(xa + wx, ya + wy);
+        cands++;
+        if (all2) found.push(1);
+        if (!detailed && !all2) continue;
+        var cs2 = [[xa, ya], [xb, yb], [xb + wx, yb + wy], [xa + wx, ya + wy]];
+        if (all2) found[found.length - 1] = cs2;
+        var ok2 = okOf(cs2), why = [];
+        if (!all2) [2, 3].forEach(function (k) {
+          if (!ok2[k]) why.push("(" + cs2[k] + ") is " + (inb(cs2[k][0], cs2[k][1]) ? "ground" : "off the map"));
+        });
+        push({ phase: "tilted", corners: cs2, ok: ok2, found: all2, vec: [[xa, ya], [xb, yb]], rot: [[xb, yb], [xb + wx, yb + wy]],
+          cap: "Side <b>(" + xa + ", " + ya + ") → (" + xb + ", " + yb + ")</b>, v = (" + dx + ", " + dy + "), turned to w = (" + wx + ", " + wy + "): " + (all2 ? "<span class=\"kept\">both far corners are trees, tilted square #" + (found.length - aligned) + ".</span>" : "<span class=\"drop\">" + why.join("; ") + ".</span>") });
+      }
+    }
+  }
+  push({ phase: "done", corners: null, found: false, final: true, aligned: aligned,
+    cap: part === 1 ? "Done: <b>" + found.length + "</b> aligned squares." : "Done: <b>" + aligned + "</b> aligned + <b>" + (found.length - aligned) + "</b> tilted = <b>" + found.length + "</b> squares." });
+  return steps;
+}
+
+var steps = build();
+
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+function renderStep(s) {
+  var R = grid.length, C = grid[0].length, W = C * CELL, H = R * CELL, h = "";
+  // Sizes are chosen in screen pixels, then converted to the map's units, so dots stay small on
+  // small maps and stay visible on big ones.
+  var shownPx = C > 40 ? 720 : 520, pxCell = shownPx / C, u = CELL / pxCell;
+  var r = clamp(pxCell * 0.2, 1.1, 8) * u;
+  $("map").setAttribute("viewBox", "0 0 " + W + " " + H);
+  $("map").style.maxWidth = shownPx + "px";
+  if (typeof window !== "undefined" && window.innerWidth >= 900) $("lay3").style.gridTemplateColumns = "minmax(280px, " + shownPx + "px) 1fr";
+  if (pxCell >= 6) {
+    for (var i = 0; i <= C; i++) h += '<line class="gl" x1="' + i * CELL + '" y1="0" x2="' + i * CELL + '" y2="' + H + '"/>';
+    for (var j = 0; j <= R; j++) h += '<line class="gl" x1="0" y1="' + j * CELL + '" x2="' + W + '" y2="' + j * CELL + '"/>';
+  }
+  function pt(c) { return (c[0] * CELL + CELL / 2) + "," + (c[1] * CELL + CELL / 2); }
+  for (var f = 0; f < s.count; f++) h += '<polygon class="found" points="' + foundList[f].map(pt).join(" ") + '"/>';
+  for (var y = 0; y < R; y++) for (var x = 0; x < C; x++) {
+    var cx = x * CELL + CELL / 2, cy = y * CELL + CELL / 2;
+    if (grid[y][x] === "#") h += '<circle class="tree" cx="' + cx + '" cy="' + cy + '" r="' + r + '"/>';
+    else if (pxCell >= 14) h += '<circle class="gap" cx="' + cx + '" cy="' + cy + '" r="' + 1.2 * u + '"/>';
+  }
+  if (s.corners) {
+    h += '<polygon class="cand' + (s.found ? " ok" : " bad") + '" points="' + s.corners.map(pt).join(" ") + '"/>';
+    s.corners.forEach(function (c, k) {
+      h += '<circle class="ring ' + (s.ok[k] ? "y" : "n") + '" cx="' + (c[0] * CELL + CELL / 2) + '" cy="' + (c[1] * CELL + CELL / 2) + '" r="' + Math.max(r * 1.9, 4.5 * u) + '"/>';
+    });
+    if (s.vec) {
+      var a = s.vec[0], b = s.vec[1], r2 = s.rot;
+      h += '<line class="vec" x1="' + (a[0] * CELL + CELL / 2) + '" y1="' + (a[1] * CELL + CELL / 2) + '" x2="' + (b[0] * CELL + CELL / 2) + '" y2="' + (b[1] * CELL + CELL / 2) + '"/>';
+      h += '<line class="vec2" x1="' + (r2[0][0] * CELL + CELL / 2) + '" y1="' + (r2[0][1] * CELL + CELL / 2) + '" x2="' + (r2[1][0] * CELL + CELL / 2) + '" y2="' + (r2[1][1] * CELL + CELL / 2) + '"/>';
+    }
+  }
+  $("map").innerHTML = h;
+  $("caption").innerHTML = s.cap;
+  $("phase").textContent = s.phase === "start" ? "ready" : (s.phase === "done" ? "finished" : (s.phase === "aligned" ? "aligned" : "tilted"));
+  $("cands").textContent = s.cands.toLocaleString();
+  $("count").textContent = s.count;
+  $("modenote").textContent = modeNote;
+  var v = "";
+  if (s.final) {
+    var want = part === 1 ? preset.p1 : preset.p2;
+    if (!custom && want !== undefined) v = s.count === want ? "✓ matches the puzzle text (" + want + ")" : "✗ puzzle text says " + want;
+  }
+  $("verdict").textContent = v;
+}
+
+var player = StepPlayer(steps, renderStep, { intervalMs: 260 });
+
+function reload() {
+  var next = build();
+  steps.length = 0;
+  next.forEach(function (x) { steps.push(x); });
+  player.go(0);
+}
+$("nextfound").onclick = function () {
+  var cur = player.current();
+  for (var i = cur + 1; i < steps.length; i++) if (steps[i].found) { player.go(i); return; }
+  player.go(steps.length - 1);
+};
+
+PRESETS.forEach(function (p, i) { var o = document.createElement("option"); o.value = i; o.textContent = p.name; $("preset").appendChild(o); });
+$("preset").onchange = function () { preset = PRESETS[+this.value]; grid = preset.g; custom = false; $("own").value = grid.join("\n"); $("ownmsg").textContent = ""; reload(); };
+function setPart(p) { part = p; $("tab1").className = p === 1 ? "on" : ""; $("tab2").className = p === 2 ? "on" : ""; reload(); }
+$("tab1").onclick = function () { setPart(1); };
+$("tab2").onclick = function () { setPart(2); };
+
+function useMap(text, label) {
+  var g = parseMap(text);
+  if (!g.length || !g[0].length) { $("ownmsg").textContent = "Nothing to draw."; return false; }
+  var n = countTrees(g);
+  if (n === 0) { $("ownmsg").textContent = "No trees (#) in that map."; return false; }
+  if (n > MAX_TREES) { $("ownmsg").textContent = "That map has " + n + " trees; this page handles up to " + MAX_TREES + "."; return false; }
+  grid = g; custom = true;
+  $("ownmsg").textContent = (label ? label + ": " : "") + g[0].length + " × " + g.length + " map, " + n + " trees.";
+  reload();
+  return true;
+}
+function wireDrop(onText) {
+  var drop = $("drop"), file = $("file");
+  function read(f) {
+    if (!f) return;
+    f.text().then(function (t) {
+      var ok = onText(t, f.name);
+      drop.className = "drop" + (ok ? " ok" : "");
+      $("dropmsg").textContent = ok ? "Loaded " + f.name : "Could not use " + f.name;
+    });
+  }
+  file.onchange = function () { read(file.files && file.files[0]); };
+  drop.ondragover = function (e) { e.preventDefault(); drop.className = "drop over"; };
+  drop.ondragleave = function () { drop.className = "drop"; };
+  drop.ondrop = function (e) { e.preventDefault(); drop.className = "drop"; read(e.dataTransfer.files[0]); };
+}
+$("own").value = grid.join("\n");
+$("apply").onclick = function () { useMap($("own").value); };
+wireDrop(function (t, name) { var ok = useMap(t, name); if (ok) $("own").value = parseMap(t).join("\n"); return ok; });
+
+</script>
