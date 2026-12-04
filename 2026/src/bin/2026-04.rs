@@ -29,13 +29,13 @@ pub fn part_one(input: &str) -> Option<usize> {
 
 pub fn part_two(input: &str) -> Option<usize> {
     let mut count = 0;
+    let barcode: Vec<char> = input.lines().map(|l| l.chars()).flatten().collect();
 
     'pl: for pl in 1.. {
-        let barcode = input.lines().map(|l| l.chars()).flatten();
         let mut register = vec!['_'; pl];
         let idx = (0..pl).cycle();
 
-        for (idx, ch) in idx.zip(barcode) {
+        for (idx, &ch) in idx.zip(barcode.iter()) {
             if register[idx] == ch || ch == '?' {
                 continue;
             } else if register[idx] == '_' {
