@@ -1,0 +1,1111 @@
+<title>AoC 2026 day 07: Lava Flows</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  /* ==== shared: theme tokens ============================================= */
+  :root {
+    --bg: #f4efe3;
+    --surface: #fbf8f0;
+    --surface-2: #ece3d0;
+    --ink: #2a2320;
+    --ink-soft: #6d6155;
+    --line: #dccfb7;
+    --amber: #b9772e;
+    --amber-line: #d8a054;
+    --amber-wash: #f2e3c9;
+    --teal: #2f7d6f;
+    --teal-wash: #d7e8e2;
+    --pos: #5c7d35;
+    --neg: #b0533e;
+    --shadow: 0 1px 2px rgba(42,35,32,.06), 0 8px 24px -12px rgba(42,35,32,.18);
+  }
+  :root:not([data-theme="light"]) {
+    @media (prefers-color-scheme: dark) {
+      --bg: #191512;
+      --surface: #221d18;
+      --surface-2: #2d251d;
+      --ink: #ece2d1;
+      --ink-soft: #9f9080;
+      --line: #392f26;
+      --amber: #e3a75c;
+      --amber-line: #7a5a30;
+      --amber-wash: #3d2f1e;
+      --teal: #5fb0a0;
+      --teal-wash: #1f342f;
+      --pos: #9bbd6f;
+      --neg: #d67c65;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 30px -14px rgba(0,0,0,.55);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #191512;
+    --surface: #221d18;
+    --surface-2: #2d251d;
+    --ink: #ece2d1;
+    --ink-soft: #9f9080;
+    --line: #392f26;
+    --amber: #e3a75c;
+    --amber-line: #7a5a30;
+    --amber-wash: #3d2f1e;
+    --teal: #5fb0a0;
+    --teal-wash: #1f342f;
+    --pos: #9bbd6f;
+    --neg: #d67c65;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 30px -14px rgba(0,0,0,.55);
+  }
+
+  /* ==== shared: base typography ========================================= */
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", system-ui, sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* ==== shared: sidebar navigation =====================================
+     Keep this block, {{NAV_LIST}} in the body, and the {{NAV_LIST}} in
+     index.html in sync whenever a new day is added. */
+  .sidenav {
+    flex: none;
+    width: 232px;
+    box-sizing: border-box;
+    border-right: 1px solid var(--line);
+    background: var(--surface);
+    padding: 1.5rem 1.15rem 2rem;
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .sidenav .brand {
+    display: block;
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 600;
+    font-size: 1.02rem;
+    color: var(--ink);
+    text-decoration: none;
+    margin-bottom: .2rem;
+  }
+  .sidenav .sub {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .7rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 1.1rem;
+  }
+  .sidenav ul { list-style: none; margin: 0 0 1.1rem; padding: 0; }
+  .sidenav li + li { margin-top: .15rem; }
+  .sidenav a.navlink {
+    display: block;
+    padding: .5rem .6rem;
+    border-radius: 7px;
+    text-decoration: none;
+    color: var(--ink-soft);
+    font-size: .87rem;
+    line-height: 1.35;
+    transition: background .15s, color .15s;
+  }
+  .sidenav a.navlink .d {
+    display: block;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .7rem;
+    letter-spacing: .06em;
+    color: var(--amber);
+  }
+  .sidenav a.navlink:hover { background: var(--surface-2); color: var(--ink); }
+  .sidenav a.navlink.current { background: var(--amber-wash); color: var(--ink); font-weight: 600; }
+  .sidenav a.navlink.current .d { color: var(--amber); }
+  .sidenav .allvis {
+    display: inline-block;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .78rem;
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+  .sidenav .allvis:hover { color: var(--amber); }
+  .mainpane { flex: 1 1 auto; min-width: 0; }
+
+  @media (max-width: 880px) {
+    body { display: block; }
+    .sidenav {
+      position: static;
+      width: auto;
+      height: auto;
+      border-right: none;
+      border-bottom: 1px solid var(--line);
+    }
+    .sidenav .sub, .sidenav .allvis { display: none; }
+    .sidenav ul { display: flex; gap: .4rem; overflow-x: auto; margin: 0; padding-bottom: .2rem; }
+    .sidenav li + li { margin-top: 0; }
+    .sidenav a.navlink { white-space: nowrap; padding: .45rem .7rem; }
+    .sidenav a.navlink .d { display: inline; margin-right: .35rem; }
+  }
+
+  /* Fluid width: the page uses the screen, wide tables/diagrams get room.
+     Running prose is kept readable per-element (rule below), not by a
+     narrow page. */
+  .wrap {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: clamp(1.5rem, 3vw, 3rem) clamp(1rem, 5vw, 4rem) 5rem;
+  }
+  header p, section > p, .algo > p { max-width: 68ch; }
+
+  h1, h2, h3 {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 600;
+    text-wrap: balance;
+    line-height: 1.15;
+    margin: 0;
+  }
+  h1 { font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -0.01em; }
+  h2 { font-size: clamp(1.35rem, 3vw, 1.7rem); margin-bottom: .5rem; }
+  h3 { font-size: 1.05rem; font-weight: 600; }
+  p { margin: 0 0 1rem; max-width: 64ch; }
+  a { color: var(--amber); }
+
+  .eyebrow {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .74rem;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin: 0 0 .9rem;
+  }
+  .eyebrow a { color: inherit; text-underline-offset: 3px; }
+  .lede { font-size: 1.12rem; color: var(--ink-soft); }
+
+  header { margin-bottom: 3.5rem; }
+  section { margin-bottom: 3.25rem; }
+
+  .mono { font-family: "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums; }
+  .pos { color: var(--pos); }
+  .neg { color: var(--neg); }
+
+  /* ==== shared: panels + two-column layout ============================== */
+  /* The page is fluid; content blocks that don't need the full width cap
+     themselves (efficient use of the screen, not a fixed page). */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+    max-width: 1200px;
+  }
+  @media (min-width: 760px) {
+    .grid-2 { grid-template-columns: 0.9fr 1.1fr; align-items: start; }
+  }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 1.1rem 1.2rem 1.25rem;
+    box-shadow: var(--shadow);
+  }
+  .panel h3 { margin-bottom: .75rem; }
+
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  .ledger td { padding: .18rem 0; color: var(--ink-soft); }
+  .ledger td:last-child { text-align: right; font-family: "IBM Plex Mono", monospace; }
+  .ledger .who { color: var(--ink); }
+
+  .matrix { font-family: "IBM Plex Mono", monospace; font-size: .92rem; }
+  .matrix th, .matrix td {
+    padding: .5rem .35rem;
+    text-align: center;
+    border: 1px solid var(--line);
+  }
+  .matrix th { color: var(--ink-soft); font-weight: 500; background: var(--surface-2); }
+  .matrix td.diag { background: var(--surface-2); color: var(--ink-soft); }
+  .derive { margin-top: .8rem; font-size: .86rem; color: var(--ink-soft); }
+  .derive .mono { color: var(--ink); }
+
+  /* ==== shared: step visualiser shell ================================== */
+  .viz {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    flex-wrap: wrap;
+    padding: .85rem 1rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-2);
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+  button {
+    font: inherit;
+    font-size: .88rem;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: .4rem .8rem;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+  }
+  button:hover { border-color: var(--amber-line); }
+  button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  button.primary { background: var(--amber); border-color: var(--amber); color: #fff; }
+  :root[data-theme="dark"] button.primary,
+  :root:not([data-theme="light"]) button.primary { color: #201a12; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) button.primary { color: #201a12; }
+  }
+  button:disabled { opacity: .4; cursor: default; }
+  .counter {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .82rem;
+    color: var(--ink-soft);
+    margin-left: auto;
+  }
+
+  .stage { padding: 1.15rem 1.15rem 1.4rem; }
+
+  .caption {
+    min-height: 3.2em;
+    font-size: .97rem;
+    padding: .1rem .1rem 1rem;
+    color: var(--ink);
+  }
+  .caption b { color: var(--amber); font-weight: 600; }
+  .caption .kept { color: var(--pos); font-weight: 600; }
+  .caption .drop { color: var(--neg); font-weight: 600; }
+
+  /* ==== shared: DP table ============================================== */
+  .dpscroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 9px; }
+  table.dp {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 460px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .84rem;
+  }
+  table.dp th, table.dp td {
+    padding: .32rem .5rem;
+    text-align: center;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  table.dp thead th {
+    background: var(--surface-2);
+    color: var(--ink-soft);
+    font-weight: 500;
+    position: sticky; top: 0;
+  }
+  table.dp .rowlabel { text-align: right; color: var(--ink-soft); }
+  table.dp .rowlabel .setmini { font-size: .7rem; opacity: .8; }
+  table.dp tr.dim td, table.dp tr.dim .rowlabel { opacity: .32; }
+  table.dp tr.maskrow td { background: var(--amber-wash); }
+  table.dp tr.newrow td { background: var(--teal-wash); }
+  table.dp td.src { outline: 2px solid var(--amber); outline-offset: -2px; color: var(--amber); font-weight: 600; }
+  table.dp td.tgt { outline: 2px dashed var(--teal); outline-offset: -2px; }
+  table.dp td.flash { background: var(--pos) !important; color: #fff; }
+  table.dp td.empty { color: var(--ink-soft); opacity: .5; }
+
+  .legend {
+    display: flex; gap: 1rem 1.4rem; flex-wrap: wrap;
+    font-size: .8rem; color: var(--ink-soft);
+    margin-top: .8rem;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: .4rem; }
+  .sw { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--line); display: inline-block; }
+  .sw.mask { background: var(--amber-wash); }
+  .sw.new { background: var(--teal-wash); }
+  .sw.src { outline: 2px solid var(--amber); outline-offset: -2px; background: var(--surface); }
+  .sw.flash { background: var(--pos); }
+
+  /* ==== shared: footer ================================================ */
+  footer {
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+    font-size: .85rem;
+    color: var(--ink-soft);
+  }
+  footer code { font-family: "IBM Plex Mono", monospace; }
+  footer a { color: var(--amber); }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+
+  /* ==== day 7 ========================================================= */
+  .tabs { display: flex; gap: .4rem; margin-bottom: .9rem; flex-wrap: wrap; }
+  .tabs button.on { background: var(--amber-wash); border-color: var(--amber-line); font-weight: 600; }
+  .pickrow { display: flex; gap: .6rem 1rem; align-items: center; flex-wrap: wrap; margin: 0 0 .9rem; font-size: .88rem; color: var(--ink-soft); }
+  .pickrow select, .pickrow input { font: inherit; font-size: .88rem; padding: .35rem .5rem; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 7px; max-width: 100%; }
+  .pickrow input { font-family: "IBM Plex Mono", monospace; width: 9rem; }
+  .pickrow .tabs { margin: 0; }
+  .note { font-size: .88rem; color: var(--ink-soft); max-width: 70ch; }
+
+  .eqtable td { padding: .45rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .eqtable tr:last-child td { border-bottom: none; }
+  .eqtable td:first-child { color: var(--ink-soft); }
+  .eqtable td:last-child { font-family: "IBM Plex Mono", monospace; color: var(--ink); white-space: nowrap; }
+
+  svg.plane, svg.loop { width: 100%; height: auto; display: block; }
+  .plane text, .loop text { font-family: "IBM Plex Mono", monospace; font-size: 12px; fill: var(--ink); }
+  .plane .dim, .loop .dim { fill: var(--ink-soft); }
+  .plane .pt { fill: var(--ink); }
+  .plane .pt.at { fill: var(--teal); }
+  .plane .pt.goal { fill: var(--amber); }
+  .plane .from { stroke: var(--teal); stroke-width: 2; fill: none; }
+  .plane .btw { stroke: var(--ink-soft); stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; }
+  .loop .node { fill: var(--surface); stroke: var(--amber); stroke-width: 2; }
+  .loop .node.known { fill: var(--teal-wash); stroke: var(--teal); }
+  .loop .edge { stroke: var(--line); stroke-width: 2; }
+  .loop .lbl { font-size: 11px; fill: var(--ink-soft); }
+  .loop .big { font-size: 15px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: .6rem; margin-bottom: .9rem; }
+  .stat { background: var(--surface-2); border-radius: 8px; padding: .5rem .7rem; }
+  .stat .k { font-family: "IBM Plex Mono", monospace; font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+  .stat .v { font-family: "IBM Plex Mono", monospace; font-size: 1.15rem; color: var(--ink); overflow-wrap: anywhere; }
+  .stat .v.hot { color: var(--teal); }
+
+  .lay7 { display: grid; gap: 1.2rem; grid-template-columns: 1fr; align-items: start; }
+  @media (min-width: 1100px) { .lay7 { grid-template-columns: minmax(0, 1fr) minmax(320px, 560px); } }
+
+  .caption .eq { font-family: "IBM Plex Mono", monospace; font-size: .88rem; background: var(--surface-2); border-radius: 5px; padding: .05em .4em; white-space: nowrap; }
+  .caption .tgt { color: var(--teal); font-weight: 600; }
+
+  table.mx { min-width: 0; }
+  table.mx th.tgt { color: var(--teal); background: var(--teal-wash); }
+  table.mx th.rhs, table.mx td.rhs { border-left: 2px solid var(--line); }
+  table.mx td { color: var(--ink); }
+  table.mx td.z { color: var(--ink-soft); opacity: .35; }
+  table.mx td.piv { font-weight: 700; color: var(--amber); }
+  table.mx tr.work td { background: var(--amber-wash); }
+  table.mx tr.work .rowlabel { color: var(--amber); font-weight: 600; }
+  table.mx tr.srcrow td { box-shadow: inset 0 2px 0 var(--amber), inset 0 -2px 0 var(--amber); }
+  table.mx tr.newrow td { background: var(--teal-wash); }
+  table.mx tr.answer td { background: var(--pos); color: #fff; }
+  table.mx tr.gap td { height: .5rem; padding: 0; border-bottom: 2px solid var(--line); }
+  .sw.work { background: var(--amber-wash); }
+  .sw.srcrow { background: var(--surface); box-shadow: inset 0 2px 0 var(--amber), inset 0 -2px 0 var(--amber); }
+
+  .bigview .eqline { font-family: "IBM Plex Mono", monospace; font-size: .85rem; background: var(--surface-2); border-radius: 8px; padding: .55rem .7rem; margin-bottom: .6rem; overflow-wrap: anywhere; }
+  .bigview .eqline .k { display: block; font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+  canvas.stair { width: 100%; max-width: 620px; height: auto; image-rendering: pixelated; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; display: block; }
+
+  .side h3 { margin-bottom: .5rem; }
+  .side + .side { margin-top: 1rem; }
+  ol.stmts { margin: 0; padding-left: 1.9rem; font-family: "IBM Plex Mono", monospace; font-size: .82rem; color: var(--ink-soft); }
+  ol.stmts li { padding: .08rem .35rem; border-radius: 4px; }
+  ol.stmts li.done { color: var(--ink); }
+  ol.stmts li.cur { background: var(--amber-wash); color: var(--ink); font-weight: 600; }
+  pre.code { margin: 0; font-family: "IBM Plex Mono", monospace; font-size: .76rem; line-height: 1.5; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: .6rem 0; overflow-x: auto; }
+  pre.code span { display: block; padding: 0 .8rem; border-left: 3px solid transparent; color: var(--ink-soft); }
+  pre.code span.hl { background: var(--amber-wash); border-left-color: var(--amber); color: var(--ink); }
+
+  table.inv { font-family: "IBM Plex Mono", monospace; font-size: .86rem; }
+  table.inv th, table.inv td { padding: .35rem .6rem; border-bottom: 1px solid var(--line); text-align: right; }
+  table.inv th { color: var(--ink-soft); font-weight: 500; background: var(--surface-2); }
+
+  .own { margin-top: 1.4rem; }
+  .own summary { cursor: pointer; color: var(--amber); font-size: .9rem; }
+  .own textarea { width: 100%; max-width: 520px; height: 9rem; margin: .6rem 0; font-family: "IBM Plex Mono", monospace; font-size: .85rem; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: .5rem; }
+  .own .hint { font-size: .8rem; color: var(--ink-soft); margin: 0 0 .4rem; }
+  /* ==== upload area ==================================================== */
+  .drop { display: block; margin: .6rem 0; padding: 1.1rem 1.2rem; max-width: 520px; text-align: center; border: 2px dashed var(--line); border-radius: 10px; background: var(--surface); color: var(--ink-soft); cursor: pointer; font-size: .92rem; transition: border-color .15s, background .15s; }
+  .drop:hover, .drop.over { border-color: var(--amber); background: var(--amber-wash); color: var(--ink); }
+  .drop b { color: var(--ink); display: block; margin-bottom: .15rem; }
+  .drop .small { display: block; font-size: .78rem; margin-top: .25rem; }
+  .drop.ok { border-style: solid; border-color: var(--teal); }
+</style>
+</style>
+
+<nav class="sidenav" aria-label="Visualisation list">
+  <a class="brand" href="index.html">Advent of Code 2026</a>
+  <div class="sub">Visualisations</div>
+  <ul>
+    <li><a class="navlink" href="1.html"><span class="d">Day 01</span>Dusty Shed</a></li>
+    <li><a class="navlink" href="2.html"><span class="d">Day 02</span>Fulminating Farmland</a></li>
+    <li><a class="navlink" href="3.html"><span class="d">Day 03</span>Foggy Forest</a></li>
+    <li><a class="navlink current" href="7.html"><span class="d">Day 07</span>Lava Flows</a></li>
+  </ul>
+  <a class="allvis" href="../../../visuals/index.html">&larr; All visuals</a>
+</nav>
+<div class="mainpane">
+<div class="wrap">
+  <header>
+    <p class="eyebrow">
+      Advent of Code 2026 · Day 7 ·
+      <a href="https://adventofcode.com/2026/day/7">read the puzzle&nbsp;&rarr;</a>
+    </p>
+    <h1>Lava Flows</h1>
+    <p class="lede">Every instruction is a small equation. Collect them all, eliminate unknowns the way you would by hand, and the location you want ends up alone on one side.</p>
+  </header>
+
+  <section>
+    <h2>Every statement is an equation</h2>
+    <div class="grid-2">
+      <div>
+        <p>Treat each location name as an unknown point. Each kind of instruction then says something exact about those points, and each can be moved around so that everything unknown sits on the left and only plain numbers sit on the right:</p>
+        <div class="panel" style="margin-bottom:1rem">
+          <table class="eqtable">
+            <tr><td><span class="mono">A is at 3,4</span></td><td>A = (3, 4)</td></tr>
+            <tr><td><span class="mono">A is +1,-2 from B</span></td><td>A − B = (1, −2)</td></tr>
+            <tr><td><span class="mono">A is between B and C</span><br><span class="note">A = (B + C) / 2, doubled</span></td><td>2A − B − C = (0, 0)</td></tr>
+          </table>
+        </div>
+        <p>Points have an x and a y, but both follow the same rules: the coefficients on the left are identical, only the right-hand numbers differ. So the solver works through each equation once and carries two right-hand sides, <span class="mono">x</span> and <span class="mono">y</span>, along with it.</p>
+        <p>That turns the puzzle into a standard problem: solve a system of linear equations, then read off one unknown.</p>
+      </div>
+      <div class="panel">
+        <h3>The puzzle&rsquo;s example, on the plane</h3>
+        <svg class="plane" id="plane" viewBox="0 0 520 330" role="img" aria-label="The example's locations drawn on a plane"></svg>
+        <div class="legend">
+          <span><span class="sw" style="background:var(--teal);border-radius:50%"></span> given by <span class="mono">is at</span></span>
+          <span><span class="sw" style="border:none;border-top:2px solid var(--teal);border-radius:0;height:0"></span> <span class="mono">from</span>: an offset</span>
+          <span><span class="sw" style="border:none;border-top:2px dashed var(--ink-soft);border-radius:0;height:0"></span> <span class="mono">between</span>: a midpoint</span>
+        </div>
+        <p class="note" style="margin-top:.6rem">G and H are left out: <span class="mono">G is +0,-0 from H</span> is one of the unrelated instructions, and H is never placed.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Why one line at a time gets stuck</h2>
+    <div class="grid-2">
+      <div>
+        <p>The natural approach is a queue: take a statement, and if every location it needs is already known, work out the new one; otherwise put it back and try again later. That solves part 1, because every location leading to <span class="mono">SHOVEL</span> can be found from locations that are already known.</p>
+        <p>It never reaches <span class="mono">X</span>. In the loop on the right, D is known but each statement still mentions at least two locations that are not, so no single line can be solved and the queue cycles forever. Together, though, the three statements pin down all three locations.</p>
+        <p>Your real input behaves the same way. It has 794 statements over 885 names. One line at a time finds 238 locations; also running <span class="mono">from</span> and <span class="mono">between</span> backwards finds 317, and <span class="mono">X</span> is still not among them. Elimination combines statements, so it gets there.</p>
+      </div>
+      <div class="panel">
+        <h3>A loop no single line can break</h3>
+        <svg class="loop" viewBox="0 0 470 278" role="img" aria-label="Three statements linking A, B and X, with only D known">
+          <line class="edge" x1="60" y1="150" x2="180" y2="60"/>
+          <line class="edge" x1="180" y1="60" x2="300" y2="150"/>
+          <line class="edge" x1="300" y1="150" x2="410" y2="60"/>
+          <path class="edge" d="M180,60 Q300,20 410,60" fill="none" style="stroke-dasharray:4 4"/>
+          <circle class="node known" cx="60" cy="150" r="22"/><text class="big" x="60" y="150">D</text>
+          <circle class="node" cx="180" cy="60" r="22"/><text class="big" x="180" y="60">X</text>
+          <circle class="node" cx="300" cy="150" r="22"/><text class="big" x="300" y="150">A</text>
+          <circle class="node" cx="410" cy="60" r="22"/><text class="big" x="410" y="60">B</text>
+          <text class="lbl" x="28" y="190">known</text>
+          <text x="10" y="212">D is at 10,20</text><text class="dim" x="290" y="212">0 unknowns</text>
+          <text x="10" y="230">A is between B and X</text><text class="dim" x="290" y="230">3 unknowns</text>
+          <text x="10" y="248">A is +1,+1 from B</text><text class="dim" x="290" y="248">2 unknowns</text>
+          <text x="10" y="266">X is between A and D</text><text class="dim" x="290" y="266">2 unknowns</text>
+        </svg>
+        <p class="note">Solved together, they give X = (9, 19). This is the first input in the stepper below.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Watch the elimination run</h2>
+    <p>This is the loop inside <span class="mono">locate</span>, step by step. Unknowns are numbered in the order they first appear, with the target always numbered last. For each statement:</p>
+    <ol class="note" style="margin:0 0 1rem;padding-left:1.4rem">
+      <li><b>Write it as an equation</b>, the <span class="mono">working row</span>.</li>
+      <li><b>Look at its first unknown</b>, the pivot. If an earlier row already starts with that unknown, subtract a multiple of it so the pivot cancels, then look again.</li>
+      <li><b>When the first unknown is new</b>, divide the row so it starts with a 1 and store it. That statement is done.</li>
+    </ol>
+    <p>Stored rows each start with a different unknown, so sorted they form a staircase. Because the target is numbered last, once a stored row starts with it, that row can hold nothing else: it reads <span class="mono">X = (x, y)</span>, which is the answer.</p>
+
+    <div class="pickrow">
+      <label for="preset">Input:</label><select id="preset"></select>
+      <label for="target">Find:</label><input id="target" spellcheck="false" autocomplete="off">
+      <span>Numbers:</span>
+      <span class="tabs" role="group" aria-label="Number display">
+        <button id="modeF" class="on">fractions</button>
+        <button id="modeM">mod P, as the Rust stores them</button>
+      </span>
+    </div>
+
+    <div class="viz">
+      <div class="controls">
+        <button id="reset">&#8634; Reset</button>
+        <button id="prev">&#8592; Prev</button>
+        <button id="next" class="primary">Next &#8594;</button>
+        <button id="play">&#9654; Play</button>
+        <button id="nextstmt">Next statement &#9654;&#9654;</button>
+        <button id="end">Skip to end</button>
+        <span class="counter" id="counter">step 1 / 1</span>
+      </div>
+      <div class="stage">
+        <div class="caption" id="caption"></div>
+        <div class="stats">
+          <div class="stat"><div class="k">statement</div><div class="v" id="sStmt">0</div></div>
+          <div class="stat"><div class="k">rows stored</div><div class="v" id="sRows">0</div></div>
+          <div class="stat"><div class="k">subtractions</div><div class="v" id="sSubs">0</div></div>
+          <div class="stat"><div class="k" id="sTk">target</div><div class="v hot" id="sTarget">?</div></div>
+        </div>
+        <div class="lay7">
+          <div>
+            <div id="smallview">
+              <div class="dpscroll"><table class="dp mx" id="mx"></table></div>
+              <div class="legend">
+                <span><span class="sw work"></span> working row</span>
+                <span><span class="sw srcrow"></span> stored row being subtracted</span>
+                <span><span class="sw new"></span> row just stored</span>
+                <span><span class="mono" style="color:var(--amber);font-weight:700">1</span> pivot (first unknown)</span>
+                <span><span class="sw" style="background:var(--teal-wash)"></span> target column</span>
+              </div>
+            </div>
+            <div id="bigview" class="bigview" hidden>
+              <div class="eqline" id="bigWork"></div>
+              <div class="eqline" id="bigSrc"></div>
+              <canvas class="stair" id="stair"></canvas>
+              <p class="note" style="margin-top:.5rem">Too many unknowns for a table, so each stored row is drawn as one line of dots, one dot per unknown it still contains, sorted by pivot. The diagonal edge is the staircase; the right-hand column is the target.</p>
+            </div>
+          </div>
+          <div>
+            <div class="side" id="stmtSide">
+              <h3>Statements</h3>
+              <ol class="stmts" id="stmts"></ol>
+            </div>
+            <div class="side">
+              <h3>The matching Rust</h3>
+              <pre class="code" id="code"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="own">
+      <h3>Use your own input</h3>
+      <label class="drop" id="drop"><input type="file" id="file" accept=".txt,text/plain" hidden>
+        <b>Drop your puzzle input here, or click to choose a file</b>
+        Lines like <span class="mono">A is at 1,2</span>. Read in your browser, never uploaded.
+        <span class="small" id="dropmsg"></span></label>
+      <details>
+        <summary>or paste it</summary>
+        <textarea id="own" spellcheck="false" aria-label="Your instructions"></textarea><br>
+        <button id="apply">Use these instructions</button>
+      </details>
+      <p class="hint" id="ownmsg"></p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Dividing without fractions</h2>
+    <div class="grid-2">
+      <div>
+        <p>Storing a row means dividing it by its first coefficient, and a <span class="mono">between</span> row starts with a 2, so halves appear straight away. Rather than carry fractions, the Rust does all its arithmetic modulo the prime <span class="mono">P = 1,000,000,007</span>.</p>
+        <p>Modulo a prime, every number except 0 has a partner it multiplies with to give 1, so dividing by <span class="mono">c</span> becomes multiplying by that partner. <span class="mono">inverse(c)</span> computes it as <span class="mono">c<sup>P−2</sup> mod P</span> (Fermat&rsquo;s little theorem), squaring and multiplying about 30 times instead of a billion.</p>
+        <p>Switch the stepper to <b>mod P</b> to watch the same steps with those numbers: ½ shows up as <span class="mono">500000004</span>. At the end, <span class="mono">signed</span> maps a residue above P/2 back to a negative number, which is how −1 comes back out of <span class="mono">1000000006</span>.</p>
+        <p class="note">This only gives the right answer when the true coordinates are whole numbers well under ±500 million, which holds for the puzzle. A half-way coordinate would come out as a huge, meaningless number instead of an error.</p>
+      </div>
+      <div class="panel">
+        <h3>Inverses that come up</h3>
+        <table class="inv" id="invtable"></table>
+        <p class="derive">For a negative <span class="mono">c</span>, the Rust first calls <span class="mono">c.rem_euclid(P)</span>, so −2 is passed in as <span class="mono">1000000005</span>.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Mirrors <code>locate</code>, which both <code>part_one</code> (target <code>SHOVEL</code>) and <code>part_two</code> (target <code>X</code>) call in <code>src/bin/2026-07.rs</code>.
+    The example is <code>data/examples/07.txt</code>; the loop is the <code>test_simultaneous</code> test.
+    &middot; <a href="../../../visuals/index.html">All visuals</a>
+    &middot; <a href="https://adventofcode.com/2026/day/7">Puzzle text</a>
+  </footer>
+</div>
+</div>
+
+<script>
+/* ==== shared: step player ==============================================
+   StepPlayer(steps, renderStep) wires the control bar to a step index and
+   calls renderStep(steps[i], i) whenever the index changes. Keyboard: arrow
+   left / right. Play advances every `intervalMs` (default 750).
+===================================================================== */
+function StepPlayer(steps, renderStep, opts) {
+  opts = opts || {};
+  var intervalMs = opts.intervalMs || 750;
+  var cur = 0, playing = false, playTimer = null;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var playBtn = $("play");
+
+  function render() {
+    $("counter").textContent = "step " + (cur + 1) + " / " + steps.length;
+    $("prev").disabled = cur === 0;
+    $("next").disabled = cur === steps.length - 1;
+    renderStep(steps[cur], cur);
+  }
+  function stop() {
+    playing = false;
+    if (playTimer) clearInterval(playTimer);
+    playTimer = null;
+    playBtn.innerHTML = "▶ Play";
+  }
+  function go(n) {
+    stop();
+    cur = Math.max(0, Math.min(steps.length - 1, n));
+    render();
+  }
+
+  $("next").onclick = function () { go(cur + 1); };
+  $("prev").onclick = function () { go(cur - 1); };
+  $("reset").onclick = function () { go(0); };
+  $("end").onclick = function () { go(steps.length - 1); };
+  playBtn.onclick = function () {
+    if (playing) { stop(); return; }
+    if (cur === steps.length - 1) cur = 0;
+    playing = true;
+    playBtn.innerHTML = "❙❙ Pause";
+    playTimer = setInterval(function () {
+      if (cur >= steps.length - 1) { stop(); render(); return; }
+      cur++; render();
+    }, intervalMs);
+  };
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight") go(cur + 1);
+    else if (e.key === "ArrowLeft") go(cur - 1);
+  });
+
+  render();
+  return { go: go, current: function () { return cur; } };
+}
+
+/* ==== day 7 ===========================================================
+   Same algorithm as `locate` in src/bin/2026-07.rs. The steps are computed
+   with exact fractions (BigInt); the "mod P" view converts each fraction to
+   the residue the Rust stores, which is the same number mod P.
+===================================================================== */
+var $ = function (id) { return document.getElementById(id); };
+var P = 1000000007n, MINUS = "−";
+var SMALL_COLS = 14, MAX_STEPS = 60000;
+
+var PRESETS = [
+  { name: "A loop no line solves alone (test_simultaneous)", target: "X",
+    text: "D is at 10,20\nA is between B and X\nA is +1,+1 from B\nX is between A and D" },
+  { name: "Puzzle example, part 1 (data/examples/07.txt)", target: "SHOVEL",
+    text: "A is at 10606,13707\nB is +17,-161 from A\nC is -91,+60 from D\nE is at 10379,13888\nG is +0,-0 from H\nSHOVEL is between F and C\nF is at 9960,13817\nD is between E and B" }
+];
+
+/* ---- exact fractions ------------------------------------------------ */
+function babs(a) { return a < 0n ? -a : a; }
+function gcd(a, b) { a = babs(a); b = babs(b); while (b) { var t = a % b; a = b; b = t; } return a; }
+function F(n, d) {
+  if (d === undefined) d = 1n;
+  if (d < 0n) { n = -n; d = -d; }
+  var g = gcd(n, d); if (g > 1n) { n /= g; d /= g; }
+  return { n: n, d: d };
+}
+function fsub(a, b) { return F(a.n * b.d - b.n * a.d, a.d * b.d); }
+function fmul(a, b) { return F(a.n * b.n, a.d * b.d); }
+function fdiv(a, b) { return F(a.n * b.d, a.d * b.n); }
+function fzero(a) { return a.n === 0n; }
+function fone(a) { return a.n === 1n && a.d === 1n; }
+
+/* ---- mod P ---------------------------------------------------------- */
+function mod(a) { a %= P; return a < 0n ? a + P : a; }
+function modpow(b, e) { var r = 1n; b = mod(b); while (e > 0n) { if (e & 1n) r = r * b % P; b = b * b % P; e >>= 1n; } return r; }
+function inverse(x) { return modpow(x, P - 2n); }
+function toMod(f) { return mod(f.n) * inverse(f.d) % P; }
+function signed(r) { return r > P / 2n ? r - P : r; }
+
+var mode = "frac";
+function num(f) {
+  if (mode === "mod") { var s = signed(toMod(f)); return s < 0n ? MINUS + (-s) : String(s); }
+  var t = String(babs(f.n)) + (f.d === 1n ? "" : "/" + f.d);
+  return (f.n < 0n ? MINUS : "") + t;
+}
+
+/* ---- parsing -------------------------------------------------------- */
+function parse(text) {
+  var stats = [], bad = 0;
+  text.split(/\r?\n/).forEach(function (line) {
+    var t = line.trim(), m;
+    if (!t) return;
+    if ((m = t.match(/^(\w+) is at ([+-]?\d+),([+-]?\d+)$/))) stats.push({ k: "at", a: m[1], v: [+m[2], +m[3]], text: t });
+    else if ((m = t.match(/^(\w+) is ([+-]?\d+),([+-]?\d+) from (\w+)$/))) stats.push({ k: "from", a: m[1], b: m[4], v: [+m[2], +m[3]], text: t });
+    else if ((m = t.match(/^(\w+) is between (\w+) and (\w+)$/))) stats.push({ k: "btw", a: m[1], b: m[2], c: m[3], text: t });
+    else bad++;
+  });
+  return { stats: stats, bad: bad };
+}
+
+/* ---- the solver, recording every step ------------------------------ */
+var model = null, steps = [];
+
+function solve(stats, target) {
+  var TID = 1e9, ids = {}, names = {}, nextId = 0;
+  ids[target] = TID; names[TID] = target;
+  function id(n) { if (!(n in ids)) { ids[n] = nextId; names[nextId] = n; nextId++; } return ids[n]; }
+
+  var rows = {}, order = [], out = [], subs = 0, truncated = false;
+  function snap(row) {
+    return Object.keys(row).map(Number).sort(function (a, b) { return a - b; })
+      .map(function (k) { return [k, row[k]]; });
+  }
+  function push(s) {
+    if (out.length >= MAX_STEPS) { truncated = true; return; }
+    s.stored = order.length; s.subs = subs; out.push(s);
+  }
+
+  push({ kind: "start", si: -1 });
+
+  stats.forEach(function (st, si) {
+    var terms, v;
+    if (st.k === "at") { terms = [[id(st.a), 1]]; v = st.v; }
+    else if (st.k === "from") { terms = [[id(st.a), 1], [id(st.b), -1]]; v = st.v; }
+    else { terms = [[id(st.a), 2], [id(st.b), -1], [id(st.c), -1]]; v = [0, 0]; }
+
+    var row = {};
+    terms.forEach(function (t) {
+      var cur = row[t[0]] || F(0n);
+      var nv = F(cur.n + BigInt(t[1]) * cur.d, cur.d);
+      if (fzero(nv)) delete row[t[0]]; else row[t[0]] = nv;
+    });
+    var x = F(BigInt(v[0])), y = F(BigInt(v[1]));
+    push({ kind: "read", si: si, row: snap(row), x: x, y: y });
+
+    for (;;) {
+      var keys = Object.keys(row).map(Number);
+      if (!keys.length) {
+        push({ kind: fzero(x) && fzero(y) ? "redundant" : "conflict", si: si, row: [], x: x, y: y });
+        break;
+      }
+      var p = Math.min.apply(null, keys), c = row[p];
+      var other = rows[p];
+      if (!other) {
+        var r2 = {};
+        keys.forEach(function (k) { r2[k] = fdiv(row[k], c); });
+        var stored = { coef: r2, x: fdiv(x, c), y: fdiv(y, c), si: si, p: p };
+        rows[p] = stored; order.push(p);
+        push({ kind: "store", si: si, p: p, c: c, row: snap(r2), x: stored.x, y: stored.y });
+        break;
+      }
+      var before = { row: snap(row), x: x, y: y };
+      Object.keys(other.coef).map(Number).forEach(function (k) {
+        var nv = fsub(row[k] || F(0n), fmul(c, other.coef[k]));
+        if (fzero(nv)) delete row[k]; else row[k] = nv;
+      });
+      x = fsub(x, fmul(c, other.x)); y = fsub(y, fmul(c, other.y));
+      subs++;
+      push({ kind: "sub", si: si, src: p, c: c, before: before, row: snap(row), x: x, y: y });
+    }
+  });
+
+  var t = rows[TID];
+  push({ kind: "done", si: stats.length, answer: t ? [t.x, t.y] : null });
+
+  var cols = Object.keys(names).map(Number).sort(function (a, b) { return a - b; });
+  return { stats: stats, target: target, TID: TID, names: names, cols: cols, rows: rows, order: order,
+           steps: out, truncated: truncated, answer: t ? [t.x, t.y] : null };
+}
+function usesTarget(stats, t) { return stats.some(function (s) { return s.a === t || s.b === t || s.c === t; }); }
+
+/* ---- text helpers --------------------------------------------------- */
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function nm(k) {
+  var n = esc(model.names[k]);
+  return k === model.TID ? '<span class="tgt">' + n + "</span>" : n;
+}
+function eq(row, x, y) {
+  if (!row.length) return "0 = (" + num(x) + ", " + num(y) + ")";
+  var s = "";
+  row.forEach(function (e, i) {
+    var f = e[1], neg = f.n < 0n, a = neg ? F(-f.n, f.d) : f;
+    var coef = fone(a) && mode === "frac" ? "" : num(a) + "·";
+    if (mode === "mod") { var r = signed(toMod(f)); neg = r < 0n; coef = (babs(r) === 1n ? "" : String(babs(r)) + "·"); }
+    s += (i === 0 ? (neg ? MINUS : "") : (neg ? " " + MINUS + " " : " + ")) + coef + nm(e[0]);
+  });
+  return s + " = (" + num(x) + ", " + num(y) + ")";
+}
+function eqspan(row, x, y) { return '<span class="eq">' + eq(row, x, y) + "</span>"; }
+function storedRow(p) { var r = model.rows[p]; return { row: Object.keys(r.coef).map(Number).sort(function (a, b) { return a - b; }).map(function (k) { return [k, r.coef[k]]; }), x: r.x, y: r.y }; }
+
+/* ---- the Rust excerpt, tagged by which step uses each line ---------- */
+var CODE = [
+  ["", "for stat in parse(input) {"],
+  ["read", "    let (terms, (x, y)) = match stat {"],
+  ["read", "        At(a, p) => (vec![(id(a), 1)], p),"],
+  ["read", "        From(a, b, v) => (vec![(id(a), 1), (id(b), -1)], v),"],
+  ["read", "        Btw(a, b, c) => (vec![(id(a), 2), (id(b), -1), (id(c), -1)], (0, 0)),"],
+  ["read", "    };"],
+  ["read", "    // ... add the terms up into `row`, the working row"],
+  ["", ""],
+  ["pivot", "    while let Some((&pivot, &c)) = row.first_key_value() {"],
+  ["pivot", "        let Some((other, ox, oy)) = rows.get(&pivot) else {"],
+  ["store", "            let inv = inverse(c.rem_euclid(P));"],
+  ["store", "            row.values_mut().for_each(|v| *v = *v * inv % P);"],
+  ["store", "            rows.insert(pivot, (row, x * inv % P, y * inv % P));"],
+  ["store", "            break;"],
+  ["pivot", "        };"],
+  ["sub", "        for (&i, &o) in other {"],
+  ["sub", "            *row.entry(i).or_insert(0) -= c * o;   // mod P, zeros removed"],
+  ["sub", "        }"],
+  ["sub", "        x = (x - c * ox) % P;"],
+  ["sub", "        y = (y - c * oy) % P;"],
+  ["pivot", "    }"],
+  ["", "}"],
+  ["", ""],
+  ["done", "let (_, x, y) = rows.get(&usize::MAX)?;   // the target's row"],
+  ["done", "Some(format!(\"{},{}\", signed(*x), signed(*y)))"]
+];
+var HL = { start: [], read: ["read"], sub: ["pivot", "sub"], store: ["pivot", "store"], redundant: ["pivot"], conflict: ["pivot"], done: ["done"] };
+$("code").innerHTML = CODE.map(function (l, i) { return '<span data-k="' + l[0] + '" id="cl' + i + '">' + (esc(l[1]) || " ") + "</span>"; }).join("");
+
+/* ---- rendering ------------------------------------------------------ */
+function renderStep(s) {
+  var m = model, n = m.stats.length;
+  $("sStmt").textContent = Math.min(s.si + 1, n) + " / " + n;
+  $("sRows").textContent = s.stored;
+  $("sSubs").textContent = s.subs;
+  $("sTk").textContent = "target " + m.target;
+  var tRow = s.stored && m.order.slice(0, s.stored).indexOf(m.TID) >= 0;
+  $("sTarget").textContent = tRow ? num(m.rows[m.TID].x) + ", " + num(m.rows[m.TID].y) : (s.kind === "done" ? "not determined" : "?");
+
+  var hl = HL[s.kind] || [];
+  CODE.forEach(function (l, i) { $("cl" + i).className = hl.indexOf(l[0]) >= 0 ? "hl" : ""; });
+
+  $("caption").innerHTML = caption(s);
+
+  var li = $("stmts").children;
+  for (var i = 0; i < li.length; i++) li[i].className = i === s.si && s.kind !== "done" ? "cur" : i < s.si ? "done" : "";
+
+  if (m.cols.length <= SMALL_COLS) renderMatrix(s); else renderBig(s);
+}
+
+function caption(s) {
+  var m = model, st = m.stats[s.si];
+  var q = st ? '<span class="eq">' + esc(st.text) + "</span>" : "";
+  switch (s.kind) {
+    case "start":
+      return "Nothing stored yet. Press <b>Next</b> to read the first statement. The target <span class=\"tgt\">" + esc(m.target) + "</span> is numbered last, so it is the right-most column.";
+    case "read":
+      return "Statement " + (s.si + 1) + ": " + q + " becomes the working row " + eqspan(s.row, s.x, s.y) + ".";
+    case "sub":
+      var o = storedRow(s.src);
+      return "The working row starts with " + nm(s.src) + ", and a stored row already starts with it: " + eqspan(o.row, o.x, o.y) +
+        ". Subtract <b>" + num(s.c) + "</b> × that row, so " + nm(s.src) + " cancels. Now: " + eqspan(s.row, s.x, s.y) + ".";
+    case "store":
+      var div = fone(s.c) ? "It already starts with 1, so it is stored as it is."
+        : "Divide by <b>" + num(s.c) + "</b>" + (mode === "mod" ? " (multiply by inverse = " + signed(toMod(fdiv(F(1n), s.c))) + ")" : "") + " so it starts with 1, and store it.";
+      var solved = s.p === m.TID ? ' The target&rsquo;s row has nothing else in it, so <b class="kept">' + esc(m.target) + " is found</b>." :
+        (s.row.length === 1 ? " This row holds a single location, so " + nm(s.p) + " is known." : "");
+      return "No stored row starts with " + nm(s.p) + ". " + div + " " + eqspan(s.row, s.x, s.y) + "." + solved;
+    case "redundant":
+      return "Everything cancelled to " + eqspan([], s.x, s.y) + ": this statement repeats what earlier ones already say, so it adds nothing.";
+    case "conflict":
+      return '<span class="neg"><b>Contradiction:</b></span> everything cancelled to ' + eqspan([], s.x, s.y) + ", so this statement disagrees with earlier ones. The Rust drops it silently.";
+    case "done":
+      if (s.answer) return 'All statements read. The stored row for <span class="tgt">' + esc(m.target) + "</span> is " +
+        eqspan([[m.TID, F(1n)]], s.answer[0], s.answer[1]) + ', so the answer is <b class="kept">' + num(s.answer[0]) + "," + num(s.answer[1]) + "</b>" +
+        (mode === "frac" ? "." : ", read back through <span class=\"mono\">signed</span>.");
+      if (!usesTarget(m.stats, m.target)) return 'No statement mentions <span class="tgt">' + esc(m.target) + "</span>, so <span class=\"mono\">locate</span> returns <span class=\"mono\">None</span>.";
+      return 'No stored row starts with <span class="tgt">' + esc(m.target) + "</span>: the statements do not pin it down, so <span class=\"mono\">locate</span> returns <span class=\"mono\">None</span>.";
+  }
+  return "";
+}
+
+function renderMatrix(s) {
+  var m = model, cols = m.cols, h = '<thead><tr><th class="rowlabel">row</th>';
+  cols.forEach(function (k) { h += "<th" + (k === m.TID ? ' class="tgt"' : "") + ">" + esc(m.names[k]) + "</th>"; });
+  h += '<th class="rhs">x</th><th>y</th></tr></thead><tbody>';
+
+  function line(cls, label, row, x, y) {
+    var map = {}; row.forEach(function (e) { map[e[0]] = e[1]; });
+    var first = row.length ? row[0][0] : null;
+    var t = '<tr class="' + cls + '"><td class="rowlabel">' + label + "</td>";
+    cols.forEach(function (k) {
+      var f = map[k];
+      t += f ? "<td" + (k === first ? ' class="piv"' : "") + ">" + num(f) + "</td>" : '<td class="z">·</td>';
+    });
+    return t + '<td class="rhs">' + num(x) + "</td><td>" + num(y) + "</td></tr>";
+  }
+
+  if (s.kind === "read" || s.kind === "sub" || s.kind === "redundant" || s.kind === "conflict") {
+    h += line("work", "working", s.row, s.x, s.y);
+    h += '<tr class="gap"><td colspan="' + (cols.length + 3) + '"></td></tr>';
+  }
+  var stored = m.order.slice(0, s.stored).sort(function (a, b) { return a - b; });
+  if (!stored.length) h += '<tr><td class="rowlabel"></td><td colspan="' + (cols.length + 2) + '" style="color:var(--ink-soft)">no rows stored yet</td></tr>';
+  stored.forEach(function (p) {
+    var r = storedRow(p), cls = "";
+    if (s.kind === "sub" && s.src === p) cls = "srcrow";
+    if (s.kind === "store" && s.p === p) cls = "newrow";
+    if (s.kind === "done" && p === m.TID) cls = "answer";
+    h += line(cls, "from #" + (m.rows[p].si + 1), r.row, r.x, r.y);
+  });
+  $("mx").innerHTML = h + "</tbody>";
+}
+
+function renderBig(s) {
+  var m = model;
+  $("bigWork").innerHTML = '<span class="k">working row</span>' + (s.row && s.kind !== "store" && s.kind !== "done" ? eq(s.row, s.x, s.y) : "&mdash;");
+  if (s.kind === "sub") { var o = storedRow(s.src); $("bigSrc").innerHTML = '<span class="k">subtracting ' + num(s.c) + " × stored row</span>" + eq(o.row, o.x, o.y); }
+  else if (s.kind === "store") $("bigSrc").innerHTML = '<span class="k">just stored</span>' + eq(s.row, s.x, s.y);
+  else if (s.kind === "done" && s.answer) $("bigSrc").innerHTML = '<span class="k">answer</span>' + eq([[m.TID, F(1n)]], s.answer[0], s.answer[1]);
+  else $("bigSrc").innerHTML = '<span class="k">stored row</span>&mdash;';
+  drawStair(s);
+}
+
+var colPos = null;
+function drawStair(s) {
+  var m = model, cv = $("stair"), C = m.cols.length, R = Math.max(1, m.stats.length), px = 1, dot = 3;
+  if (!colPos) { colPos = {}; m.cols.forEach(function (k, i) { colPos[k] = i; }); }
+  if (cv.width !== C * px || cv.height !== R * px) { cv.width = C * px; cv.height = R * px; }
+  var css = getComputedStyle(document.documentElement), ctx = cv.getContext("2d");
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.fillStyle = css.getPropertyValue("--teal-wash"); ctx.fillRect((C - 1) * px - 2, 0, 5, cv.height);
+  var stored = m.order.slice(0, s.stored).sort(function (a, b) { return a - b; });
+  var ink = css.getPropertyValue("--ink-soft"), amber = css.getPropertyValue("--amber"), teal = css.getPropertyValue("--teal");
+  stored.forEach(function (p, r) {
+    var row = m.rows[p], hot = (s.kind === "sub" && s.src === p) || (s.kind === "store" && s.p === p);
+    ctx.fillStyle = hot ? amber : ink;
+    Object.keys(row.coef).forEach(function (k) {
+      var c = colPos[k]; ctx.fillStyle = hot ? amber : (+k === m.TID ? teal : (+k === p ? css.getPropertyValue("--ink") : ink));
+      ctx.fillRect(c * px - 1, r * px - 1, dot, dot);
+    });
+    if (hot) { ctx.fillStyle = amber; ctx.globalAlpha = .35; ctx.fillRect(0, r * px - 1, cv.width, dot); ctx.globalAlpha = 1; }
+  });
+}
+
+/* ---- the plane diagram for the example ------------------------------ */
+function drawPlane() {
+  var st = parse(PRESETS[1].text).stats, pos = {}, kind = {}, changed = true;
+  while (changed) {
+    changed = false;
+    st.forEach(function (s) {
+      if (s.a in pos) return;
+      if (s.k === "at") { pos[s.a] = s.v; kind[s.a] = "at"; }
+      else if (s.k === "from" && pos[s.b]) pos[s.a] = [pos[s.b][0] + s.v[0], pos[s.b][1] + s.v[1]];
+      else if (s.k === "btw" && pos[s.b] && pos[s.c]) pos[s.a] = [(pos[s.b][0] + pos[s.c][0]) / 2, (pos[s.b][1] + pos[s.c][1]) / 2];
+      else return;
+      changed = true;
+    });
+  }
+  var pts = Object.keys(pos), xs = pts.map(function (k) { return pos[k][0]; }), ys = pts.map(function (k) { return pos[k][1]; });
+  var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+  // label placement per point: [dx, dy, text-anchor], chosen so nothing overlaps in the example
+  var LBL = { A: [10, 4, "start"], B: [10, 0, "start"], C: [-10, 18, "end"], D: [-10, -30, "end"],
+              E: [12, 6, "start"], F: [0, 22, "middle"], SHOVEL: [0, -30, "middle"] };
+  var W = 520, padL = 50, padR = 100, padT = 50, padB = 50, sc = (W - padL - padR) / (x1 - x0), H = Math.round((y1 - y0) * sc + padT + padB);
+  $("plane").setAttribute("viewBox", "0 0 " + W + " " + H);
+  function X(k) { return padL + (pos[k][0] - x0) * sc; }
+  function Y(k) { return padT + (pos[k][1] - y0) * sc; }
+  var g = '<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--teal)"/></marker></defs>';
+  st.forEach(function (s) {
+    if (!(s.a in pos)) return;
+    if (s.k === "from") {
+      var dx = X(s.a) - X(s.b), dy = Y(s.a) - Y(s.b), l = Math.hypot(dx, dy) || 1, cut = 9 / l;
+      g += '<line class="from" marker-end="url(#ah)" x1="' + X(s.b) + '" y1="' + Y(s.b) + '" x2="' + (X(s.a) - dx * cut) + '" y2="' + (Y(s.a) - dy * cut) + '"/>';
+      var off = s.a === "C" ? [-8, -8, "end"] : [8, 4, "start"];
+      g += '<text class="dim" text-anchor="' + off[2] + '" x="' + ((X(s.a) + X(s.b)) / 2 + off[0]) + '" y="' + ((Y(s.a) + Y(s.b)) / 2 + off[1]) + '">' + (s.v[0] >= 0 ? "+" : "") + s.v[0] + "," + (s.v[1] >= 0 ? "+" : "") + s.v[1] + "</text>";
+    } else if (s.k === "btw") {
+      g += '<line class="btw" x1="' + X(s.b) + '" y1="' + Y(s.b) + '" x2="' + X(s.c) + '" y2="' + Y(s.c) + '"/>';
+    }
+  });
+  pts.forEach(function (k) {
+    var cls = k === "SHOVEL" ? "pt goal" : kind[k] === "at" ? "pt at" : "pt";
+    g += '<circle class="' + cls + '" cx="' + X(k) + '" cy="' + Y(k) + '" r="' + (k === "SHOVEL" ? 7 : 5) + '"/>';
+    var L = LBL[k] || [12, 0, "start"], lx = X(k) + L[0], ly = Y(k) + L[1];
+    g += '<text text-anchor="' + L[2] + '" x="' + lx + '" y="' + ly + '"' + (k === "SHOVEL" ? ' style="fill:var(--amber);font-weight:600"' : "") + ">" + k + "</text>";
+    g += '<text class="dim" text-anchor="' + L[2] + '" x="' + lx + '" y="' + (ly + 13) + '" style="font-size:10px">' + pos[k][0] + "," + pos[k][1] + "</text>";
+  });
+  $("plane").innerHTML = g;
+}
+
+/* ---- inverse table --------------------------------------------------- */
+function drawInv() {
+  var h = "<tr><th>c</th><th>1/c</th><th>inverse(c)</th><th>c × inverse mod P</th></tr>";
+  [2n, -2n, 3n, -1n].forEach(function (c) {
+    var inv = inverse(mod(c));
+    h += "<tr><td>" + (c < 0n ? MINUS + (-c) : c) + "</td><td>" + (c < 0n ? MINUS : "") + (babs(c) === 1n ? "1" : "1/" + babs(c)) + "</td><td>" + inv + "</td><td>" + mod(c * inv) + "</td></tr>";
+  });
+  $("invtable").innerHTML = h;
+}
+
+/* ---- wiring --------------------------------------------------------- */
+var text = PRESETS[0].text, target = PRESETS[0].target, ownText = null;
+
+function build() {
+  var parsed = parse(text);
+  model = solve(parsed.stats, target);
+  colPos = null;
+  var small = model.cols.length <= SMALL_COLS;
+  $("smallview").hidden = !small; $("bigview").hidden = small;
+  var few = model.stats.length <= 60;
+  $("stmtSide").hidden = !few;
+  $("stmts").innerHTML = few ? model.stats.map(function (s) { return "<li>" + esc(s.text) + "</li>"; }).join("") : "";
+  return parsed;
+}
+
+function fill() {
+  var parsed = build();
+  steps.length = 0;
+  model.steps.forEach(function (x) { steps.push(x); });
+  return parsed;
+}
+drawPlane();
+drawInv();
+fill();
+var player = StepPlayer(steps, renderStep, { intervalMs: 900 });
+function reload() { var parsed = fill(); player.go(0); return parsed; }
+function rerender() { player.go(player.current()); }
+
+$("nextstmt").onclick = function () {
+  var cur = player.current(), si = steps[cur].si;
+  for (var i = cur + 1; i < steps.length; i++) if (steps[i].si !== si && (steps[i].kind === "read" || steps[i].kind === "done")) { player.go(i); return; }
+  player.go(steps.length - 1);
+};
+function setMode(mo) { mode = mo; $("modeF").className = mo === "frac" ? "on" : ""; $("modeM").className = mo === "mod" ? "on" : ""; rerender(); }
+$("modeF").onclick = function () { setMode("frac"); };
+$("modeM").onclick = function () { setMode("mod"); };
+
+PRESETS.forEach(function (p, i) { var o = document.createElement("option"); o.value = i; o.textContent = p.name; $("preset").appendChild(o); });
+$("preset").onchange = function () {
+  var p = this.value === "own" ? { text: ownText, target: target } : PRESETS[+this.value]; text = p.text; target = p.target;
+  $("target").value = target; $("own").value = text; $("ownmsg").textContent = ""; reload();
+};
+$("target").onchange = function () { var t = this.value.trim(); if (t) { target = t; reload(); } };
+
+function useText(t, label) {
+  var parsed = parse(t);
+  if (!parsed.stats.length) { $("ownmsg").textContent = "No instructions found in that text."; return false; }
+  text = ownText = t;
+  target = usesTarget(parsed.stats, "X") ? "X" : usesTarget(parsed.stats, "SHOVEL") ? "SHOVEL" : parsed.stats[parsed.stats.length - 1].a;
+  $("target").value = target;
+  if ($("preset").querySelector('option[value="own"]') === null) { var o = document.createElement("option"); o.value = "own"; o.textContent = "Your input"; $("preset").appendChild(o); }
+  $("preset").value = "own";
+  reload();
+  $("ownmsg").textContent = (label ? label + ": " : "") + parsed.stats.length + " statements, " + model.cols.length + " names, " + (steps.length - 1) + " steps" +
+    (parsed.bad ? "; " + parsed.bad + " lines not understood and skipped" : "") + (model.truncated ? "; steps cut off at " + MAX_STEPS : "") +
+    ". Change “Find” to look for another location.";
+  return true;
+}
+function wireDrop(onText) {
+  var drop = $("drop"), file = $("file");
+  function read(f) {
+    if (!f) return;
+    f.text().then(function (t) {
+      var ok = onText(t, f.name);
+      drop.className = "drop" + (ok ? " ok" : "");
+      $("dropmsg").textContent = ok ? "Loaded " + f.name : "Could not use " + f.name;
+    });
+  }
+  file.onchange = function () { read(file.files && file.files[0]); };
+  drop.ondragover = function (e) { e.preventDefault(); drop.className = "drop over"; };
+  drop.ondragleave = function () { drop.className = "drop"; };
+  drop.ondrop = function (e) { e.preventDefault(); drop.className = "drop"; read(e.dataTransfer.files[0]); };
+}
+$("own").value = text;
+$("target").value = target;
+$("apply").onclick = function () { useText($("own").value); };
+wireDrop(function (t, name) { var ok = useText(t, name); if (ok) $("own").value = t; return ok; });
+// keep arrow keys inside the text fields instead of stepping the player
+["target", "own"].forEach(function (id) { $(id).addEventListener("keydown", function (e) { e.stopPropagation(); }); });
+</script>
